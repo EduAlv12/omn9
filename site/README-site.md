@@ -3,6 +3,13 @@
 Site de apresentação publicado em https://edualv12.github.io/omn9/
 (GitHub Pages servindo a pasta `docs/` da branch `main`).
 
+Identidade atual (desde a v1.5): **Maré baixa** — areia quente clara,
+tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar,
+com teclas-pedra orgânicas (paleta e formas em `style.css`).
+`assets/logo-omn9.png` é a logo nova (cópia de
+`logo-omn9-transparente.png` da raiz), transparente e feita para a
+areia clara — sem placa atrás.
+
 ## Estrutura
 
 - `site/` — fonte editável: 5 páginas (`index.html`, `como-funciona.html`,

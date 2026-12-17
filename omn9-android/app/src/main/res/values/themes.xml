@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Maré baixa: areia quente clara, barras claras -->
     <style name="Theme.Omn9" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#05070d</item>
-        <item name="android:statusBarColor">#05070d</item>
-        <item name="android:navigationBarColor">#05070d</item>
+        <item name="android:windowBackground">#F6E0C6</item>
+        <item name="android:statusBarColor">#F6E0C6</item>
+        <item name="android:navigationBarColor">#F6E0C6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

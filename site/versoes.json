@@ -3,6 +3,21 @@
         "atual": true,
         "data": "17/12/2026",
         "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
+        },
+        "novidades": [
+            "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
+            "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
+            "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+            "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
+        ],
+        "versao": "1.5"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
             "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
             "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
         },

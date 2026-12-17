@@ -8,14 +8,14 @@ Um painel de atalhos no celular ou no tablet para abrir programas,
 controlar o som e executar funções do seu PC — montado do seu jeito,
 na sua rede.
 
-![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f8f?style=flat-square)
-![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-3d8b6d?style=flat-square)
-![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8f86e8?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.4-A9D6E5?style=flat-square)
+![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
+![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
+![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.5-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -31,6 +31,17 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
+
+## Novidade na 1.5 — Maré baixa 🌊
+
+A versão **1.5** traz cara nova para tudo: a identidade **Maré baixa**
+chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e
+à logo. Areia quente clara, tinta marrom, verde-água profundo, coral
+suave, âmbar e vidro do mar — as teclas viraram pedras lisas sobre areia
+molhada, as páginas viraram conchas e o **9 virou uma onda que se
+enrola**. É pele nova, não outro programa: quem já usa o Omn9 recebe a
+1.5 pela atualização automática, por cima da versão atual, com atalhos,
+aparelhos pareados e configurações intactos.
 
 ## Como funciona
 
@@ -52,7 +63,8 @@ de internet. É gratuito.
   pastas, energia e muito mais, sem decorar comandos.
 - 👨‍👩‍👧 **Permissões por aparelho** — cada aparelho pareado tem seu nível:
   quem é da família só executa atalhos, sem editar a grade nem desligar o PC.
-- 🌗 **Tema claro e escuro**, com a mesma identidade nos dois.
+- 🌊 **Identidade Maré baixa** — areia, vidro do mar, âmbar e coral,
+  com teclas-pedra orgânicas de dia e a maré da noite em tema escuro.
 - ↩️ **Desfazer e backup** — exporte e importe sua grade com os ícones junto.
 - 🔄 **Atualização automática por cima** — Windows e Android avisam
   quando sai versão nova e, com o seu toque, atualizam por cima da
@@ -99,7 +111,8 @@ guardada no seu próprio computador.
 ## Estado do projeto
 
 O Omn9 está em desenvolvimento ativo e já pode ser usado no dia a dia.
-A versão atual é a **1.1**; as versões anteriores continuam disponíveis na
+A versão atual é a **1.5**, com a nova identidade Maré baixa; as versões
+anteriores continuam disponíveis na
 [página de versões](https://github.com/EduAlv12/omn9/releases), para baixar
 a que você preferir.
 

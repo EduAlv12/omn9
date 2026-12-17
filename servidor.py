@@ -26,7 +26,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.4.0"
+VERSAO = "1.5.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -331,17 +331,17 @@ FUNCOES_EXEC = {
 }
 
 PADRAO = {"atalhos": [
-    {"id": "vscode", "nome": "VS Code", "tipo": "programa", "alvo": "code", "icone": "img:vscode.png", "cor": "#38bdf8"},
-    {"id": "omniroute", "nome": "OmniRoute", "tipo": "comando", "alvo": "start cmd /k omniroute", "icone": "routes", "cor": "#a78bfa"},
-    {"id": "chrome", "nome": "Chrome", "tipo": "programa", "alvo": "start chrome", "icone": "img:chrome.png", "cor": "#fbbf24"},
-    {"id": "volup", "nome": "Volume +", "tipo": "volume_mais", "alvo": "", "icone": "volup", "cor": "#93c5fd"},
-    {"id": "documentos", "nome": "Documentos", "tipo": "pasta", "alvo": "shell:Personal", "icone": "folder", "cor": "#fbbf24"},
-    {"id": "bloquear", "nome": "Bloquear PC", "tipo": "bloquear", "alvo": "", "icone": "lock", "cor": "#f87171"},
-    {"id": "voldown", "nome": "Volume -", "tipo": "volume_menos", "alvo": "", "icone": "voldown", "cor": "#93c5fd"},
-    {"id": "mudo", "nome": "Mudo", "tipo": "mudo", "alvo": "", "icone": "mute", "cor": "#fca5a5"},
-    {"id": "captura", "nome": "Captura", "tipo": "captura", "alvo": "", "icone": "camera", "cor": "#c4b5fd"},
-    {"id": "tarefas", "nome": "Tarefas", "tipo": "programa", "alvo": "taskmgr", "icone": "gauge", "cor": "#fcd34d"},
-    {"id": "terminal", "nome": "Terminal", "tipo": "programa", "alvo": "start powershell", "icone": "terminal", "cor": "#6ee7b7"},
+    {"id": "vscode", "nome": "VS Code", "tipo": "programa", "alvo": "code", "icone": "img:vscode.png", "cor": "#35705f"},
+    {"id": "omniroute", "nome": "OmniRoute", "tipo": "comando", "alvo": "start cmd /k omniroute", "icone": "routes", "cor": "#d99a45"},
+    {"id": "chrome", "nome": "Chrome", "tipo": "programa", "alvo": "start chrome", "icone": "img:chrome.png", "cor": "#d99a45"},
+    {"id": "volup", "nome": "Volume +", "tipo": "volume_mais", "alvo": "", "icone": "volup", "cor": "#3f8f7d"},
+    {"id": "documentos", "nome": "Documentos", "tipo": "pasta", "alvo": "shell:Personal", "icone": "folder", "cor": "#d99a45"},
+    {"id": "bloquear", "nome": "Bloquear PC", "tipo": "bloquear", "alvo": "", "icone": "lock", "cor": "#d96f52"},
+    {"id": "voldown", "nome": "Volume -", "tipo": "volume_menos", "alvo": "", "icone": "voldown", "cor": "#3f8f7d"},
+    {"id": "mudo", "nome": "Mudo", "tipo": "mudo", "alvo": "", "icone": "mute", "cor": "#d97f57"},
+    {"id": "captura", "nome": "Captura", "tipo": "captura", "alvo": "", "icone": "camera", "cor": "#d99a45"},
+    {"id": "tarefas", "nome": "Tarefas", "tipo": "programa", "alvo": "taskmgr", "icone": "gauge", "cor": "#d99a45"},
+    {"id": "terminal", "nome": "Terminal", "tipo": "programa", "alvo": "start powershell", "icone": "terminal", "cor": "#4da38c"},
 ]}
 
 # ---------- grade: posicao livre ----------
@@ -608,9 +608,9 @@ def validar_config(dados):
         if a["id"] in ids:
             return f"id duplicado: {a['id']}"
         ids.add(a["id"])
-        a.setdefault("alvo", ""); a.setdefault("icone", "grid"); a.setdefault("cor", "#A9D6E5")
+        a.setdefault("alvo", ""); a.setdefault("icone", "grid"); a.setdefault("cor", "#3f8f7d")
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(a["cor"])):
-            a["cor"] = "#A9D6E5"
+            a["cor"] = "#3f8f7d"
     # Paginas + tamanho/posicao por pagina: normaliza (clamp + primeira
     # celula livre se sobreposto ou sem posicao), nunca rejeita a grade
     # inteira por isso. Atalho sem pagina valida cai na primeira.
@@ -1394,21 +1394,21 @@ def _sem_acento(texto):
 _USOS_QUESTIONARIO = {
     "programar": (["terminal", "captura", "gerenciador_tarefas",
                    "alternar_janela", "documentos", "novo_desktop"],
-                  [("GitHub", "https://github.com", "code", "#eef3fb")],
+                  [("GitHub", "https://github.com", "code", "#a98a63")],
                   ["visual studio code", "vs code", "code", "cursor",
                    "pycharm", "intellij", "android studio", "git"],
                   "Programação"),
     "estudos": (["documentos", "downloads", "calculadora", "bloco_notas",
                  "captura", "relogio"],
-                [("Google Drive", "https://drive.google.com", "folder", "#fbbf24"),
-                 ("Google Docs", "https://docs.google.com", "note", "#93c5fd"),
-                 ("YouTube", "https://www.youtube.com", "play", "#f87171")],
+                [("Google Drive", "https://drive.google.com", "folder", "#d99a45"),
+                 ("Google Docs", "https://docs.google.com", "note", "#3f8f7d"),
+                 ("YouTube", "https://www.youtube.com", "play", "#d96f52")],
                 ["word", "excel", "powerpoint", "notion", "obsidian",
                  "anki", "zoom", "teams"],
                 "Estudos"),
     "trabalho": (["documentos", "downloads", "explorador", "configuracoes",
                   "captura", "area_trabalho"],
-                 [("Gmail", "https://mail.google.com", "note", "#f87171")],
+                 [("Gmail", "https://mail.google.com", "note", "#d96f52")],
                  ["word", "excel", "powerpoint", "outlook", "teams",
                   "slack", "notion"],
                  "Trabalho"),
@@ -1420,43 +1420,43 @@ _USOS_QUESTIONARIO = {
               "Jogos"),
     "midia": (["volume_menos", "mudo", "volume_mais", "play_pause",
                "faixa_anterior", "faixa_seguinte", "projetar", "brilho_mais"],
-              [("YouTube", "https://www.youtube.com", "play", "#f87171"),
-               ("Netflix", "https://www.netflix.com", "video", "#f87171")],
+              [("YouTube", "https://www.youtube.com", "play", "#d96f52"),
+               ("Netflix", "https://www.netflix.com", "video", "#d96f52")],
               ["spotify", "vlc", "netflix", "prime video"],
               "Mídia"),
     "casa": (["volume_menos", "mudo", "volume_mais", "play_pause",
               "explorador", "documentos", "configuracoes", "bloquear"],
-             [("YouTube", "https://www.youtube.com", "play", "#f87171")],
+             [("YouTube", "https://www.youtube.com", "play", "#d96f52")],
              ["spotify", "chrome", "edge", "whatsapp"],
              "Casa"),
 }
 # nomes/icone/cor das funcoes no servidor (espelho resumido do JS)
 _FUNCAO_ROTULO = {
-    "volume_mais": ("Volume +", "volup", "#93c5fd"),
-    "volume_menos": ("Volume -", "voldown", "#93c5fd"),
-    "mudo": ("Mudo", "mute", "#fca5a5"),
-    "play_pause": ("Play/Pausar", "play", "#6ee7b7"),
-    "faixa_seguinte": ("Próxima faixa", "next", "#6ee7b7"),
-    "faixa_anterior": ("Faixa anterior", "prev", "#6ee7b7"),
-    "captura": ("Captura", "camera", "#c4b5fd"),
-    "bloquear": ("Bloquear PC", "lock", "#f87171"),
-    "explorador": ("Explorador", "folder", "#fbbf24"),
-    "downloads": ("Downloads", "download", "#93c5fd"),
-    "documentos": ("Documentos", "folder", "#fbbf24"),
-    "configuracoes": ("Configurações", "gear", "#a9b8cf"),
-    "gerenciador_tarefas": ("Tarefas", "gauge", "#fcd34d"),
-    "terminal": ("Terminal", "terminal", "#6ee7b7"),
-    "area_trabalho": ("Área de trabalho", "desktop", "#A9D6E5"),
-    "alternar_janela": ("Alternar janela", "window", "#93c5fd"),
-    "novo_desktop": ("Nova área de trabalho", "desktop", "#c4b5fd"),
-    "calculadora": ("Calculadora", "calc", "#fbbf24"),
-    "bloco_notas": ("Bloco de Notas", "note", "#eef3fb"),
-    "relogio": ("Relógio", "clock", "#93c5fd"),
-    "game_bar": ("Barra de Jogos", "game", "#6ee7b7"),
-    "projetar": ("Projetar", "monitor", "#93c5fd"),
-    "brilho_mais": ("Brilho +", "sun", "#fcd34d"),
-    "desligar": ("Desligar", "power", "#f87171"),
-    "reiniciar": ("Reiniciar", "refresh", "#fbbf24"),
+    "volume_mais": ("Volume +", "volup", "#3f8f7d"),
+    "volume_menos": ("Volume -", "voldown", "#3f8f7d"),
+    "mudo": ("Mudo", "mute", "#d97f57"),
+    "play_pause": ("Play/Pausar", "play", "#4da38c"),
+    "faixa_seguinte": ("Próxima faixa", "next", "#4da38c"),
+    "faixa_anterior": ("Faixa anterior", "prev", "#4da38c"),
+    "captura": ("Captura", "camera", "#d99a45"),
+    "bloquear": ("Bloquear PC", "lock", "#d96f52"),
+    "explorador": ("Explorador", "folder", "#d99a45"),
+    "downloads": ("Downloads", "download", "#3f8f7d"),
+    "documentos": ("Documentos", "folder", "#d99a45"),
+    "configuracoes": ("Configurações", "gear", "#8a7762"),
+    "gerenciador_tarefas": ("Tarefas", "gauge", "#d99a45"),
+    "terminal": ("Terminal", "terminal", "#4da38c"),
+    "area_trabalho": ("Área de trabalho", "desktop", "#3f8f7d"),
+    "alternar_janela": ("Alternar janela", "window", "#3f8f7d"),
+    "novo_desktop": ("Nova área de trabalho", "desktop", "#d99a45"),
+    "calculadora": ("Calculadora", "calc", "#d99a45"),
+    "bloco_notas": ("Bloco de Notas", "note", "#a98a63"),
+    "relogio": ("Relógio", "clock", "#3f8f7d"),
+    "game_bar": ("Barra de Jogos", "game", "#4da38c"),
+    "projetar": ("Projetar", "monitor", "#3f8f7d"),
+    "brilho_mais": ("Brilho +", "sun", "#d99a45"),
+    "desligar": ("Desligar", "power", "#d96f52"),
+    "reiniciar": ("Reiniciar", "refresh", "#d99a45"),
 }
 
 def gerar_grade_questionario(respostas, programas=None):
@@ -1485,7 +1485,7 @@ def gerar_grade_questionario(respostas, programas=None):
             nome_norm = _sem_acento(prog.get("nome", ""))
             if any(c in nome_norm for c in chaves):
                 entra(prog["nome"], "programa", prog.get("comando", ""),
-                      f"img:programas/v2/{prog['id']}.png", "#A9D6E5",
+                      f"img:programas/v2/{prog['id']}.png", "#3f8f7d",
                       "2x1" if achados == 0 else "1x1",
                       "programa detectado neste PC")
                 achados += 1
@@ -1503,7 +1503,7 @@ def gerar_grade_questionario(respostas, programas=None):
         entra(nome, "site", url, icone, cor, "2x1", "site do perfil")
     limite = 18 if respostas.get("quantidade") == "muitos" else 12
     for chave in funcoes:
-        nome, icone, cor = _FUNCAO_ROTULO.get(chave, (chave, "grid", "#A9D6E5"))
+        nome, icone, cor = _FUNCAO_ROTULO.get(chave, (chave, "grid", "#3f8f7d"))
         entra(nome, "funcao", chave, icone, cor, "1x1", "função do perfil")
     if respostas.get("energia"):
         for chave in ("desligar", "reiniciar"):
@@ -1754,66 +1754,70 @@ def qr_svg(texto, tamanho=264):
             f'height="{tamanho}" viewBox="0 0 {lado} {lado}" '
             f'role="img" aria-label="QR code de pareamento">'
             f'<rect width="{lado}" height="{lado}" fill="#fff"/>'
-            f'<path d="{"".join(caminho)}" fill="#0a1020"/></svg>')
+            f'<path d="{"".join(caminho)}" fill="#40342a"/></svg>')
 
 # ---------- pagina ----------
 PAGINA = r"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#f3e7d3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Omn9</title><script>
-/* Tema: escolha guardada vence; na primeira vez, segue o sistema. */
+/* Tema: mare baixa (areia clara) e o padrao da identidade nova;
+   a escolha guardada nesta chave vence (mare da noite = escuro). */
 try{document.documentElement.dataset.tema=
-localStorage.getItem('omn9-tema')||
-(matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro')}
-catch(_){document.documentElement.dataset.tema='escuro'}
+localStorage.getItem('omn9-tema-mare')==='escuro'?'escuro':'claro'}
+catch(_){document.documentElement.dataset.tema='claro'}
 </script><style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:#05070d}
+html{scroll-behavior:smooth;background:#f3e7d3}
 img,svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 /* ================================================================
-   Sistema visual Omn9 — identidade derivada da logo oficial:
-   letras arredondadas com quadradinho vazado, 9 de grade squircle,
-   azul bebe #A9D6E5 -> violeta. Motivos: grade de pontinhos ao
-   fundo, cantos squircle consistentes, quadradinho como marcador,
-   icone dentro de tile tingido pela cor do atalho (--c).
-   Performance: zero blur de fundo, gradientes estaticos baratos,
-   animacoes so com transform/opacity. Fluido em GPU antiga.
+   Sistema visual Omn9 — identidade "Mare baixa": areia quente clara
+   como padrao, tinta marrom quente, verde-agua profundo, coral
+   suave, ambar e vidro do mar. Teclas como pedras lisas organicas
+   (border-radius assimetrico variado), paginas como conchas e
+   pontinhos na areia. O tema escuro e a "mare da noite": mar
+   profundo verde-azulado com texto de areia clara.
+   Performance: zero blur de fundo,
+   gradientes estaticos baratos, animacoes so com transform/opacity.
    ================================================================ */
-:root{
---bg:#05070d;--sup:#0d1322;--sup2:#121a2e;--sup3:#182238;
---linha:rgba(169,214,229,.13);--linha-forte:rgba(169,214,229,.34);
---bebe:#A9D6E5;--violeta:#8f86e8;
---texto:#f2f6fd;--sec:#9db0cc;--fraco:#67799c;
+:root{color-scheme:light;
+--areia:#f3e7d3;--areia2:#ecdcc0;--areia-molhada:#e2cda9;
+--concha:#fbf3df;--mar:#3f8f7d;--mar-profundo:#35705f;
+--mar-claro:#7fc4ae;--vidro:#bfe0d2;--ambar:#e0a458;--coral:#e58a6e;
+--bg:#f3e7d3;--sup:#fffaf0;--sup2:#f7efe0;--sup3:#efe0c4;
+--linha:rgba(94,72,40,.16);--linha-forte:rgba(94,72,40,.38);
+--texto:#40342a;--sec:#6f5f4f;--fraco:#77644d;
 --raio:28px;--raio-tile:22px;
---sombra:0 14px 30px rgba(0,0,0,.38);
---ease:cubic-bezier(.16,1,.3,1)}
+--sombra:0 14px 30px rgba(94,72,40,.18);
+--ease:cubic-bezier(.34,1.3,.5,1)}
 body{margin:0;color:var(--texto);min-height:100vh;overflow-x:hidden;
 background-color:var(--bg);
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+font-family:"Segoe UI Rounded","Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-/* Fundo fixo na janela: quase preto azulado, brilhos contidos da marca
-   e a grade de pontinhos (o 9 da logo) desvanecendo para baixo.
-   Estatico, pintado uma vez, uniforme ate o fim da rolagem. */
+/* Fundo fixo na janela: areia quente com a profundidade de uma agua
+   rasa — brilho de ambar de um lado, vidro do mar do outro e os
+   pontinhos na areia desvanecendo para baixo. Estatico, pintado uma
+   vez, uniforme ate o fim da rolagem. */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 background:
-radial-gradient(880px 500px at 10% -12%,rgba(169,214,229,.13),transparent 60%),
-radial-gradient(820px 540px at 98% -4%,rgba(143,134,232,.15),transparent 62%),
-radial-gradient(rgba(169,214,229,.085) 1px,transparent 1.4px),
-linear-gradient(168deg,#0a0f1e,#05070d 58%,#090d1a);
+radial-gradient(880px 500px at 88% -12%,rgba(224,164,88,.38),transparent 60%),
+radial-gradient(820px 540px at -8% 26%,rgba(127,196,174,.38),transparent 62%),
+radial-gradient(rgba(94,72,40,.10) 1px,transparent 1.4px),
+linear-gradient(180deg,#f8efdb,var(--areia) 46%,var(--areia2) 100%);
 background-size:auto,auto,26px 26px,auto}
 /* ---------- cabecalho de produto ---------- */
 header{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;
 max-width:1160px;margin:auto;padding:30px 28px 20px;position:relative}
 header::after{content:"";position:absolute;left:28px;right:28px;bottom:0;height:1px;
-background:linear-gradient(90deg,rgba(169,214,229,.4),rgba(143,134,232,.28),transparent 72%)}
+background:linear-gradient(90deg,rgba(63,143,125,.4),rgba(229,138,110,.28),transparent 72%)}
 .brand{display:flex;flex-direction:column;gap:7px}
 header img.logo-img{display:block;height:56px;width:auto;max-width:min(300px,70vw);
 object-fit:contain;object-position:left center}
@@ -1829,14 +1833,14 @@ grid-auto-rows:164px;position:relative;z-index:1}
 .card img,.edit-card img,.prog img{image-rendering:auto}
 .grade-linhas{position:absolute;inset:0;display:grid;z-index:0;
 grid-template-columns:repeat(var(--cols,6),1fr);gap:18px;grid-auto-rows:164px;pointer-events:none}
-.grade-linhas i{border:1.5px dashed rgba(169,214,229,.17);border-radius:var(--raio);
-background:rgba(169,214,229,.025)}
+.grade-linhas i{border:1.5px dashed rgba(63,143,125,.17);border-radius:var(--raio);
+background:rgba(63,143,125,.025)}
 .alvo-celula{position:absolute;z-index:0;border-radius:var(--raio);pointer-events:none;
-border:2px solid rgba(169,214,229,.9);background:rgba(169,214,229,.12);
+border:2px solid rgba(63,143,125,.9);background:rgba(63,143,125,.12);
 opacity:0;transform-origin:top left;
 transition:opacity .25s ease,transform .34s var(--ease)}
-.alvo-celula.troca{border-color:rgba(251,191,36,.9);background:rgba(251,191,36,.12)}
-.alvo-celula.invalido{border-color:rgba(248,113,113,.9);background:rgba(248,113,113,.11)}
+.alvo-celula.troca{border-color:rgba(224,164,88,.9);background:rgba(224,164,88,.12)}
+.alvo-celula.invalido{border-color:rgba(201,95,66,.9);background:rgba(201,95,66,.11)}
 .card{height:100%}
 .tam-2x1{grid-column:span 2}
 .tam-1x2{grid-row:span 2}
@@ -1845,39 +1849,39 @@ transition:opacity .25s ease,transform .34s var(--ease)}
 .glass{background:linear-gradient(180deg,var(--sup2),var(--sup));
 border:1px solid var(--linha);
 box-shadow:inset 0 1px 0 rgba(255,255,255,.06),var(--sombra)}
-/* ---------- cartao de atalho: desenho proprio Omn9 ----------
-   Superficie escura refinada, fio luminoso no topo na cor do
-   atalho, icone dentro de tile squircle tingido pela mesma cor. */
+/* ---------- tecla de atalho: pedra lisa sobre a areia ----------
+   Superficie de concha tingida pela cor do atalho, brilho de agua
+   no topo e icone dentro de uma pedrinha da mesma cor. */
 .card,.edit-card{position:relative;border-radius:var(--raio);
 padding:24px 12px 20px;text-align:center;
 display:flex;flex-direction:column;align-items:center;justify-content:center}
 .card::before,.edit-card::before{content:"";position:absolute;top:-1px;
 left:22%;right:22%;height:1px;border-radius:99px;opacity:.6;
-background:linear-gradient(90deg,transparent,var(--c,var(--bebe)),transparent);
+background:linear-gradient(90deg,transparent,var(--c,var(--mar)),transparent);
 transition:opacity .25s ease,left .3s var(--ease),right .3s var(--ease)}
 .card{cursor:pointer;color:inherit;font:inherit;width:100%;
 transition:transform .26s var(--ease),border-color .26s ease,box-shadow .26s ease}
 .card:hover{transform:translateY(-3px);
-border-color:color-mix(in srgb,var(--c,var(--bebe)) 42%,transparent);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 38px rgba(0,0,0,.46),
-0 10px 30px color-mix(in srgb,var(--c,var(--bebe)) 16%,transparent)}
+border-color:color-mix(in srgb,var(--c,var(--mar)) 42%,transparent);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 18px 38px rgba(94,72,40,.24),
+0 10px 30px color-mix(in srgb,var(--c,var(--mar)) 16%,transparent)}
 .card:hover::before{opacity:1;left:14%;right:14%}
 .card:active{transform:scale(.965)}
-.card:focus-visible,button:focus-visible{outline:2px solid var(--bebe);outline-offset:3px}
+.card:focus-visible,button:focus-visible{outline:2px solid var(--mar);outline-offset:3px}
 .card.executando{transform:scale(.965);
-border-color:color-mix(in srgb,var(--c,var(--bebe)) 75%,transparent);
+border-color:color-mix(in srgb,var(--c,var(--mar)) 75%,transparent);
 box-shadow:inset 0 1px 0 rgba(255,255,255,.1),
-0 0 0 2px color-mix(in srgb,var(--c,var(--bebe)) 50%,transparent),var(--sombra)}
+0 0 0 2px color-mix(in srgb,var(--c,var(--mar)) 50%,transparent),var(--sombra)}
 .card.executando::before{opacity:1;left:10%;right:10%}
 .card .ic,.edit-card .ic{width:68px;height:68px;flex:none;
 display:flex;align-items:center;justify-content:center;
 border-radius:var(--raio-tile);
-background:rgba(169,214,229,.09);
+background:rgba(63,143,125,.09);
 background:linear-gradient(155deg,
-color-mix(in srgb,var(--c,var(--bebe)) 27%,transparent),
-color-mix(in srgb,var(--c,var(--bebe)) 9%,transparent));
-border:1px solid rgba(169,214,229,.2);
-border-color:color-mix(in srgb,var(--c,var(--bebe)) 34%,transparent);
+color-mix(in srgb,var(--c,var(--mar)) 27%,transparent),
+color-mix(in srgb,var(--c,var(--mar)) 9%,transparent));
+border:1px solid rgba(63,143,125,.2);
+border-color:color-mix(in srgb,var(--c,var(--mar)) 34%,transparent);
 box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .card svg,.edit-card svg{width:36px;height:36px}
 .card img,.edit-card img{width:46px;height:46px;object-fit:contain;border-radius:13px}
@@ -1894,33 +1898,33 @@ letter-spacing:.01em;color:var(--texto)}
 .edit-card{height:100%;
 transition:transform .4s var(--ease),opacity .3s ease}
 .reorganizando .edit-card{cursor:grab;touch-action:none;
-outline:1.5px dashed rgba(169,214,229,.42);outline-offset:-1.5px}
+outline:1.5px dashed rgba(63,143,125,.42);outline-offset:-1.5px}
 .reorganizando .edit-card:active{cursor:grabbing}
 /* Bordas de redimensionar, como janela */
 .borda{position:absolute;z-index:3;touch-action:none}
 .borda-dir{top:10px;right:-2px;bottom:26px;width:16px;cursor:ew-resize}
 .borda-baixo{left:10px;right:26px;bottom:-2px;height:16px;cursor:ns-resize}
 .borda-canto{right:-2px;bottom:-2px;width:26px;height:26px;cursor:nwse-resize}
-.borda::after{content:"";position:absolute;background:rgba(169,214,229,0);
+.borda::after{content:"";position:absolute;background:rgba(63,143,125,0);
 border-radius:99px;transition:background .22s ease}
 .borda-dir::after{right:5px;top:38%;width:4px;height:24%}
 .borda-baixo::after{bottom:5px;left:38%;height:4px;width:24%}
 .borda-canto::after{right:5px;bottom:5px;width:9px;height:9px;
-border-right:3px solid rgba(169,214,229,0);
-border-bottom:3px solid rgba(169,214,229,0);border-radius:0 0 8px 0;background:none}
-.edit-card:hover .borda::after{background:rgba(169,214,229,.55)}
-.edit-card:hover .borda-canto::after{background:none;border-color:rgba(169,214,229,.75)}
-.redimensionando{outline:2px solid var(--bebe)!important;z-index:2}
+border-right:3px solid rgba(63,143,125,0);
+border-bottom:3px solid rgba(63,143,125,0);border-radius:0 0 8px 0;background:none}
+.edit-card:hover .borda::after{background:rgba(63,143,125,.55)}
+.edit-card:hover .borda-canto::after{background:none;border-color:rgba(63,143,125,.75)}
+.redimensionando{outline:2px solid var(--mar)!important;z-index:2}
 .tam-chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;
-background:rgba(7,11,20,.94);border:1px solid var(--linha-forte);color:var(--texto);
+background:rgba(64,52,42,.94);border:1px solid var(--linha-forte);color:#fdf6e7;
 border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;
 pointer-events:none;white-space:nowrap}
 .arrastando-fantasma{position:fixed;left:0;top:0;z-index:30;pointer-events:none;opacity:.97;
-box-shadow:0 26px 54px rgba(0,0,0,.6);margin:0;will-change:transform;
+box-shadow:0 26px 54px rgba(94,72,40,.35);margin:0;will-change:transform;
 transition:opacity .25s ease}
 .arrastando-fantasma.soltando{transition:transform .42s var(--ease),opacity .3s ease}
 .moldando{will-change:transform}
-.arrastando-origem{opacity:.26;outline:2px dashed rgba(169,214,229,.65)!important}
+.arrastando-origem{opacity:.26;outline:2px dashed rgba(63,143,125,.65)!important}
 /* ---------- botoes ---------- */
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
 button,.btn{background:var(--sup2);border:1px solid var(--linha);
@@ -1930,17 +1934,17 @@ font-size:14px;font-weight:600;letter-spacing:.01em;
 transition:transform .22s var(--ease),border-color .22s ease,background .22s ease}
 button:hover{border-color:var(--linha-forte);background:var(--sup3)}
 button:active{transform:scale(.96)}
-.prim{background:linear-gradient(135deg,#b9e3f3,#9d94ee);color:#0a1020;
-font-weight:750;border-color:transparent;
-box-shadow:0 8px 22px rgba(143,134,232,.28)}
-.prim:hover{background:linear-gradient(135deg,#c8eaf7,#aaa1f2)}
-.perigo{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;
+.prim{background:linear-gradient(140deg,var(--mar-profundo),var(--mar));
+color:#fdf6e7;font-weight:750;border-color:transparent;
+box-shadow:inset 0 2px 3px rgba(255,255,255,.35),0 10px 22px rgba(63,110,95,.30)}
+.prim:hover{background:linear-gradient(140deg,#2f7263,#4da38c)}
+.perigo{background:linear-gradient(140deg,#d96f52,#b94a32);color:#fff7ec;
 font-weight:750;border-color:transparent}
 /* ---------- listas, formularios, passos ---------- */
 .row{display:flex;align-items:center;gap:12px;border-radius:22px;
 padding:13px 16px;margin-bottom:12px;flex-wrap:wrap}
 .row .ic{width:46px;height:46px;flex:none;display:flex;align-items:center;
-justify-content:center;border-radius:15px;background:rgba(169,214,229,.09);
+justify-content:center;border-radius:15px;background:rgba(63,143,125,.09);
 border:1px solid var(--linha)}
 .row svg{width:28px;height:28px}
 .row img{width:34px;height:34px;object-fit:contain;border-radius:9px}
@@ -1951,27 +1955,29 @@ form.ed h3{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}
 label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;
 text-transform:uppercase;color:var(--fraco);margin:16px 0 7px}
 input,select{width:100%;padding:13px 15px;border-radius:14px;
-border:1px solid var(--linha);background:#080d18;color:var(--texto);
+border:1px solid var(--linha);background:var(--sup);color:var(--texto);
 font:inherit;outline:none;transition:border-color .22s ease,box-shadow .22s ease}
 input::placeholder{color:var(--fraco)}
-input:focus,select:focus{border-color:var(--bebe);
-box-shadow:0 0 0 3px rgba(169,214,229,.16)}
-select option{background:#10182c}
+input:focus,select:focus{border-color:var(--mar);
+box-shadow:0 0 0 3px rgba(63,143,125,.16)}
+select option{background:var(--sup)}
 .icons{display:flex;gap:9px;flex-wrap:wrap}
 .icons button{width:52px;height:52px;padding:7px;border-radius:16px}
-.icons button.sel{border-color:var(--bebe);background:rgba(169,214,229,.16)}
+.icons button.sel{border-color:var(--mar);background:rgba(63,143,125,.16)}
 .icons svg{width:30px;height:30px}
 .icons img{width:32px;height:32px;object-fit:contain}
 .passos{display:flex;align-items:center;gap:14px;margin:4px 0 8px;flex-wrap:wrap}
 .passos h3{margin:0;font-size:21px;font-weight:750;letter-spacing:-.015em}
-/* Rotulo de grupo com o quadradinho da logo como marcador */
+/* Rotulo de grupo com uma conchinha como marcador */
 .grupo{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:750;
 letter-spacing:.16em;text-transform:uppercase;color:var(--fraco);margin:24px 2px 12px}
-.grupo::before{content:"";width:8px;height:8px;border-radius:2.5px;flex:none;
-background:linear-gradient(135deg,var(--bebe),var(--violeta))}
+.grupo::before{content:"";width:15px;height:11px;flex:none;
+border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
+background:linear-gradient(120deg,var(--mar),var(--mar-claro));
+box-shadow:0 3px 7px rgba(63,143,125,.35)}
 .grupo:first-of-type{margin-top:8px}
 .progs .grupo{margin:16px 2px 2px}.progs .grupo:first-child{margin-top:2px}
-.letra{font-size:13px;font-weight:750;color:var(--bebe);margin:14px 2px 0}
+.letra{font-size:13px;font-weight:750;color:var(--mar-profundo);margin:14px 2px 0}
 .tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
 gap:14px;margin:16px 0}
 .tipo{position:relative;border-radius:24px;padding:22px 18px;text-align:left;
@@ -1979,17 +1985,17 @@ cursor:pointer;color:inherit;font:inherit;width:100%;
 transition:transform .26s var(--ease),border-color .26s ease}
 .tipo::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:1px;
 border-radius:99px;opacity:.55;
-background:linear-gradient(90deg,transparent,var(--c,var(--bebe)),transparent)}
+background:linear-gradient(90deg,transparent,var(--c,var(--mar)),transparent)}
 .tipo:hover{transform:translateY(-3px);
-border-color:color-mix(in srgb,var(--c,var(--bebe)) 42%,transparent)}
+border-color:color-mix(in srgb,var(--c,var(--mar)) 42%,transparent)}
 .tipo:active{transform:scale(.97)}
 .tipo .ic{width:54px;height:54px;display:flex;align-items:center;justify-content:center;
-border-radius:18px;background:rgba(169,214,229,.09);
+border-radius:18px;background:rgba(63,143,125,.09);
 background:linear-gradient(155deg,
-color-mix(in srgb,var(--c,var(--bebe)) 27%,transparent),
-color-mix(in srgb,var(--c,var(--bebe)) 9%,transparent));
-border:1px solid rgba(169,214,229,.2);
-border-color:color-mix(in srgb,var(--c,var(--bebe)) 34%,transparent)}
+color-mix(in srgb,var(--c,var(--mar)) 27%,transparent),
+color-mix(in srgb,var(--c,var(--mar)) 9%,transparent));
+border:1px solid rgba(63,143,125,.2);
+border-color:color-mix(in srgb,var(--c,var(--mar)) 34%,transparent)}
 .tipo svg{width:30px;height:30px}
 .tipo b{display:block;font-size:16px;font-weight:700;margin:14px 0 4px}
 .tipo small{color:var(--sec);line-height:1.45}
@@ -2002,16 +2008,16 @@ width:100%;transition:transform .24s var(--ease),border-color .24s ease}
 .prog:active{transform:scale(.98)}
 .prog img{width:38px;height:38px;object-fit:contain;border-radius:10px;flex:none}
 .prog .gen{width:38px;height:38px;flex:none;display:flex;align-items:center;
-justify-content:center;color:var(--bebe);border-radius:12px;
-background:rgba(169,214,229,.09);border:1px solid var(--linha)}
+justify-content:center;color:var(--mar);border-radius:12px;
+background:rgba(63,143,125,.09);border:1px solid var(--linha)}
 .prog .gen svg{width:24px;height:24px}
 .prog b{display:block;font-size:15px;font-weight:600}
 .prog small{color:var(--sec)}
 .chips{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
 .chips button{padding:11px 16px}
-.chips button.sel{border-color:var(--bebe);background:rgba(169,214,229,.16)}
-.aviso-perigo{color:#fca5a5;font-size:14px;margin:10px 0 0}
-.erro{color:#fca5a5;font-size:14px;margin:8px 0 0;min-height:18px}
+.chips button.sel{border-color:var(--mar);background:rgba(63,143,125,.16)}
+.aviso-perigo{color:#b94a32;font-size:14px;margin:10px 0 0}
+.erro{color:#b94a32;font-size:14px;margin:8px 0 0;min-height:18px}
 details.avancado{margin:16px 0}
 details.avancado summary{cursor:pointer;color:var(--sec);padding:8px 0;font-weight:600}
 .previa{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;margin:16px 0}
@@ -2022,12 +2028,12 @@ details.avancado summary{cursor:pointer;color:var(--sec);padding:8px 0;font-weig
 .previa .campos{flex:1;min-width:220px}
 .cores{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
 .cores button{width:38px;height:38px;border-radius:13px;padding:0}
-.cores button.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(169,214,229,.75)}
+.cores button.sel{border-color:var(--texto);box-shadow:0 0 0 2px rgba(63,143,125,.75)}
 /* ---------- menu, modal, toast: mesmo sistema ---------- */
 #menu{position:fixed;z-index:40;width:236px;border-radius:20px;padding:8px;
-background:linear-gradient(180deg,#16203a,#0e1526);
-border:1px solid rgba(169,214,229,.2);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 22px 50px rgba(0,0,0,.6);
+background:linear-gradient(180deg,#fffaf0,#f7efe0);
+border:1px solid rgba(63,143,125,.2);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 22px 50px rgba(94,72,40,.30);
 opacity:0;transform:scale(.96);transform-origin:top left;pointer-events:none;
 transition:opacity .22s ease,transform .24s var(--ease)}
 #menu.aberto{opacity:1;transform:scale(1);pointer-events:auto}
@@ -2036,26 +2042,26 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
 background:none;border:none;box-shadow:none;border-radius:12px;
 padding:10px 12px;font-size:14.5px;font-weight:550}
-#menu button:hover{background:rgba(169,214,229,.12)}
+#menu button:hover{background:rgba(63,143,125,.12)}
 #menu button:active{transform:none}
-#menu .menu-perigo{color:#fca5a5}
-#menu .menu-sep{height:1px;background:rgba(169,214,229,.14);margin:6px 8px}
+#menu .menu-perigo{color:#b94a32}
+#menu .menu-sep{height:1px;background:rgba(63,143,125,.14);margin:6px 8px}
 #menu .menu-rotulo{font-size:11px;font-weight:700;letter-spacing:.14em;
 text-transform:uppercase;color:var(--fraco);padding:9px 12px 5px}
 #menu .menu-tams{display:flex;gap:6px;padding:2px 8px 8px}
 #menu .menu-tams button{flex:1;justify-content:center;padding:8px 2px;
-font-size:12.5px;background:rgba(169,214,229,.06);
+font-size:12.5px;background:rgba(63,143,125,.06);
 border:1px solid var(--linha)}
-#menu .menu-tams button.sel{border-color:var(--bebe);
-background:rgba(169,214,229,.18);font-weight:700}
-#modal{position:fixed;inset:0;z-index:20;background:rgba(3,5,10,.7);
+#menu .menu-tams button.sel{border-color:var(--mar);
+background:rgba(63,143,125,.18);font-weight:700}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(58,42,30,.45);
 display:flex;align-items:center;justify-content:center;padding:20px;
 opacity:0;pointer-events:none;transition:opacity .24s ease}
 #modal.aberto{opacity:1;pointer-events:auto}
 .modal-caixa{width:min(430px,100%);border-radius:var(--raio);padding:26px;
-background:linear-gradient(180deg,#141e34,#0d1424);
-border:1px solid rgba(169,214,229,.2);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 56px rgba(0,0,0,.6);
+background:linear-gradient(180deg,#fffaf0,#f7efe0);
+border:1px solid rgba(63,143,125,.2);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 56px rgba(94,72,40,.32);
 transform:scale(.96);transition:transform .28s var(--ease)}
 #modal.aberto .modal-caixa{transform:scale(1)}
 .modal-caixa h3{margin:0 0 9px;font-size:19px;font-weight:750;letter-spacing:-.01em}
@@ -2063,8 +2069,8 @@ transform:scale(.96);transition:transform .28s var(--ease)}
 .modal-botoes{display:flex;gap:10px;justify-content:flex-end;
 margin-top:22px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;
-background:rgba(10,16,30,.97);border:1px solid var(--linha-forte);
-box-shadow:0 14px 34px rgba(0,0,0,.5);padding:12px 20px;border-radius:999px;
+background:rgba(64,52,42,.97);color:#fdf6e7;border:1px solid var(--linha-forte);
+box-shadow:0 14px 34px rgba(94,72,40,.35);padding:12px 20px;border-radius:999px;
 font-size:14px;font-weight:600;opacity:0;transition:opacity .28s ease;
 pointer-events:none}
 /* ---------- predefinicoes por perfil ---------- */
@@ -2073,7 +2079,7 @@ gap:16px;margin:16px 0}
 .perfil{position:relative;border-radius:var(--raio);padding:22px}
 .perfil::before{content:"";position:absolute;top:-1px;left:18%;right:18%;
 height:1px;border-radius:99px;opacity:.55;
-background:linear-gradient(90deg,transparent,var(--bebe),var(--violeta),transparent)}
+background:linear-gradient(90deg,transparent,var(--mar),var(--coral),transparent)}
 .perfil h4{margin:0 0 5px;font-size:17.5px;font-weight:750;letter-spacing:-.01em}
 .perfil p{margin:0;color:var(--sec);font-size:13.5px;line-height:1.5}
 .mini-grade{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
@@ -2089,27 +2095,27 @@ gap:3px;padding:4px 2px;min-width:0;overflow:hidden}
 max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini-grade .mini.fora{opacity:.36;border-style:dashed}
 .perfil .entra{font-size:12.5px;color:var(--sec);line-height:1.55}
-.perfil .fora-txt{font-size:12.5px;color:#fca5a5;line-height:1.55;margin-top:4px}
+.perfil .fora-txt{font-size:12.5px;color:#b94a32;line-height:1.55;margin-top:4px}
 .perfil .bar{margin:16px 0 0}
 /* ---------- modo edicao inconfundivel ---------- */
 body.modo-edicao::before{
 background:
-radial-gradient(880px 500px at 10% -12%,rgba(143,134,232,.26),transparent 60%),
-radial-gradient(820px 540px at 98% -4%,rgba(169,214,229,.11),transparent 62%),
-radial-gradient(rgba(196,181,253,.09) 1px,transparent 1.4px),
-linear-gradient(168deg,#130f2b,#08071a 58%,#0b0a20);
+radial-gradient(880px 500px at 88% -12%,rgba(229,138,110,.42),transparent 60%),
+radial-gradient(820px 540px at -8% 26%,rgba(224,164,88,.40),transparent 62%),
+radial-gradient(rgba(160,90,50,.12) 1px,transparent 1.4px),
+linear-gradient(180deg,#f6e3c8,#efd9b8 52%,#e6cfa6);
 background-size:auto,auto,26px 26px,auto}
 body.modo-edicao::after{content:"";position:fixed;left:0;right:0;top:0;
 height:4px;z-index:50;pointer-events:none;
-background:linear-gradient(90deg,var(--bebe),var(--violeta))}
+background:linear-gradient(90deg,var(--mar),var(--ambar),var(--coral))}
 #modo-titulo{display:none;align-items:center;gap:10px;margin-top:8px;
 font-size:22px;font-weight:800;letter-spacing:-.015em;color:var(--texto)}
 #modo-titulo .selo{font-size:11px;font-weight:750;letter-spacing:.1em;
-text-transform:uppercase;color:#0b1220;border-radius:999px;padding:4px 11px;
-background:linear-gradient(135deg,#c4b5fd,var(--violeta))}
+text-transform:uppercase;color:#4a2f1d;border-radius:999px;padding:4px 11px;
+background:linear-gradient(135deg,var(--ambar),var(--coral))}
 body.modo-edicao #modo-titulo{display:flex}
-body.modo-edicao #btnEdit{background:linear-gradient(135deg,#b9e3f3,#9d94ee);
-color:#0a1020;font-weight:750;border-color:transparent}
+body.modo-edicao #btnEdit{background:linear-gradient(140deg,var(--mar-profundo),var(--mar));
+color:#fdf6e7;font-weight:750;border-color:transparent}
 @keyframes entra-modo{from{opacity:0;transform:translateY(10px)}
 to{opacity:1;transform:none}}
 .entra-modo{animation:entra-modo .38s var(--ease)}
@@ -2131,20 +2137,20 @@ header::after{left:16px;right:16px}
 main{padding:20px 12px 34px}header img.logo-img{height:44px}}
 .conexao{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;
 color:var(--sec);border:1px solid var(--linha);border-radius:999px;padding:7px 12px;
-background:rgba(255,255,255,.03)}
-.conexao i{width:9px;height:9px;border-radius:50%;background:#6ee7b7;flex:none}
-.conexao.reconectando i{background:#fbbf24}
-.conexao.sem i{background:#f87171}
+background:rgba(255,251,240,.55)}
+.conexao i{width:9px;height:9px;border-radius:50%;background:#4da38c;flex:none}
+.conexao.reconectando i{background:#d99a45}
+.conexao.sem i{background:#d96f52}
 #aviso-conexao{display:none;margin:0 0 16px;padding:14px 16px;border-radius:18px;
-border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.10);
-color:#fecaca;font-size:14px;line-height:1.55}
+border:1px solid rgba(201,95,66,.45);background:rgba(201,95,66,.10);
+color:#7a2e1c;font-size:14px;line-height:1.55}
 #aviso-conexao.aberto{display:block}
 .boas-vindas{max-width:760px;margin:10px auto;padding:28px;border-radius:28px;text-align:left}
 .boas-vindas h2{margin:0 0 8px;font-size:27px;letter-spacing:-.02em}
 .boas-vindas p{color:var(--sec);line-height:1.6}
 .tour-passos{display:grid;gap:10px;margin:18px 0}
 .tour-passos div{padding:13px 15px;border-radius:16px;border:1px solid var(--linha);
-background:rgba(255,255,255,.03);line-height:1.5;color:var(--sec)}
+background:rgba(255,251,240,.6);line-height:1.5;color:var(--sec)}
 .tour-passos b{color:var(--texto)}
 .codigo-pareamento{font-size:30px;letter-spacing:.35em;text-align:center;font-weight:800}
 .aparelho-linha{display:flex;align-items:center;gap:12px;padding:12px 0;
@@ -2167,13 +2173,13 @@ display:inline-flex;align-items:center;gap:7px}
 header .bar{margin:0;align-items:center;flex-wrap:nowrap}
 .conexao{padding:8px 4px}
 body:not(.modo-edicao) .conexao.ok #conexao-txt{display:none}
-.secao-linha .estado{color:var(--bebe);font-weight:800;font-size:13.5px;flex:none}
+.secao-linha .estado{color:var(--mar-profundo);font-weight:800;font-size:13.5px;flex:none}
 .menu-secoes{display:grid;gap:10px;margin:6px 0 10px}
 .secao-linha{display:flex;align-items:center;gap:14px;width:100%;
 text-align:left;padding:16px 18px;border-radius:20px}
 .secao-linha .ic{width:46px;height:46px;flex:none;display:flex;
 align-items:center;justify-content:center;border-radius:15px;
-background:rgba(169,214,229,.09);border:1px solid var(--linha);color:var(--bebe)}
+background:rgba(63,143,125,.09);border:1px solid var(--linha);color:var(--mar)}
 .secao-linha .ic svg{width:25px;height:25px}
 .secao-linha .grow{flex:1;min-width:0}
 .secao-linha b{display:block;font-size:15.5px;font-weight:700}
@@ -2182,7 +2188,7 @@ background:rgba(169,214,229,.09);border:1px solid var(--linha);color:var(--bebe)
 .linha-pagina{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 padding:13px 16px;border-radius:18px;margin-bottom:10px}
 .linha-pagina .grow{flex:1;min-width:120px;font-weight:700}
-.linha-pagina.atual{border-color:rgba(169,214,229,.5)}
+.linha-pagina.atual{border-color:rgba(63,143,125,.5)}
 details.ver-atalhos{margin:12px 0 0}
 details.ver-atalhos summary{cursor:pointer;color:var(--sec);
 font-weight:600;padding:6px 0;font-size:13.5px}
@@ -2194,8 +2200,8 @@ overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;
 .abas::-webkit-scrollbar{display:none}
 .aba{border-radius:999px;padding:10px 18px;font-weight:700;flex:none;
 scroll-snap-align:start;min-height:44px}
-.aba.sel{background:linear-gradient(120deg,var(--bebe),var(--violeta));
-color:#0a1020;border-color:transparent}
+.aba.sel{background:linear-gradient(120deg,var(--mar-profundo),var(--mar));
+color:#fdf6e7;border-color:transparent}
 .busca-wrap{position:relative;max-width:420px;margin:0 0 12px}
 .busca-wrap input{width:100%}
 #busca-resultados{position:absolute;left:0;right:0;top:calc(100% + 6px);
@@ -2203,10 +2209,10 @@ z-index:40;background:var(--sup2);border:1px solid var(--linha-forte);
 border-radius:18px;box-shadow:var(--sombra);overflow:hidden}
 #busca-resultados button{display:flex;width:100%;align-items:center;gap:10px;
 border:0;border-radius:0;background:transparent;text-align:left;padding:12px 14px}
-#busca-resultados button:hover{background:rgba(169,214,229,.08)}
+#busca-resultados button:hover{background:rgba(63,143,125,.08)}
 #busca-resultados small{color:var(--fraco);margin-left:auto}
 #busca-resultados img,#busca-resultados svg{width:26px;height:26px;flex:none}
-.card.destaque{outline:3px solid var(--bebe);outline-offset:3px}
+.card.destaque{outline:3px solid var(--mar);outline-offset:3px}
 .aparelho-perms{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .aparelho-perms label{display:inline-flex;gap:6px;align-items:center;
 font-size:13px;color:var(--sec);margin:0}
@@ -2214,18 +2220,18 @@ font-size:13px;color:var(--sec);margin:0}
 .quest-opcoes{display:grid;gap:10px;margin:16px 0}
 .quest-opcoes label{display:flex;gap:10px;align-items:flex-start;
 padding:13px 15px;border:1px solid var(--linha);border-radius:16px;
-background:rgba(255,255,255,.03);color:var(--sec);line-height:1.5;margin:0}
+background:rgba(255,251,240,.6);color:var(--sec);line-height:1.5;margin:0}
 .quest-opcoes input{width:auto;margin-top:3px}
 /* ---------- acessibilidade: foco sempre visivel ---------- */
-:focus-visible{outline:3px solid var(--bebe);outline-offset:3px;
+:focus-visible{outline:3px solid var(--mar);outline-offset:3px;
 border-radius:8px}
-.card:focus-visible,button:focus-visible{outline:3px solid var(--bebe);
+.card:focus-visible,button:focus-visible{outline:3px solid var(--mar);
 outline-offset:3px}
-.edit-card:focus-visible{outline:3px solid var(--bebe);outline-offset:3px}
+.edit-card:focus-visible{outline:3px solid var(--mar);outline-offset:3px}
 /* ---------- boas-vindas no PC (primeira abertura do .exe) ---------- */
 .endereco-grande{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
 margin:16px 0;padding:16px 18px;border-radius:18px;
-border:1px solid var(--linha-forte);background:rgba(169,214,229,.08)}
+border:1px solid var(--linha-forte);background:rgba(63,143,125,.08)}
 .qr-caixa{display:flex;gap:20px;align-items:center;flex-wrap:wrap;
 margin:16px 0}
 .qr-caixa .qr-svg{background:#fff;border-radius:20px;padding:10px;
@@ -2237,57 +2243,153 @@ letter-spacing:.01em;color:var(--texto);-webkit-user-select:text;
 user-select:text;word-break:break-all}
 #aviso-versao{display:none;margin:0 0 16px;padding:13px 16px;
 border-radius:18px;border:1px solid var(--linha-forte);
-background:rgba(169,214,229,.10);color:var(--texto);font-size:14px;
+background:rgba(63,143,125,.10);color:var(--texto);font-size:14px;
 line-height:1.55}
 #aviso-versao.aberto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#aviso-versao a{color:var(--bebe);font-weight:700}
+#aviso-versao a{color:var(--mar);font-weight:700}
 #aviso-versao button{margin-left:auto;padding:7px 13px}
-/* ---------- tema claro (mesma identidade, para o dia) ---------- */
-html[data-tema="claro"]{--bg:#eef3fa;--sup:#ffffff;--sup2:#f7fafd;
---sup3:#e8eff8;--linha:rgba(31,64,104,.16);
---linha-forte:rgba(31,64,104,.38);--bebe:#1d6f92;--violeta:#5b4fc4;
---texto:#12233c;--sec:#3d5878;--fraco:#5d7594;
---sombra:0 14px 30px rgba(31,64,104,.16)}
-html[data-tema="claro"] body::before{background:
-radial-gradient(880px 500px at 10% -12%,rgba(169,214,229,.55),transparent 60%),
-radial-gradient(820px 540px at 98% -4%,rgba(143,134,232,.30),transparent 62%),
-radial-gradient(rgba(31,64,104,.10) 1px,transparent 1.4px),
-linear-gradient(168deg,#f4f8fd,#e9f0f8 58%,#eef2fa);
+/* ================================================================
+   Mare baixa — refinamento das formas (vale para os dois temas;
+   a mare da noite, abaixo, so troca a luz). Pedras lisas com
+   contorno proprio, conchas nas paginas, folha de papel no editor.
+   ================================================================ */
+.glass{background:linear-gradient(155deg,
+color-mix(in srgb,var(--c,var(--mar)) 13%,#fffaf0),
+color-mix(in srgb,var(--c,var(--mar)) 5%,#f7efe0));
+box-shadow:inset 0 2px 3px rgba(255,255,255,.65),
+inset 0 -6px 10px rgba(94,72,40,.08),var(--sombra)}
+.card,.edit-card{border-radius:42px 34px 46px 36px}
+.grid .card:nth-child(6n+2),.grid .edit-card:nth-child(6n+2),
+.previa .card:nth-child(6n+2){border-radius:34px 46px 36px 48px}
+.grid .card:nth-child(6n+3),.grid .edit-card:nth-child(6n+3){border-radius:46px 38px 34px 44px}
+.grid .card:nth-child(6n+4),.grid .edit-card:nth-child(6n+4){border-radius:36px 48px 44px 34px}
+.grid .card:nth-child(6n+5),.grid .edit-card:nth-child(6n+5){border-radius:48px 36px 40px 46px}
+.grid .card:nth-child(6n),.grid .edit-card:nth-child(6n){border-radius:38px 44px 48px 36px}
+.card .ic,.edit-card .ic,.tipo .ic,.row .ic,.secao-linha .ic{
+border-radius:46% 54% 52% 48%/44% 48% 52% 56%;
+box-shadow:inset 0 3px 4px rgba(255,255,255,.55),
+inset 0 -5px 8px rgba(94,72,40,.12),0 7px 14px rgba(94,72,40,.14)}
+.grid .card:nth-child(3n+2) .ic,.grid .edit-card:nth-child(3n+2) .ic{
+border-radius:54% 46% 44% 56%/50% 56% 44% 50%}
+.grid .card:nth-child(3n) .ic,.grid .edit-card:nth-child(3n) .ic{
+border-radius:48% 52% 58% 42%/56% 44% 56% 44%}
+button,.btn{border-radius:16px 20px 15px 22px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.prim,.perigo{border-radius:20px 24px 18px 26px}
+#btnEdit{background:rgba(255,251,240,.78);color:var(--texto);
+border-radius:999px 999px 999px 8px;
+box-shadow:inset 0 1px 2px #fff,0 4px 10px rgba(94,72,40,.18)}
+input,select{border-radius:16px 20px 15px 22px}
+.row,.prog,.linha-pagina{border-radius:22px 26px 20px 28px}
+.row:nth-child(even),.prog:nth-child(even),
+.linha-pagina:nth-child(even){border-radius:26px 20px 28px 22px}
+.tipo,.perfil{border-radius:26px 32px 24px 34px}
+.tipo:nth-child(even),.perfil:nth-child(even){border-radius:32px 24px 34px 26px}
+form.ed,.boas-vindas{border-radius:30px 36px 28px 38px}
+.secao-linha{border-radius:22px 26px 20px 28px}
+.menu-secoes .secao-linha:nth-child(even){border-radius:26px 20px 28px 22px}
+#menu{border-radius:22px 26px 20px 28px}
+.modal-caixa{border-radius:28px 34px 26px 36px}
+#busca-resultados{border-radius:20px 24px 18px 26px}
+.icons button{border-radius:46% 54% 52% 48%/44% 48% 52% 56%}
+.cores button{border-radius:46% 54% 52% 48%/44% 48% 52% 56%}
+.chips button{border-radius:999px 999px 999px 10px}
+.mini-grade .mini{border-radius:16px 19px 15px 20px;
+background:linear-gradient(155deg,
+color-mix(in srgb,var(--c,var(--mar)) 18%,#fffaf0),
+color-mix(in srgb,var(--c,var(--mar)) 7%,#f7efe0))}
+.mini-grade .mini:nth-child(even){border-radius:19px 15px 20px 16px}
+.tour-passos div,.quest-opcoes label{border-radius:18px 22px 16px 24px}
+.tour-passos div:nth-child(even){border-radius:22px 16px 24px 18px}
+.conexao{background:rgba(255,251,240,.6)}
+.conexao i{background:var(--mar);box-shadow:0 0 0 4px rgba(63,143,125,.18)}
+.conexao.reconectando i{background:var(--ambar);
+box-shadow:0 0 0 4px rgba(224,164,88,.22)}
+.conexao.sem i{background:#d96f52;box-shadow:0 0 0 4px rgba(217,111,82,.2)}
+/* paginas como conchas na areia: pontinho organico antes do nome */
+.aba{position:relative;padding-left:36px;
+background:rgba(255,251,240,.72);border-radius:999px 999px 999px 10px}
+.aba::before{content:"";position:absolute;left:14px;top:50%;
+width:14px;height:11px;transform:translateY(-50%);
+border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
+background:rgba(94,72,40,.22)}
+.aba.sel::before{background:linear-gradient(120deg,var(--ambar),var(--coral));
+box-shadow:0 3px 7px rgba(180,110,60,.4)}
+.qr-caixa .qr-svg{border-radius:24px 28px 22px 30px;
+box-shadow:inset 0 2px 3px rgba(255,255,255,.8),var(--sombra)}
+.endereco-grande{background:rgba(191,224,210,.35);
+border-radius:20px 24px 18px 26px}
+#aviso-versao{background:rgba(224,164,88,.18);
+border-color:rgba(224,164,88,.55);border-radius:20px 24px 18px 26px}
+#aviso-versao a{color:var(--mar-profundo)}
+.card.destaque{outline-color:var(--coral)}
+/* ---------- mare da noite (tema escuro) ---------- */
+html[data-tema="escuro"]{color-scheme:dark;background:#0f2729;
+--bg:#0f2729;--sup:#173331;--sup2:#1c3d3a;--sup3:#26504a;
+--linha:rgba(191,224,210,.16);--linha-forte:rgba(191,224,210,.38);
+--mar:#7fc4ae;--mar-profundo:#35705f;--coral:#eda184;--ambar:#eec27f;
+--texto:#f3e7d3;--sec:#cdbfa8;--fraco:#a8b8ab;
+--sombra:0 14px 30px rgba(0,0,0,.38)}
+html[data-tema="escuro"] body::before{background:
+radial-gradient(880px 500px at 88% -12%,rgba(224,164,88,.16),transparent 60%),
+radial-gradient(820px 540px at -8% 26%,rgba(63,143,125,.30),transparent 62%),
+radial-gradient(rgba(191,224,210,.07) 1px,transparent 1.4px),
+linear-gradient(180deg,#143331,#0f2729 58%,#0c2126);
 background-size:auto,auto,26px 26px,auto}
-html[data-tema="claro"] body.modo-edicao::before{background:
-radial-gradient(880px 500px at 10% -12%,rgba(143,134,232,.30),transparent 60%),
-radial-gradient(820px 540px at 98% -4%,rgba(169,214,229,.45),transparent 62%),
-radial-gradient(rgba(91,79,196,.12) 1px,transparent 1.4px),
-linear-gradient(168deg,#f1eefc,#e9ecfa 58%,#eef0fb);
+html[data-tema="escuro"] body.modo-edicao::before{background:
+radial-gradient(880px 500px at 88% -12%,rgba(229,138,110,.20),transparent 60%),
+radial-gradient(820px 540px at -8% 26%,rgba(224,164,88,.14),transparent 62%),
+radial-gradient(rgba(238,194,127,.08) 1px,transparent 1.4px),
+linear-gradient(180deg,#17322e,#102825 58%,#0d201f);
 background-size:auto,auto,26px 26px,auto}
-html[data-tema="claro"] .glass{background:linear-gradient(180deg,#ffffff,#f2f6fb);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--sombra)}
-html[data-tema="claro"] button,html[data-tema="claro"] .btn{
-box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-html[data-tema="claro"] input,html[data-tema="claro"] select{
-background:#ffffff}
-html[data-tema="claro"] select option{background:#ffffff}
-html[data-tema="claro"] #menu,html[data-tema="claro"] .modal-caixa{
-background:linear-gradient(180deg,#ffffff,#eef3fa);
-border-color:rgba(31,64,104,.22);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 22px 50px rgba(31,64,104,.28)}
-html[data-tema="claro"] #menu button:hover{background:rgba(29,111,146,.10)}
-html[data-tema="claro"] #modal{background:rgba(18,35,60,.45)}
-html[data-tema="claro"] #toast{background:rgba(18,35,60,.96);color:#f2f6fd}
-html[data-tema="claro"] .tam-chip{background:rgba(18,35,60,.94);color:#f2f6fd}
-html[data-tema="claro"] .aba.sel{color:#ffffff;
-background:linear-gradient(120deg,#1d6f92,#5b4fc4)}
-html[data-tema="claro"] .prim{color:#ffffff;
-background:linear-gradient(135deg,#1d6f92,#5b4fc4)}
-html[data-tema="claro"] .prim:hover{
-background:linear-gradient(135deg,#237fa6,#6a5dd1)}
-html[data-tema="claro"] body.modo-edicao #btnEdit{color:#ffffff;
-background:linear-gradient(135deg,#1d6f92,#5b4fc4)}
-html[data-tema="claro"] .aviso-perigo,html[data-tema="claro"] .erro,
-html[data-tema="claro"] .perfil .fora-txt{color:#b42318}
-html[data-tema="claro"] #aviso-conexao{color:#7a1f16;
-background:rgba(220,38,38,.08)}
-html[data-tema="claro"] .endereco-grande{background:rgba(29,111,146,.08)}
+html[data-tema="escuro"] .glass{background:linear-gradient(155deg,
+color-mix(in srgb,var(--c,var(--mar)) 15%,#1e423d),
+color-mix(in srgb,var(--c,var(--mar)) 6%,#173331));
+box-shadow:inset 0 2px 3px rgba(255,255,255,.08),
+inset 0 -6px 10px rgba(0,0,0,.18),var(--sombra)}
+html[data-tema="escuro"] button,html[data-tema="escuro"] .btn{
+box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+html[data-tema="escuro"] #btnEdit{background:rgba(243,231,211,.08);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-tema="escuro"] body.modo-edicao #btnEdit{
+background:linear-gradient(140deg,var(--mar-profundo),#3f8f7d)}
+html[data-tema="escuro"] input,html[data-tema="escuro"] select{
+background:#122b2a}
+html[data-tema="escuro"] select option{background:#1c3d3a}
+html[data-tema="escuro"] #menu,html[data-tema="escuro"] .modal-caixa{
+background:linear-gradient(180deg,#1e423d,#173331);
+border-color:rgba(191,224,210,.2);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 50px rgba(0,0,0,.5)}
+html[data-tema="escuro"] #menu button:hover{background:rgba(191,224,210,.12)}
+html[data-tema="escuro"] #modal{background:rgba(4,18,18,.62)}
+html[data-tema="escuro"] #toast{background:rgba(243,231,211,.97);color:#40342a}
+html[data-tema="escuro"] .tam-chip{background:rgba(243,231,211,.95);color:#40342a}
+html[data-tema="escuro"] .aba{background:rgba(243,231,211,.07)}
+html[data-tema="escuro"] .aba::before{background:rgba(243,231,211,.28)}
+html[data-tema="escuro"] .aba.sel{background:linear-gradient(120deg,#35705f,#3f8f7d)}
+html[data-tema="escuro"] .conexao,
+html[data-tema="escuro"] .tour-passos div,
+html[data-tema="escuro"] .quest-opcoes label{background:rgba(255,255,255,.04)}
+html[data-tema="escuro"] .mini-grade .mini{background:linear-gradient(155deg,
+color-mix(in srgb,var(--c,var(--mar)) 20%,#1e423d),
+color-mix(in srgb,var(--c,var(--mar)) 8%,#173331))}
+html[data-tema="escuro"] .aviso-perigo,html[data-tema="escuro"] .erro,
+html[data-tema="escuro"] .perfil .fora-txt,
+html[data-tema="escuro"] #menu .menu-perigo{color:#eda184}
+html[data-tema="escuro"] #aviso-conexao{color:#f6cdbb;
+background:rgba(229,138,110,.12)}
+html[data-tema="escuro"] .endereco-grande{background:rgba(191,224,210,.08)}
+html[data-tema="escuro"] #aviso-versao{background:rgba(224,164,88,.13)}
+html[data-tema="escuro"] #aviso-versao a{color:var(--ambar)}
+html[data-tema="escuro"] .cores button.sel{border-color:#f3e7d3}
+html[data-tema="escuro"] .letra,
+html[data-tema="escuro"] .secao-linha .estado{color:var(--mar)}
+/* a logo nova e tinta sobre areia: na mare da noite ela ganha um
+   fundinho de areia suave para continuar legivel, sem depender das
+   dimensoes do arquivo servido em /logo.png */
+html[data-tema="escuro"] header img.logo-img{background:#f3e7d3;
+padding:6px 12px;border-radius:18px 22px 16px 24px;
+box-shadow:0 6px 16px rgba(0,0,0,.3)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;
 animation:none!important}}
 </style></head><body>
@@ -2360,70 +2462,72 @@ comando:'Comando personalizado',funcao:'Função pronta'};
    confirmação na página antes de executar. */
 const FUNCOES=[
 ['Som e mídia',[
-['volume_mais','Volume +','volup','#93c5fd'],['volume_menos','Volume -','voldown','#93c5fd'],
-['mudo','Mudo','mute','#fca5a5'],['play_pause','Play / Pausar','pause','#6ee7b7'],
-['faixa_seguinte','Próxima faixa','next','#6ee7b7'],['faixa_anterior','Faixa anterior','prev','#6ee7b7'],
-['parar_midia','Parar mídia','stop','#fca5a5']]],
+['volume_mais','Volume +','volup','#3f8f7d'],['volume_menos','Volume -','voldown','#3f8f7d'],
+['mudo','Mudo','mute','#d97f57'],['play_pause','Play / Pausar','pause','#4da38c'],
+['faixa_seguinte','Próxima faixa','next','#4da38c'],['faixa_anterior','Faixa anterior','prev','#4da38c'],
+['parar_midia','Parar mídia','stop','#d97f57']]],
 ['Tela',[
-['brilho_mais','Brilho +','sun','#fcd34d'],['brilho_menos','Brilho -','sun','#a9b8cf'],
-['captura','Captura de tela','camera','#c4b5fd'],
-['ferramenta_captura','Ferramenta de Captura','camera','#c4b5fd'],
-['game_bar','Barra de Jogos','game','#6ee7b7'],['projetar','Projetar / segunda tela','monitor','#93c5fd'],
-['lupa','Lupa','search','#A9D6E5'],['teclado_virtual','Teclado virtual','key','#c4b5fd']]],
+['brilho_mais','Brilho +','sun','#d99a45'],['brilho_menos','Brilho -','sun','#8a7762'],
+['captura','Captura de tela','camera','#d99a45'],
+['ferramenta_captura','Ferramenta de Captura','camera','#d99a45'],
+['game_bar','Barra de Jogos','game','#4da38c'],['projetar','Projetar / segunda tela','monitor','#3f8f7d'],
+['lupa','Lupa','search','#3f8f7d'],['teclado_virtual','Teclado virtual','key','#d99a45']]],
 ['Janelas',[
-['area_trabalho','Mostrar área de trabalho','desktop','#A9D6E5'],
-['visao_tarefas','Visão de tarefas','layers','#c4b5fd'],
-['alternar_janela','Alternar janela','swap','#93c5fd'],
-['fechar_janela','Fechar janela','x','#f87171'],
-['minimizar_tudo','Minimizar tudo','monitor','#a9b8cf'],
-['restaurar_janelas','Restaurar janelas','monitor','#6ee7b7'],
-['encaixar_esquerda','Encaixar à esquerda','grid','#93c5fd'],
-['encaixar_direita','Encaixar à direita','grid','#93c5fd'],
-['maximizar','Maximizar janela','monitor','#6ee7b7'],
-['minimizar','Minimizar janela','monitor','#a9b8cf'],
-['novo_desktop','Nova área de trabalho','desktop','#c4b5fd'],
-['desktop_anterior','Área anterior','prev','#93c5fd'],
-['desktop_seguinte','Próxima área','next','#93c5fd']]],
+['area_trabalho','Mostrar área de trabalho','desktop','#3f8f7d'],
+['visao_tarefas','Visão de tarefas','layers','#d99a45'],
+['alternar_janela','Alternar janela','swap','#3f8f7d'],
+['fechar_janela','Fechar janela','x','#d96f52'],
+['minimizar_tudo','Minimizar tudo','monitor','#8a7762'],
+['restaurar_janelas','Restaurar janelas','monitor','#4da38c'],
+['encaixar_esquerda','Encaixar à esquerda','grid','#3f8f7d'],
+['encaixar_direita','Encaixar à direita','grid','#3f8f7d'],
+['maximizar','Maximizar janela','monitor','#4da38c'],
+['minimizar','Minimizar janela','monitor','#8a7762'],
+['novo_desktop','Nova área de trabalho','desktop','#d99a45'],
+['desktop_anterior','Área anterior','prev','#3f8f7d'],
+['desktop_seguinte','Próxima área','next','#3f8f7d']]],
 ['Arquivos e pastas',[
-['explorador','Explorador de Arquivos','folder','#fbbf24'],
-['downloads','Downloads','download','#38bdf8'],['documentos','Documentos','folder','#fbbf24'],
-['imagens','Imagens','image','#6ee7b7'],['videos','Vídeos','video','#f9a8d4'],
-['musicas','Músicas','music','#c4b5fd'],['pasta_desktop','Área de Trabalho (pasta)','desktop','#A9D6E5'],
-['este_computador','Este Computador','monitor','#93c5fd'],['lixeira','Lixeira','trash','#a9b8cf'],
-['esvaziar_lixeira','Esvaziar Lixeira','trash','#f87171',1]]],
+['explorador','Explorador de Arquivos','folder','#d99a45'],
+['downloads','Downloads','download','#35705f'],['documentos','Documentos','folder','#d99a45'],
+['imagens','Imagens','image','#4da38c'],['videos','Vídeos','video','#e58a6e'],
+['musicas','Músicas','music','#d99a45'],['pasta_desktop','Área de Trabalho (pasta)','desktop','#3f8f7d'],
+['este_computador','Este Computador','monitor','#3f8f7d'],['lixeira','Lixeira','trash','#8a7762'],
+['esvaziar_lixeira','Esvaziar Lixeira','trash','#d96f52',1]]],
 ['Sistema e ferramentas',[
-['configuracoes','Configurações','gear','#a9b8cf'],['wifi','Wi-Fi','wifi','#38bdf8'],
-['bluetooth','Bluetooth','bluetooth','#93c5fd'],['som_config','Som (configurações)','volup','#93c5fd'],
-['tela_config','Tela (configurações)','monitor','#A9D6E5'],
-['atualizacoes','Windows Update','update','#6ee7b7'],
-['gerenciador_tarefas','Gerenciador de Tarefas','gauge','#fcd34d'],
-['painel_controle','Painel de Controle','gear','#c4b5fd'],
-['terminal','Terminal (PowerShell)','terminal','#6ee7b7'],['prompt','Prompt de Comando','terminal','#a9b8cf'],
-['calculadora','Calculadora','calc','#fbbf24'],['bloco_notas','Bloco de Notas','note','#eef3fb'],
-['paint','Paint','brush','#f9a8d4'],['relogio','Relógio','clock','#93c5fd'],
-['emoji','Emojis','smile','#fcd34d'],['area_transferencia','Área de transferência','clipboard','#c4b5fd']]],
+['configuracoes','Configurações','gear','#8a7762'],['wifi','Wi-Fi','wifi','#35705f'],
+['bluetooth','Bluetooth','bluetooth','#3f8f7d'],['som_config','Som (configurações)','volup','#3f8f7d'],
+['tela_config','Tela (configurações)','monitor','#3f8f7d'],
+['atualizacoes','Windows Update','update','#4da38c'],
+['gerenciador_tarefas','Gerenciador de Tarefas','gauge','#d99a45'],
+['painel_controle','Painel de Controle','gear','#d99a45'],
+['terminal','Terminal (PowerShell)','terminal','#4da38c'],['prompt','Prompt de Comando','terminal','#8a7762'],
+['calculadora','Calculadora','calc','#d99a45'],['bloco_notas','Bloco de Notas','note','#a98a63'],
+['paint','Paint','brush','#e58a6e'],['relogio','Relógio','clock','#3f8f7d'],
+['emoji','Emojis','smile','#d99a45'],['area_transferencia','Área de transferência','clipboard','#d99a45']]],
 ['Energia',[
-['bloquear','Bloquear PC','lock','#f87171'],['suspender','Suspender','moon','#c4b5fd',1],
-['hibernar','Hibernar','moon','#8f86e8',1],['sair','Sair da conta','logout','#fbbf24',1],
-['reiniciar','Reiniciar','refresh','#fbbf24',1],['desligar','Desligar','power','#f87171',1]]]];
+['bloquear','Bloquear PC','lock','#d96f52'],['suspender','Suspender','moon','#d99a45',1],
+['hibernar','Hibernar','moon','#d97f57',1],['sair','Sair da conta','logout','#d99a45',1],
+['reiniciar','Reiniciar','refresh','#d99a45',1],['desligar','Desligar','power','#d96f52',1]]]];
 const FUNCAO_POR_CHAVE={};FUNCOES.forEach(g=>g[1].forEach(f=>FUNCAO_POR_CHAVE[f[0]]=f));
 const LEGADO_FUNCAO={volume_mais:1,volume_menos:1,mudo:1,captura:1,bloquear:1};
 const PRESETS_TECLA=[['Copiar','ctrl+c'],['Colar','ctrl+v'],['Recortar','ctrl+x'],['Desfazer','ctrl+z'],
 ['Salvar','ctrl+s'],['Buscar','ctrl+f'],['Captura de tela','win+shift+s'],['Área de trabalho','win+d'],
 ['Fechar janela','alt+f4'],['Alternar janela','alt+tab']];
-const CORES=['#A9D6E5','#8f86e8','#38bdf8','#6ee7b7','#fbbf24','#f87171','#f9a8d4','#eef3fb'];
+const CORES=['#3f8f7d','#7fc4ae','#e0a458','#e58a6e','#35705f','#c85f42','#bfe0d2','#a98a63'];
 let cfg={atalhos:[],paginas:[{id:'principal',nome:'Principal'}]},editando=null,fluxo=null,programasCache=null,filtroCat='todos';
 let reorganizando=false,suprimirCliqueAte=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2400)}
-/* Tema claro/escuro: guardado; primeira vez segue o sistema (head). */
+/* Tema: mare baixa (areia, padrao) ou mare da noite; guardado
+   neste aparelho. A chave nova faz a identidade nova aparecer
+   para todos na 1.5, sem apagar a escolha antiga. */
 function aplicarTema(t){document.documentElement.dataset.tema=t;
-try{localStorage.setItem('omn9-tema',t)}catch(_){}
+try{localStorage.setItem('omn9-tema-mare',t)}catch(_){}
 }
 function alternarTema(){aplicarTema(
 document.documentElement.dataset.tema==='claro'?'escuro':'claro')}
-aplicarTema(document.documentElement.dataset.tema||'escuro');
+aplicarTema(document.documentElement.dataset.tema||'claro');
 /* Atualizacao automatica: o servidor consulta as Releases e avisa
    aqui; "Atualizar agora" aplica por cima, preservando tudo. */
 const partesVersao=v=>String(v||'0').split('.').map(n=>parseInt(n)||0);
@@ -2445,9 +2549,9 @@ if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Baixando…';
 const mostrarEtapa=(txt,pct)=>{el.innerHTML=
 `<span style="flex:1 1 220px"><b>${esc(txt)}</b>`+
 (pct!=null?`<span style="display:block;height:8px;margin-top:8px;`+
-`border-radius:99px;background:rgba(169,214,229,.18);overflow:hidden">`+
+`border-radius:99px;background:rgba(63,143,125,.18);overflow:hidden">`+
 `<span style="display:block;height:100%;width:${pct}%;`+
-`border-radius:99px;background:linear-gradient(90deg,#A9D6E5,#8f86e8);`+
+`border-radius:99px;background:linear-gradient(90deg,#3f8f7d,#e0a458);`+
 `transition:width .3s ease"></span></span>`:'')+`</span>`};
 mostrarEtapa('Baixando a nova versão…',0);
 try{const r=await fetch('/api/atualizacao/aplicar',{method:'POST',
@@ -2488,8 +2592,8 @@ headers:{'Content-Type':'application/json',...cabecalhos()},
 body:JSON.stringify({versao:v})})}catch(_){}
 const el=$('#aviso-versao');if(el)el.classList.remove('aberto')}
 function iconeGradeFalhou(img){const s=document.createElement('span');
-s.style.color='#A9D6E5';s.innerHTML=ICONES.grid;img.replaceWith(s)}
-const corSegura=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#A9D6E5';
+s.style.color='#3f8f7d';s.innerHTML=ICONES.grid;img.replaceWith(s)}
+const corSegura=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#3f8f7d';
 function iconeHTML(a){if((a.icone||'').startsWith('img:'))return `<img src="/icons/${a.icone.slice(4).split('/').map(encodeURIComponent).join('/')}${sufixoAuth()}" alt="" onerror="iconeGradeFalhou(this)">`;
 return `<span style="color:${corSegura(a.cor)}">${ICONES[a.icone]||ICONES.grid}</span>`}
 let estadoServidor={pareado:false,local:false,primeiroUso:false};
@@ -2919,7 +3023,7 @@ if(reorganizando)desenharLinhas()
 if(reorganizando)ligarReorganizar()}
 /* ---- secoes do editor (uma tela por vez) ---- */
 function secaoConfiguracoes(){secaoAtual='configuracoes';
-const tema=document.documentElement.dataset.tema==='claro'?'Claro':'Escuro';
+const tema=document.documentElement.dataset.tema==='claro'?'Maré baixa':'Maré da noite';
 const atu=estadoServidor.atualizacao||{};
 const auto=atu.automatica!==false;
 mostrar(`${cabecalho('Configurações','desenharEditor()')}
@@ -2927,7 +3031,7 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <div class="menu-secoes">
 <button class="secao-linha glass" onclick="alternarTema();secaoConfiguracoes()">
 <span class="ic">${ICONES.sun}</span>
-<span class="grow"><b>Tema</b><small>Claro ou escuro, neste aparelho</small></span>
+<span class="grow"><b>Tema</b><small>Maré baixa (areia) ou maré da noite, neste aparelho</small></span>
 <span class="estado">${tema}</span></button></div>
 <h3 class="grupo-titulo">Atualizações</h3>
 <div class="menu-secoes">
@@ -3334,7 +3438,7 @@ const backup=copiaCfg();cfg.atalhos.splice(i,1);
 desenhar();if(!$('#editor').hidden)desenharEditor();
 await salvar(backup)}
 /* ---- fluxo de criação em passos ---- */
-function novo(){editando=-1;fluxo={dados:{nome:'',tipo:'programa',alvo:'',icone:'grid',cor:'#A9D6E5'}};passoTipo()}
+function novo(){editando=-1;fluxo={dados:{nome:'',tipo:'programa',alvo:'',icone:'grid',cor:'#3f8f7d'}};passoTipo()}
 function editar(i){editando=i;fluxo={dados:{...cfg.atalhos[i]}};
 const t=fluxo.dados.tipo;
 if(t==='site')passoSite();else if(t==='tecla')passoTecla();
@@ -3345,10 +3449,10 @@ function mostrar(html){$('#editor').classList.add('em-form');
 $('#form').innerHTML=`<div class="ed glass" style="border-radius:24px;padding:20px;margin:16px 0">${html}</div>`;
 $('#form').scrollIntoView({behavior:'smooth',block:'start'})}
 function passoTipo(){const cats=[
-['programa','Programa do PC','Já instalado no PC','grid','#A9D6E5'],
-['site','Site','Endereço da internet','globe','#38bdf8'],
-['tecla','Tecla','Copiar, colar, captura…','key','#c4b5fd'],
-['funcao','Função pronta','Som, tela, energia…','star','#fbbf24']];
+['programa','Programa do PC','Já instalado no PC','grid','#3f8f7d'],
+['site','Site','Endereço da internet','globe','#35705f'],
+['tecla','Tecla','Copiar, colar, captura…','key','#d99a45'],
+['funcao','Função pronta','Som, tela, energia…','star','#d99a45']];
 mostrar(`${cabecalho(editando<0?'Novo atalho':'Editar atalho','desenharEditor()')}
 <div class="tipos">`+
 cats.map(c=>`<button class="tipo glass" style="--c:${c[4]}" onclick="escolherCategoria('${c[0]}')">
@@ -3466,7 +3570,7 @@ function passoFuncao(){const atual=fluxo.dados.tipo==='funcao'?fluxo.dados.alvo:
 mostrar(`${cabecalho('Função pronta','passoTipo()')}
 `+
 FUNCOES.map(g=>`<div class="grupo">${esc(g[0])}</div><div class="tipos">`+
-g[1].map(f=>`<button class="tipo glass" style="--c:${f[3]};${f[0]===atual?'border-color:#A9D6E5':''}"
+g[1].map(f=>`<button class="tipo glass" style="--c:${f[3]};${f[0]===atual?'border-color:#3f8f7d':''}"
 onclick="escolherFuncao('${f[0]}')">
 <div class="ic" style="color:${f[3]}">${ICONES[f[2]]}</div><b>${esc(f[1])}</b>
 ${f[4]?'<small>Pede confirmação</small>':''}</button>`).join('')+`</div>`).join(''))}
@@ -3485,7 +3589,7 @@ Object.entries(ROTULO_TAM).map(([v,r])=>
 CORES.map(c=>`<button style="background:${c}" class="${d.cor===c?'sel':''}" aria-label="Cor ${c}" aria-pressed="${d.cor===c}" onclick="trocarCor('${c}')" title="${c}"></button>`).join('')+`</div>
 <details class="avancado"><summary>Opções avançadas</summary>
 <div class="icons" style="margin:10px 0">`+
-Object.keys(ICONES).map(k=>`<button data-ic="${k}" class="${k===d.icone?'sel':''}" aria-label="Ícone ${k}" aria-pressed="${k===d.icone}" onclick="trocarIcone('${k}')" style="color:var(--bebe)">${ICONES[k]}</button>`).join('')+`</div>
+Object.keys(ICONES).map(k=>`<button data-ic="${k}" class="${k===d.icone?'sel':''}" aria-label="Ícone ${k}" aria-pressed="${k===d.icone}" onclick="trocarIcone('${k}')" style="color:var(--mar)">${ICONES[k]}</button>`).join('')+`</div>
 <label>Ícone por imagem</label>
 <input id="f-upload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></details>
 </div></div>${d.tipo==='funcao'&&FUNCAO_POR_CHAVE[d.alvo]&&FUNCAO_POR_CHAVE[d.alvo][4]
@@ -3524,7 +3628,7 @@ if(anterior&&(pos.coluna>6-tamanho.split('x')[0]||
 ocupantes(pos.coluna,pos.linha,tamanho,anterior.id,anterior.pagina).length))
 pos=primeiraLivre(tamanho,anterior.id,anterior.pagina);
 const a={id:anterior?anterior.id:'a'+Date.now().toString(36),
-nome:d.nome,tipo:d.tipo,alvo:d.alvo||'',icone:d.icone||'grid',cor:d.cor||'#A9D6E5',
+nome:d.nome,tipo:d.tipo,alvo:d.alvo||'',icone:d.icone||'grid',cor:d.cor||'#3f8f7d',
 tamanho,coluna:pos.coluna,linha:pos.linha,
 pagina:anterior?(anterior.pagina||paginaAtual):paginaAtual};
 const backup=copiaCfg();
@@ -3545,54 +3649,54 @@ const PERFIS=[
 {funcao:'documentos',coluna:2,linha:1},{funcao:'configuracoes',coluna:3,linha:1},
 {funcao:'gerenciador_tarefas',coluna:4,linha:1},{funcao:'area_trabalho',coluna:5,linha:1}]},
 {id:'programador',nome:'Programador',descricao:'Editor, terminais, GitHub e as teclas do dia a dia de quem programa.',itens:[
-{programa:['Visual Studio Code','VS Code'],nome:'VS Code',icone:'code',cor:'#38bdf8',coluna:0,linha:0,tamanho:'2x2'},
+{programa:['Visual Studio Code','VS Code'],nome:'VS Code',icone:'code',cor:'#35705f',coluna:0,linha:0,tamanho:'2x2'},
 {funcao:'terminal',coluna:2,linha:0},{funcao:'prompt',coluna:3,linha:0},
-{site:'https://github.com',nome:'GitHub',icone:'code',cor:'#eef3fb',coluna:4,linha:0,tamanho:'2x1'},
+{site:'https://github.com',nome:'GitHub',icone:'code',cor:'#a98a63',coluna:4,linha:0,tamanho:'2x1'},
 {funcao:'captura',coluna:2,linha:1},{funcao:'alternar_janela',coluna:3,linha:1},
 {funcao:'explorador',coluna:4,linha:1},{funcao:'gerenciador_tarefas',coluna:5,linha:1},
-{tecla:'ctrl+c',nome:'Copiar',icone:'clipboard',cor:'#93c5fd',coluna:0,linha:2},
-{tecla:'ctrl+v',nome:'Colar',icone:'clipboard',cor:'#6ee7b7',coluna:1,linha:2},
-{site:'https://stackoverflow.com',nome:'Stack Overflow',icone:'search',cor:'#fbbf24',coluna:2,linha:2,tamanho:'2x1'},
+{tecla:'ctrl+c',nome:'Copiar',icone:'clipboard',cor:'#3f8f7d',coluna:0,linha:2},
+{tecla:'ctrl+v',nome:'Colar',icone:'clipboard',cor:'#4da38c',coluna:1,linha:2},
+{site:'https://stackoverflow.com',nome:'Stack Overflow',icone:'search',cor:'#d99a45',coluna:2,linha:2,tamanho:'2x1'},
 {funcao:'documentos',coluna:4,linha:2},{funcao:'novo_desktop',coluna:5,linha:2}]},
 {id:'entretenimento',nome:'Entretenimento',descricao:'Video, musica e os controles de midia na mao.',itens:[
-{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#f87171',coluna:0,linha:0,tamanho:'2x2'},
-{programa:['Spotify'],nome:'Spotify',site:'https://open.spotify.com',icone:'music',cor:'#6ee7b7',coluna:2,linha:0,tamanho:'2x1'},
-{site:'https://www.netflix.com',nome:'Netflix',icone:'video',cor:'#f87171',coluna:4,linha:0,tamanho:'2x1'},
+{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#d96f52',coluna:0,linha:0,tamanho:'2x2'},
+{programa:['Spotify'],nome:'Spotify',site:'https://open.spotify.com',icone:'music',cor:'#4da38c',coluna:2,linha:0,tamanho:'2x1'},
+{site:'https://www.netflix.com',nome:'Netflix',icone:'video',cor:'#d96f52',coluna:4,linha:0,tamanho:'2x1'},
 {funcao:'play_pause',coluna:2,linha:1,tamanho:'2x1'},
 {funcao:'faixa_anterior',coluna:4,linha:1},{funcao:'faixa_seguinte',coluna:5,linha:1},
 {funcao:'volume_menos',coluna:0,linha:2},{funcao:'mudo',coluna:1,linha:2},
 {funcao:'volume_mais',coluna:2,linha:2},{funcao:'game_bar',coluna:3,linha:2},
 {funcao:'projetar',coluna:4,linha:2},{funcao:'captura',coluna:5,linha:2}]},
 {id:'estudos',nome:'Estudos',descricao:'Documentos, arquivos da aula e ferramentas de estudo.',itens:[
-{site:'https://drive.google.com',nome:'Google Drive',icone:'folder',cor:'#fbbf24',coluna:0,linha:0,tamanho:'2x1'},
-{site:'https://docs.google.com',nome:'Google Docs',icone:'note',cor:'#93c5fd',coluna:2,linha:0,tamanho:'2x1'},
+{site:'https://drive.google.com',nome:'Google Drive',icone:'folder',cor:'#d99a45',coluna:0,linha:0,tamanho:'2x1'},
+{site:'https://docs.google.com',nome:'Google Docs',icone:'note',cor:'#3f8f7d',coluna:2,linha:0,tamanho:'2x1'},
 {funcao:'calculadora',coluna:4,linha:0},{funcao:'bloco_notas',coluna:5,linha:0},
 {funcao:'documentos',coluna:0,linha:1},{funcao:'downloads',coluna:1,linha:1},
 {funcao:'captura',coluna:2,linha:1},{funcao:'lupa',coluna:3,linha:1},
 {funcao:'relogio',coluna:4,linha:1},{funcao:'wifi',coluna:5,linha:1},
-{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#f87171',coluna:0,linha:2,tamanho:'2x1'},
-{tecla:'ctrl+c',nome:'Copiar',icone:'clipboard',cor:'#93c5fd',coluna:2,linha:2},
-{tecla:'ctrl+v',nome:'Colar',icone:'clipboard',cor:'#6ee7b7',coluna:3,linha:2},
+{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#d96f52',coluna:0,linha:2,tamanho:'2x1'},
+{tecla:'ctrl+c',nome:'Copiar',icone:'clipboard',cor:'#3f8f7d',coluna:2,linha:2},
+{tecla:'ctrl+v',nome:'Colar',icone:'clipboard',cor:'#4da38c',coluna:3,linha:2},
 {funcao:'area_trabalho',coluna:4,linha:2},{funcao:'emoji',coluna:5,linha:2}]},
 {id:'trabalho',nome:'Trabalho e escritório',descricao:'Office, e-mail, reuniao e pastas do trabalho.',itens:[
-{programa:['Microsoft Word','Word'],nome:'Word',site:'https://www.office.com',icone:'note',cor:'#93c5fd',coluna:0,linha:0,tamanho:'2x1'},
-{programa:['Microsoft Excel','Excel'],nome:'Excel',site:'https://www.office.com',icone:'grid',cor:'#6ee7b7',coluna:2,linha:0,tamanho:'2x1'},
-{programa:['Microsoft PowerPoint','PowerPoint'],nome:'PowerPoint',site:'https://www.office.com',icone:'monitor',cor:'#fbbf24',coluna:4,linha:0,tamanho:'2x1'},
-{programa:['Microsoft Outlook','Outlook'],nome:'Outlook',icone:'note',cor:'#38bdf8',coluna:0,linha:1},
-{programa:['Microsoft Teams','Teams'],nome:'Teams',icone:'video',cor:'#c4b5fd',coluna:1,linha:1},
+{programa:['Microsoft Word','Word'],nome:'Word',site:'https://www.office.com',icone:'note',cor:'#3f8f7d',coluna:0,linha:0,tamanho:'2x1'},
+{programa:['Microsoft Excel','Excel'],nome:'Excel',site:'https://www.office.com',icone:'grid',cor:'#4da38c',coluna:2,linha:0,tamanho:'2x1'},
+{programa:['Microsoft PowerPoint','PowerPoint'],nome:'PowerPoint',site:'https://www.office.com',icone:'monitor',cor:'#d99a45',coluna:4,linha:0,tamanho:'2x1'},
+{programa:['Microsoft Outlook','Outlook'],nome:'Outlook',icone:'note',cor:'#35705f',coluna:0,linha:1},
+{programa:['Microsoft Teams','Teams'],nome:'Teams',icone:'video',cor:'#d99a45',coluna:1,linha:1},
 {funcao:'documentos',coluna:2,linha:1},{funcao:'downloads',coluna:3,linha:1},
 {funcao:'explorador',coluna:4,linha:1},{funcao:'captura',coluna:5,linha:1},
 {funcao:'configuracoes',coluna:0,linha:2},{funcao:'wifi',coluna:1,linha:2},
 {funcao:'bluetooth',coluna:2,linha:2},{funcao:'projetar',coluna:3,linha:2},
 {funcao:'area_trabalho',coluna:4,linha:2},{funcao:'bloquear',coluna:5,linha:2}]},
 {id:'jogos',nome:'Jogos',descricao:'Biblioteca, conversa com a galera e controles sem sair do jogo.',itens:[
-{programa:['Steam'],nome:'Steam',icone:'game',cor:'#93c5fd',coluna:0,linha:0,tamanho:'2x2'},
-{programa:['Discord'],nome:'Discord',site:'https://discord.com/app',icone:'smile',cor:'#c4b5fd',coluna:2,linha:0,tamanho:'2x1'},
+{programa:['Steam'],nome:'Steam',icone:'game',cor:'#3f8f7d',coluna:0,linha:0,tamanho:'2x2'},
+{programa:['Discord'],nome:'Discord',site:'https://discord.com/app',icone:'smile',cor:'#d99a45',coluna:2,linha:0,tamanho:'2x1'},
 {funcao:'game_bar',coluna:4,linha:0,tamanho:'2x1'},
 {funcao:'volume_menos',coluna:2,linha:1},{funcao:'mudo',coluna:3,linha:1},
 {funcao:'volume_mais',coluna:4,linha:1},{funcao:'play_pause',coluna:5,linha:1},
 {funcao:'captura',coluna:0,linha:2},{funcao:'projetar',coluna:1,linha:2},
-{programa:['Epic Games Launcher','Epic Games'],nome:'Epic Games',icone:'game',cor:'#eef3fb',coluna:2,linha:2},
+{programa:['Epic Games Launcher','Epic Games'],nome:'Epic Games',icone:'game',cor:'#a98a63',coluna:2,linha:2},
 {funcao:'gerenciador_tarefas',coluna:3,linha:2},
 {funcao:'faixa_anterior',coluna:4,linha:2},{funcao:'faixa_seguinte',coluna:5,linha:2}]}];
 function acharPrograma(candidatos){
@@ -3612,17 +3716,17 @@ if(spec.funcao){const f=FUNCAO_POR_CHAVE[spec.funcao];
 return{entra:true,atalho:{nome:spec.nome||f[1],tipo:'funcao',alvo:spec.funcao,
 icone:f[2],cor:spec.cor||f[3],...pos}}}
 if(spec.tecla)return{entra:true,atalho:{nome:spec.nome,tipo:'tecla',alvo:spec.tecla,
-icone:spec.icone||'key',cor:spec.cor||'#A9D6E5',...pos}};
+icone:spec.icone||'key',cor:spec.cor||'#3f8f7d',...pos}};
 if(spec.programa){const p=acharPrograma(spec.programa);
 if(p)return{entra:true,progId:p.id,atalho:{nome:p.nome,tipo:'programa',alvo:p.comando,
-icone:'img:programas/v2/'+p.id+'.png',cor:spec.cor||'#A9D6E5',...pos}};
+icone:'img:programas/v2/'+p.id+'.png',cor:spec.cor||'#3f8f7d',...pos}};
 if(spec.site)return{entra:true,nota:'versão web (programa não encontrado)',
 atalho:{nome:spec.nome,tipo:'site',alvo:spec.site,icone:spec.icone||'globe',
-cor:spec.cor||'#A9D6E5',...pos}};
-return{entra:false,nome:spec.nome,icone:spec.icone||'grid',cor:spec.cor||'#A9D6E5',...pos,
+cor:spec.cor||'#3f8f7d',...pos}};
+return{entra:false,nome:spec.nome,icone:spec.icone||'grid',cor:spec.cor||'#3f8f7d',...pos,
 motivo:programasCache?'programa não encontrado neste PC':'não deu para verificar os programas'}}
 return{entra:true,atalho:{nome:spec.nome,tipo:'site',alvo:spec.site,
-icone:spec.icone||'globe',cor:spec.cor||'#A9D6E5',...pos}}})}
+icone:spec.icone||'globe',cor:spec.cor||'#3f8f7d',...pos}}})}
 async function passoPredefinicoes(){
 mostrar(`${cabecalho('Predefinições','desenharEditor()')}
 <p class="sub">Grade pronta pelo seu perfil.</p>
@@ -4062,7 +4166,7 @@ const html=`<div class="boas-vindas glass"><h2>Tour rápido</h2>
 (ícone perto do relógio) e mesmo Wi-Fi. No app Android a descoberta
 é automática; no navegador, o aviso de sem conexão tenta os
 endereços conhecidos.</div>
-<div><b>Tema</b>: botão ☀/☾ no topo alterna claro e escuro.</div>
+<div><b>Tema</b>: em Configurações, alterna entre maré baixa (areia clara) e maré da noite.</div>
 </div><div class="bar"><button class="prim" onclick="fecharTour(${voltarBoasVindas?'true':'false'})">Entendi</button></div></div>`;
 if($('#editor').hidden){const _f=$('#ferramentas-painel');if(_f)_f.hidden=true;
 $('#painel').innerHTML=html}else mostrar(html)}
@@ -4186,8 +4290,8 @@ MANIFESTO = {
     "name": "Omn9", "short_name": "Omn9",
     "description": "Painel de atalhos que comanda o PC pelo Wi-Fi",
     "start_url": "/", "scope": "/", "display": "fullscreen",
-    "orientation": "any", "background_color": "#05070d",
-    "theme_color": "#05070d",
+    "orientation": "any", "background_color": "#f3e7d3",
+    "theme_color": "#f3e7d3",
     "icons": [
         {"src": "/icons/icon-192.png", "sizes": "192x192",
          "type": "image/png", "purpose": "any"},
@@ -4200,7 +4304,7 @@ MANIFESTO = {
 # abrir rapido e em tela cheia ao adicionar a tela inicial. A grade e as
 # acoes (/api/) vao sempre a rede -- nunca executa de cache.
 SERVICE_WORKER = """
-const CASCA='omn9-casca-v1';
+const CASCA='omn9-casca-v15';
 self.addEventListener('install',e=>{e.waitUntil(
 caches.open(CASCA).then(c=>c.addAll(['/','/logo.png',
 '/icons/icon-192.png','/icons/icon-512.png'])).then(()=>self.skipWaiting()))});
@@ -4658,8 +4762,11 @@ def _rodar_janela_pareamento(fila, pronta):
             if _janela_thread is threading.current_thread():
                 _janela_thread = None
         return
-    FUNDO, SUPERFICIE = "#0a0f1c", "#141d33"
-    TEXTO, SECUNDARIO, ACENTO = "#eef3fb", "#9fb2cc", "#A9D6E5"
+    # Identidade "Mare baixa": fundo de areia, tinta marrom quente,
+    # botoes em verde-agua (aprovar/destaque) e coral suave (recusar).
+    FUNDO, SUPERFICIE = "#f3e7d3", "#f7efe0"
+    TEXTO, SECUNDARIO, ACENTO = "#40342a", "#6f5f4f", "#35705f"
+    AREIA_CLARA, CORAL, CORAL_TEXTO = "#fdf6e7", "#f6cdbb", "#7a2e1c"
     estado = {"codigo": None, "expira": 0.0, "conectado": False}
     try:
         raiz = tk.Tk()
@@ -4678,7 +4785,11 @@ def _rodar_janela_pareamento(fila, pronta):
         try:
             logo = tk.PhotoImage(
                 file=str(RECURSOS / "logo-omn9-transparente.png"))
-            logo = logo.subsample(3, 3)  # 624x200 -> ~208x67
+            # Reduz para caber em ~220px de largura sem presumir as
+            # dimensoes do arquivo (a logo pode trocar de tamanho).
+            fator = max(1, (logo.width() + 219) // 220)
+            if fator > 1:
+                logo = logo.subsample(fator, fator)
             tk.Label(corpo, image=logo, bg=FUNDO).pack(pady=(0, 6))
         except Exception:
             logo = None
@@ -4733,7 +4844,7 @@ def _rodar_janela_pareamento(fila, pronta):
                             origem + (y + 4) * escala,
                             origem + (fim + 4) * escala,
                             origem + (y + 5) * escala,
-                            fill="#0a1020", outline="")
+                            fill="#40342a", outline="")
                         x = fim
                     else:
                         x += 1
@@ -4769,9 +4880,9 @@ def _rodar_janela_pareamento(fila, pronta):
                 relief="flat", borderwidth=0, padx=14, pady=7,
                 font=("Segoe UI", 10, "bold" if destaque else "normal"),
                 bg=ACENTO if destaque else SUPERFICIE,
-                fg="#0a1020" if destaque else TEXTO,
-                activebackground=ACENTO if destaque else "#1d2a47",
-                activeforeground="#0a1020" if destaque else TEXTO)
+                fg=AREIA_CLARA if destaque else TEXTO,
+                activebackground="#2f7263" if destaque else "#ecdcc0",
+                activeforeground=AREIA_CLARA if destaque else TEXTO)
         botao("Abrir painel",
               lambda: os.startfile(f"http://127.0.0.1:{PORT}"),
               destaque=True).pack(side="left", padx=(0, 8))
@@ -4827,15 +4938,15 @@ def _rodar_janela_pareamento(fila, pronta):
                 tk.Button(linha, text="Aprovar", cursor="hand2",
                           relief="flat", borderwidth=0, padx=18, pady=7,
                           font=("Segoe UI", 10, "bold"), bg=ACENTO,
-                          fg="#0a1020", activebackground=ACENTO,
-                          activeforeground="#0a1020",
+                          fg=AREIA_CLARA, activebackground="#2f7263",
+                          activeforeground=AREIA_CLARA,
                           command=lambda: decidir(True)
                           ).pack(side="left", padx=(0, 8))
                 tk.Button(linha, text="Recusar", cursor="hand2",
                           relief="flat", borderwidth=0, padx=18, pady=7,
-                          font=("Segoe UI", 10), bg="#1d2a47",
-                          fg=TEXTO, activebackground="#26355c",
-                          activeforeground=TEXTO,
+                          font=("Segoe UI", 10), bg=CORAL,
+                          fg=CORAL_TEXTO, activebackground="#eda184",
+                          activeforeground=CORAL_TEXTO,
                           command=lambda: decidir(False)).pack(side="left")
 
         def relogio():

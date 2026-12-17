@@ -117,11 +117,11 @@ class MainActivity : Activity() {
         btnTrocarPc = Button(this).apply {
             text = "Trocar PC"
             textSize = 12f
-            setTextColor(Color.parseColor("#A9D6E5"))
+            setTextColor(Color.parseColor("#214F4E"))
             background = GradientDrawable().apply {
                 cornerRadius = dp(999).toFloat()
-                setColor(Color.parseColor("#CC0d1424"))
-                setStroke(dp(1), Color.parseColor("#59A9D6E5"))
+                setColor(Color.parseColor("#E6F9E6D1"))
+                setStroke(dp(1), Color.parseColor("#B3E8835F"))
             }
             setPadding(dp(14), dp(4), dp(14), dp(4))
             alpha = 0.85f
@@ -161,6 +161,9 @@ class MainActivity : Activity() {
     }
 
     // ---------- tela nativa de conexao ----------
+    // Identidade Maré baixa: areia quente clara (#F9E6D1/#F6E0C6),
+    // tinta marrom (#4C2A18), verde-agua (#214F4E/#35706A) e
+    // coral (#F49870/#E8835F) nos acentos.
 
     private fun botao(texto: String, primario: Boolean, aoTocar: () -> Unit): Button {
         return Button(this).apply {
@@ -168,16 +171,16 @@ class MainActivity : Activity() {
             textSize = 16f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             isAllCaps = false
-            setTextColor(Color.parseColor(if (primario) "#0a1020" else "#f2f6fd"))
+            setTextColor(Color.parseColor(if (primario) "#FFF8EE" else "#4C2A18"))
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 if (primario) intArrayOf(
-                    Color.parseColor("#A9D6E5"), Color.parseColor("#8f86e8"))
+                    Color.parseColor("#35706A"), Color.parseColor("#214F4E"))
                 else intArrayOf(
-                    Color.parseColor("#1a2440"), Color.parseColor("#141d36"))
+                    Color.parseColor("#FFF6E9"), Color.parseColor("#FBEEDC"))
             ).apply {
                 cornerRadius = dp(18).toFloat()
-                if (!primario) setStroke(dp(1), Color.parseColor("#33A9D6E5"))
+                if (!primario) setStroke(dp(1), Color.parseColor("#402E605E"))
             }
             setPadding(dp(20), dp(14), dp(20), dp(14))
             setOnClickListener { aoTocar() }
@@ -187,16 +190,16 @@ class MainActivity : Activity() {
     private fun campo(dica: String, numerico: Boolean): EditText {
         return EditText(this).apply {
             hint = dica
-            setHintTextColor(Color.parseColor("#7d90b3"))
-            setTextColor(Color.parseColor("#f2f6fd"))
+            setHintTextColor(Color.parseColor("#9A7B64"))
+            setTextColor(Color.parseColor("#4C2A18"))
             textSize = 16f
             inputType = if (numerico)
                 InputType.TYPE_CLASS_NUMBER
             else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
-                setColor(Color.parseColor("#121b31"))
-                setStroke(dp(1), Color.parseColor("#33A9D6E5"))
+                setColor(Color.parseColor("#FFF8EC"))
+                setStroke(dp(1), Color.parseColor("#402E605E"))
             }
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
@@ -221,19 +224,19 @@ class MainActivity : Activity() {
             contentDescription = "Omn9"
             adjustViewBounds = true
         }
-        logo.layoutParams = LinearLayout.LayoutParams(dp(240), dp(77))
+        logo.layoutParams = LinearLayout.LayoutParams(dp(240), dp(97))
         coluna.addView(logo)
         coluna.addView(TextView(this).apply {
             text = "Toque no seu computador para conectar. " +
                 "Você aprova o pedido na tela dele — sem digitar nada."
             textSize = 15f
-            setTextColor(Color.parseColor("#9db0cc"))
+            setTextColor(Color.parseColor("#7A5C48"))
             gravity = Gravity.CENTER
         }.also { margem(it, 6) })
 
         status = TextView(this).apply {
             textSize = 14f
-            setTextColor(Color.parseColor("#A9D6E5"))
+            setTextColor(Color.parseColor("#214F4E"))
             gravity = Gravity.CENTER
         }
         margem(status, 24); coluna.addView(status)
@@ -260,13 +263,13 @@ class MainActivity : Activity() {
             text = "Ou digite o código que aparece no PC " +
                 "(botão Aparelhos no painel, ou bandeja → Parear aparelho):"
             textSize = 13.5f
-            setTextColor(Color.parseColor("#9db0cc"))
+            setTextColor(Color.parseColor("#7A5C48"))
         }.also { margem(it, 22) })
         campoEndereco = campo("Endereço do PC (ex.: 192.168.0.10:8199)", false)
         margem(campoEndereco, 10); secaoOutrasFormas.addView(campoEndereco)
         campoCodigo = campo("Código de 6 dígitos", true)
         margem(campoCodigo, 10); secaoOutrasFormas.addView(campoCodigo)
-        val btnCodigo = botao("Conectar com código", false) {
+        val btnCodigo = botao("Conectar com código", true) {
             conectarComCodigo()
         }
         margem(btnCodigo, 12); secaoOutrasFormas.addView(btnCodigo)
@@ -287,8 +290,8 @@ class MainActivity : Activity() {
         return ScrollView(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#0d1424"),
-                    Color.parseColor("#0a0f1c"), Color.parseColor("#0e1226")))
+                intArrayOf(Color.parseColor("#FAEAD3"),
+                    Color.parseColor("#F6E0C6"), Color.parseColor("#F1D7B8")))
             addView(coluna)
         }
     }
@@ -304,12 +307,12 @@ class MainActivity : Activity() {
             contentDescription = "Omn9"
             adjustViewBounds = true
         }
-        logo.layoutParams = LinearLayout.LayoutParams(dp(200), dp(64))
+        logo.layoutParams = LinearLayout.LayoutParams(dp(200), dp(80))
         coluna.addView(logo)
         aguardandoTitulo = TextView(this).apply {
             textSize = 22f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.parseColor("#f2f6fd"))
+            setTextColor(Color.parseColor("#4C2A18"))
             gravity = Gravity.CENTER
         }
         margem(aguardandoTitulo, 20); coluna.addView(aguardandoTitulo)
@@ -317,13 +320,13 @@ class MainActivity : Activity() {
             text = "Confira se este código aparece no computador " +
                 "e toque em Aprovar lá."
             textSize = 15f
-            setTextColor(Color.parseColor("#9db0cc"))
+            setTextColor(Color.parseColor("#7A5C48"))
             gravity = Gravity.CENTER
         }.also { margem(it, 8) })
         aguardandoCodigo = TextView(this).apply {
             textSize = 44f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.parseColor("#A9D6E5"))
+            setTextColor(Color.parseColor("#214F4E"))
             gravity = Gravity.CENTER
             letterSpacing = 0.25f
         }
@@ -331,7 +334,7 @@ class MainActivity : Activity() {
         aguardandoPontos = TextView(this).apply {
             text = "Aguardando aprovação"
             textSize = 15f
-            setTextColor(Color.parseColor("#9db0cc"))
+            setTextColor(Color.parseColor("#7A5C48"))
             gravity = Gravity.CENTER
         }
         margem(aguardandoPontos, 18); coluna.addView(aguardandoPontos)
@@ -340,8 +343,8 @@ class MainActivity : Activity() {
         return ScrollView(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#0d1424"),
-                    Color.parseColor("#0a0f1c"), Color.parseColor("#0e1226")))
+                intArrayOf(Color.parseColor("#FAEAD3"),
+                    Color.parseColor("#F6E0C6"), Color.parseColor("#F1D7B8")))
             addView(coluna)
         }
     }
@@ -696,7 +699,7 @@ class MainActivity : Activity() {
                 } else {
                     status.text = "Computadores encontrados:"
                     for (pc in lista) {
-                        val b = botao("🖥  ${pc.nome}", false) {
+                        val b = botao("🖥  ${pc.nome}", true) {
                             tocarPc(pc)
                         }
                         margem(b, 10)
