@@ -1,0 +1,74 @@
+name: Compilar Omn9 (.apk + .exe)
+
+# Distribuicao sem gerar em casa: cada push na main (ou disparo manual)
+# compila o .apk Android e o Omn9.exe Windows e publica como artifacts
+# da execucao, prontos para baixar e testar.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    name: Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restaurar binarios (icones/logo em base64)
+        run: python3 restaurar_binarios.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Gerar chave de debug (assinatura do release direto)
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+      - name: Compilar .apk (release, assinado com chave de debug)
+        working-directory: omn9-android
+        run: gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omn9-apk
+          path: omn9-android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+  exe:
+    name: Windows (Omn9.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restaurar binarios (icones/logo em base64)
+        run: python restaurar_binarios.py
+      - name: Instalar PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Compilar Omn9.exe (um arquivo, sem janela preta)
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name Omn9 --icon omn9.ico `
+            --add-data "logo-omn9-transparente.png;." `
+            --add-data "logo-omn9.webp;." `
+            --add-data "omn9.ico;." `
+            --add-data "icons\vscode.png;icons" `
+            --add-data "icons\chrome.png;icons" `
+            --add-data "icons\icon-192.png;icons" `
+            --add-data "icons\icon-512.png;icons" `
+            --add-data "icons\favicon-32.png;icons" `
+            --add-data "icons\apple-touch-icon.png;icons" `
+            --add-data "favicon.ico;." `
+            servidor.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Omn9-exe
+          path: dist/Omn9.exe
+          if-no-files-found: error
