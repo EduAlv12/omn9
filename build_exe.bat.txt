@@ -1,0 +1,42 @@
+@echo off
+title Omn9 - gerar Omn9.exe
+cd /d "%~dp0"
+echo.
+echo  Gerando o Omn9.exe (um arquivo so, sem janela preta)...
+echo  Precisa de internet na primeira vez, para baixar o PyInstaller.
+echo.
+if not exist .venv-build (
+  python -m venv .venv-build
+  if errorlevel 1 goto erro
+)
+call .venv-build\Scripts\activate.bat
+python -m pip install --upgrade pip pyinstaller
+if errorlevel 1 goto erro
+python -m PyInstaller --noconfirm --clean --onefile --windowed ^
+  --name Omn9 --icon omn9.ico ^
+  --add-data "logo-omn9-transparente.png;." ^
+  --add-data "logo-omn9.webp;." ^
+  --add-data "omn9.ico;." ^
+  --add-data "icons\vscode.png;icons" ^
+  --add-data "icons\chrome.png;icons" ^
+  --add-data "icons\icon-192.png;icons" ^
+  --add-data "icons\icon-512.png;icons" ^
+  --add-data "icons\favicon-32.png;icons" ^
+  --add-data "icons\apple-touch-icon.png;icons" ^
+  --add-data "favicon.ico;." ^
+  servidor.py
+if errorlevel 1 goto erro
+copy /y dist\Omn9.exe Omn9.exe >nul
+echo.
+echo  Pronto! O Omn9.exe esta nesta pasta.
+echo  De dois cliques nele: ele abre sem janela, com icone na bandeja
+echo  (perto do relogio). Clique com o botao direito no icone para ver
+echo  o endereco, o codigo de pareamento e ligar o inicio automatico.
+echo.
+pause
+exit /b 0
+:erro
+echo.
+echo  Algo deu errado. Confira se o Python esta instalado e tente de novo.
+pause
+exit /b 1

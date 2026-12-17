@@ -1,0 +1,31 @@
+# Dados do usuario e segredos: nunca sobem para o GitHub
+atalhos.json
+.omn9-token
+.omn9-aparelhos.json
+.omn9-historico.json
+.omn9-boas-vindas
+icons/programas/
+# Builds
+dist/
+build/
+.venv-build/
+Omn9.exe
+Omn9.spec
+__pycache__/
+omn9-android/.gradle/
+omn9-android/app/build/
+omn9-android/local.properties
+
+# Binarios: vivem em assets_b64/*.b64 (texto) e sao restaurados por
+# restaurar_binarios.py antes de compilar; nao sobem como binario.
+logo-omn9.webp
+logo-omn9-transparente.png
+omn9.ico
+favicon.ico
+icons/vscode.png
+icons/chrome.png
+icons/icon-192.png
+icons/icon-512.png
+icons/favicon-32.png
+icons/apple-touch-icon.png
+omn9-android/app/src/main/res/mipmap-*/ic_launcher*.png
