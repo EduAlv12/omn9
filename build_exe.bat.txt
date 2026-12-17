@@ -13,7 +13,7 @@ call .venv-build\Scripts\activate.bat
 python -m pip install --upgrade pip pyinstaller
 if errorlevel 1 goto erro
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
-  --name Omn9 --icon omn9.ico ^
+  --name Omn9 --icon omn9.ico --hidden-import tkinter ^
   --add-data "logo-omn9-transparente.png;." ^
   --add-data "logo-omn9.webp;." ^
   --add-data "omn9.ico;." ^

@@ -42,14 +42,17 @@ o `Omn9.exe` nasce no próprio PC, num clique:
    (precisa de internet na primeira vez) e gera o `Omn9.exe` nesta pasta,
    um arquivo só, com a logo como ícone.
 3. Dê dois cliques no `Omn9.exe`. Na **primeira abertura** (ou enquanto
-   nenhum aparelho estiver pareado), o navegador abre sozinho na tela
-   **"Omn9 está rodando"**, com o **QR code** para parear, o endereço
-   grande para o celular/tablet e o passo a passo curto. Depois de
-   configurado, ele abre quieto na bandeja, sem incomodar.
-   **Botão direito no ícone** mostra o menu: **Abrir painel**,
-   **Parear aparelho (QR code)** (abre direto a tela de aparelhos),
-   **Endereço e código de pareamento**, **Iniciar com o Windows**
-   (liga/desliga) e **Sair**.
+   nenhum aparelho estiver pareado), abre uma **janelinha do próprio
+   Omn9** — não o navegador — **"Conecte seu aparelho"**, com a logo,
+   o **QR code** grande, o código de 6 dígitos, o endereço de rede e
+   os botões **Abrir painel**, **Novo código** e **Fechar**. O código
+   mostra a validade e renova sozinho ao vencer; quando o aparelho
+   conecta, a janela avisa. Fechar a janela não desliga nada: o Omn9
+   continua na bandeja. Depois de configurado, ele abre quieto na
+   bandeja, sem incomodar. **Botão direito no ícone** mostra o menu:
+   **Abrir painel**, **Parear aparelho (QR code)** (reabre/foca a
+   janelinha nativa), **Endereço e código de pareamento**, **Iniciar
+   com o Windows** (liga/desliga) e **Sair**.
 4. No tablet/celular, no **mesmo Wi-Fi**, **escaneie o QR code** com a
    câmera — o painel abre já pareando. Sem câmera, abra o endereço
    mostrado (por exemplo `http://192.168.0.10:8199`) e digite o
@@ -73,10 +76,11 @@ clique em "Mais informações" → "Executar assim mesmo".
 
 Só aparelhos **pareados** leem a grade e comandam o PC — estar no
 Wi-Fi não basta mais. **Parear é escanear o QR code**: ele aparece na
-tela de boas-vindas do PC e no botão **Aparelhos** no topo do painel
+**janela nativa do Omn9** ao executar o `.exe` (e de novo em
+**Parear aparelho (QR code)** no menu da bandeja), na tela de
+boas-vindas do PC e no botão **Aparelhos** no topo do painel
 (um QR novo para cada aparelho, quantos quiser; o caminho antigo,
-Editar atalhos → Configurações → Aparelhos, continua funcionando, e a
-bandeja do `.exe` tem **Parear aparelho (QR code)**). A câmera
+Editar atalhos → Configurações → Aparelhos, continua funcionando). A câmera
 do celular/tablet lê e o painel abre já pareando. Alternativa manual:
 abrir o endereço no aparelho, tocar em **Pedir código no PC** e digitar
 o **código de 6 dígitos** mostrado ao lado do QR. O código (QR ou
@@ -112,9 +116,13 @@ UDP acha o PC pelo nome mesmo com IP novo, sem botão nenhum.
 ## Primeiro uso
 
 Instalação nova nasce com a grade vazia e uma tela de **boas-vindas**.
-No PC, ela mostra **"Omn9 está rodando"**, o **QR code** de pareamento,
-o endereço grande copiável e botões para **predefinição**, **grade
-ideal** e **editor** — o `.exe` abre o navegador nela na primeira vez.
+Ao executar o `.exe` pela primeira vez, abre a **janela nativa
+"Conecte seu aparelho"** do próprio programa, com o **QR code** de
+pareamento, o código de 6 dígitos e o endereço de rede — sem jogar a
+pessoa no navegador (ele só entra como reserva, se a janela não
+puder abrir). A tela web **"Omn9 está rodando"** continua existindo,
+com o QR, o endereço grande copiável e botões para **predefinição**,
+**grade ideal** e **editor**.
 No aparelho, as boas-vindas oferecem predefinição, começar do zero,
 grade ideal ou o **tour rápido** dos gestos (tocar executa;
 segurar/botão direito abre o menu; reorganizar arrasta; puxar a borda

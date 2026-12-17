@@ -1,7 +1,7 @@
 # Omn9 - painel de atalhos (Etapa 1)
 # Servidor Python somente com biblioteca padrao. Sem dependencias.
 # Roda no PC Windows; o tablet/celular acessa pelo Wi-Fi e comanda o PC.
-import http.server, json, socket, subprocess, os, re, secrets, sys, hashlib, time, base64, threading
+import http.server, json, socket, subprocess, os, re, secrets, sys, hashlib, time, base64, threading, queue
 import copy, ctypes, shlex, shutil, unicodedata
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
@@ -1346,10 +1346,27 @@ def _qr_penalidade(m):
     pontos += abs(escuros * 100 // (tam * tam) - 50) // 5 * 10
     return pontos
 
+def qr_matriz(texto):
+    """Matriz do QR (1 = modulo escuro) com a melhor mascara.
+    Unica fonte para o SVG da pagina e para o Canvas da janela
+    nativa de pareamento -- um codificador so, sem duplicacao."""
+    return min((_qr_matriz(texto, masc) for masc in range(8)),
+               key=_qr_penalidade)
+
+def gerar_pareamento_qr():
+    """Codigo novo + URL que o QR carrega. Mesmas regras de sempre
+    (uso unico, 5 minutos, limite de tentativas na confirmacao);
+    quem chama e sempre o proprio PC (pagina local, bandeja ou
+    janela nativa) -- nenhum token vai no QR."""
+    codigo = novo_codigo_pareamento()
+    return {"codigo": codigo,
+            "url": f"http://{ip_local()}:{PORT}/?parear={codigo}",
+            "endereco": f"http://{ip_local()}:{PORT}",
+            "expira": time.time() + 300}
+
 def qr_svg(texto, tamanho=264):
     """SVG do QR (fundo branco, zona de silencio de 4 modulos)."""
-    matriz = min((_qr_matriz(texto, masc) for masc in range(8)),
-                 key=_qr_penalidade)
+    matriz = qr_matriz(texto)
     tam = len(matriz)
     caminho = []
     for y, linha in enumerate(matriz):
@@ -3816,10 +3833,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # o codigo de uso unico que pareia quem escanear.
             if not pode_administrar(self):
                 return self.responder(401, {"erro": "so no PC ou com o token"})
-            codigo = novo_codigo_pareamento()
-            url = f"http://{ip_local()}:{PORT}/?parear={codigo}"
-            return self.responder(200, {"ok": True, "codigo": codigo,
-                "url": url, "svg": qr_svg(url), "expiraEm": 300})
+            par = gerar_pareamento_qr()
+            return self.responder(200, {"ok": True,
+                "codigo": par["codigo"], "url": par["url"],
+                "svg": qr_svg(par["url"]), "expiraEm": 300})
         if rota == "/api/pareamento/confirmar":
             try:
                 dados = json.loads(corpo.decode("utf-8"))
@@ -3965,6 +3982,237 @@ def ip_local():
         return "127.0.0.1"
 
 
+# ---------- janela nativa de pareamento (tkinter, stdlib) ----------
+# Ao executar o Omn9.exe, o pareamento acontece numa janelinha do
+# proprio programa -- nao no navegador -- com cara de aplicativo do
+# computador: logo, QR grande, codigo de 6 digitos e endereco. A
+# janela roda em thread propria dedicada (o tkinter exige que quem
+# cria a janela rode o mainloop dela); HTTP e bandeja seguem nas suas
+# threads, sem travar. Fechar a janela nao encerra nada: o Omn9
+# continua na bandeja. Segunda chamada foca a janela existente, sem
+# duplicar. Se o tkinter falhar/ausente, quem chamou cai para o
+# comportamento antigo (navegador), sem derrubar o servidor.
+_janela_lock = threading.Lock()
+_janela_thread = None
+_janela_fila = None
+_janela_ok = False
+
+def mostrar_janela_pareamento():
+    """Abre (ou foca) a janela nativa de pareamento.
+    Retorna True se a janela esta de pe; False pede fallback."""
+    global _janela_thread, _janela_fila, _janela_ok
+    if not IS_WINDOWS:
+        return False
+    with _janela_lock:
+        if _janela_thread is not None and _janela_thread.is_alive():
+            _janela_fila.put("focar")
+            return True
+        fila = queue.Queue()
+        pronta = threading.Event()
+        _janela_fila = fila
+        _janela_ok = False
+        _janela_thread = threading.Thread(
+            target=_rodar_janela_pareamento, args=(fila, pronta),
+            daemon=True, name="omn9-janela-pareamento")
+        _janela_thread.start()
+    pronta.wait(5)
+    with _janela_lock:
+        return bool(_janela_ok and _janela_thread is not None
+                    and _janela_thread.is_alive())
+
+def fechar_janela_pareamento():
+    with _janela_lock:
+        if _janela_thread is not None and _janela_thread.is_alive():
+            _janela_fila.put("fechar")
+
+def _rodar_janela_pareamento(fila, pronta):
+    global _janela_thread, _janela_ok
+    try:
+        import tkinter as tk
+    except Exception:
+        pronta.set()
+        with _janela_lock:
+            if _janela_thread is threading.current_thread():
+                _janela_thread = None
+        return
+    FUNDO, SUPERFICIE = "#0a0f1c", "#141d33"
+    TEXTO, SECUNDARIO, ACENTO = "#eef3fb", "#9fb2cc", "#A9D6E5"
+    estado = {"codigo": None, "expira": 0.0, "conectado": False}
+    try:
+        raiz = tk.Tk()
+        raiz.title("Omn9")
+        raiz.configure(bg=FUNDO)
+        raiz.resizable(False, False)
+        try:
+            ico = RECURSOS / "omn9.ico"
+            if ico.exists():
+                raiz.iconbitmap(str(ico))
+        except Exception:
+            pass
+        corpo = tk.Frame(raiz, bg=FUNDO, padx=30, pady=24)
+        corpo.pack()
+        logo = None
+        try:
+            logo = tk.PhotoImage(
+                file=str(RECURSOS / "logo-omn9-transparente.png"))
+            logo = logo.subsample(3, 3)  # 624x200 -> ~208x67
+            tk.Label(corpo, image=logo, bg=FUNDO).pack(pady=(0, 6))
+        except Exception:
+            logo = None
+            tk.Label(corpo, text="Omn9", bg=FUNDO, fg=TEXTO,
+                     font=("Segoe UI", 26, "bold")).pack(pady=(0, 6))
+        tk.Label(corpo, text="Conecte seu aparelho", bg=FUNDO, fg=TEXTO,
+                 font=("Segoe UI", 16, "bold")).pack()
+        tk.Label(corpo, bg=FUNDO, fg=SECUNDARIO, wraplength=300,
+                 justify="center", font=("Segoe UI", 10),
+                 text="Aponte a câmera do celular ou tablet para o "
+                      "QR code, no mesmo Wi-Fi deste computador."
+                 ).pack(pady=(4, 14))
+        tela_qr = tk.Canvas(corpo, width=264, height=264, bg="#ffffff",
+                            highlightthickness=0)
+        tela_qr.pack()
+        rotulo_status = tk.Label(corpo, bg=FUNDO, fg=ACENTO,
+                                 font=("Segoe UI", 10, "bold"))
+        rotulo_status.pack(pady=(10, 0))
+        tk.Label(corpo, text="ou digite o código no aparelho",
+                 bg=FUNDO, fg=SECUNDARIO,
+                 font=("Segoe UI", 10)).pack(pady=(8, 0))
+        rotulo_codigo = tk.Label(corpo, text="······", bg=FUNDO,
+                                 fg=TEXTO, font=("Segoe UI", 26, "bold"))
+        rotulo_codigo.pack()
+        rotulo_endereco = tk.Label(corpo, text="", bg=FUNDO,
+                                   fg=SECUNDARIO, font=("Segoe UI", 10))
+        rotulo_endereco.pack()
+        rotulo_validade = tk.Label(corpo, text="", bg=FUNDO,
+                                   fg=SECUNDARIO, font=("Segoe UI", 9))
+        rotulo_validade.pack(pady=(2, 14))
+
+        def desenhar_qr(url):
+            matriz = qr_matriz(url)
+            lado = len(matriz) + 8  # zona de silencio de 4 modulos
+            escala = max(1, 264 // lado)
+            origem = (264 - escala * lado) // 2
+            tela_qr.delete("all")
+            tela_qr.create_rectangle(0, 0, 264, 264, fill="#ffffff",
+                                     outline="")
+            for y, linha in enumerate(matriz):
+                x = 0
+                while x < len(linha):
+                    if linha[x]:
+                        fim = x
+                        while fim < len(linha) and linha[fim]:
+                            fim += 1
+                        tela_qr.create_rectangle(
+                            origem + (x + 4) * escala,
+                            origem + (y + 4) * escala,
+                            origem + (fim + 4) * escala,
+                            origem + (y + 5) * escala,
+                            fill="#0a1020", outline="")
+                        x = fim
+                    else:
+                        x += 1
+
+        def renovar():
+            par = gerar_pareamento_qr()
+            estado.update(codigo=par["codigo"], expira=par["expira"],
+                          conectado=False)
+            desenhar_qr(par["url"])
+            rotulo_status.configure(text="")
+            rotulo_codigo.configure(
+                text=f"{par['codigo'][:3]} {par['codigo'][3:]}")
+            rotulo_endereco.configure(text=par["endereco"])
+
+        def focar():
+            raiz.deiconify()
+            raiz.lift()
+            raiz.attributes("-topmost", True)
+            raiz.after(600, lambda: raiz.attributes("-topmost", False))
+            raiz.focus_force()
+            # Codigo vencido ou ja usado: quem reabriu quer parear.
+            if estado["conectado"] or time.time() >= estado["expira"] - 15:
+                renovar()
+
+        def fechar():
+            raiz.destroy()
+
+        botoes = tk.Frame(corpo, bg=FUNDO)
+        botoes.pack()
+        def botao(texto, comando, destaque=False):
+            return tk.Button(
+                botoes, text=texto, command=comando, cursor="hand2",
+                relief="flat", borderwidth=0, padx=14, pady=7,
+                font=("Segoe UI", 10, "bold" if destaque else "normal"),
+                bg=ACENTO if destaque else SUPERFICIE,
+                fg="#0a1020" if destaque else TEXTO,
+                activebackground=ACENTO if destaque else "#1d2a47",
+                activeforeground="#0a1020" if destaque else TEXTO)
+        botao("Abrir painel",
+              lambda: os.startfile(f"http://127.0.0.1:{PORT}"),
+              destaque=True).pack(side="left", padx=(0, 8))
+        botao("Novo código", renovar).pack(side="left", padx=(0, 8))
+        botao("Fechar", fechar).pack(side="left")
+        tk.Label(corpo, bg=FUNDO, fg=SECUNDARIO, wraplength=300,
+                 justify="center", font=("Segoe UI", 9),
+                 text="Fechar esta janela não desliga o Omn9 — "
+                      "ele continua na bandeja, perto do relógio."
+                 ).pack(pady=(14, 0))
+        raiz.protocol("WM_DELETE_WINDOW", fechar)
+        raiz.bind("<Escape>", lambda _e: fechar())
+
+        def relogio():
+            # Validade na tela e renovacao automatica ao vencer; se o
+            # codigo foi usado, comemora em vez de trocar o QR.
+            if estado["conectado"]:
+                pass
+            elif codigo_pendente() is None:
+                estado["conectado"] = True
+                rotulo_status.configure(text="Aparelho conectado ✓")
+                rotulo_validade.configure(
+                    text="Para parear outro, toque em Novo código.")
+            else:
+                resta = int(estado["expira"] - time.time())
+                if resta <= 0:
+                    renovar()
+                else:
+                    rotulo_validade.configure(
+                        text=f"Código válido por {resta // 60}:"
+                             f"{resta % 60:02d} — renova sozinho.")
+            raiz.after(1000, relogio)
+
+        def escutar_fila():
+            try:
+                while True:
+                    comando = fila.get_nowait()
+                    if comando == "focar":
+                        focar()
+                    elif comando == "fechar":
+                        fechar()
+                        return
+            except queue.Empty:
+                pass
+            raiz.after(120, escutar_fila)
+
+        renovar()
+        raiz.update_idletasks()
+        x = max(0, (raiz.winfo_screenwidth() - raiz.winfo_width()) // 2)
+        y = max(0, (raiz.winfo_screenheight() - raiz.winfo_height()) // 2)
+        raiz.geometry(f"+{x}+{y}")
+        focar()
+        relogio()
+        escutar_fila()
+        with _janela_lock:
+            _janela_ok = True
+        pronta.set()
+        raiz.mainloop()
+    except Exception as erro:
+        print(f"Janela de pareamento indisponivel ({erro}).", flush=True)
+        pronta.set()
+    finally:
+        with _janela_lock:
+            if _janela_thread is threading.current_thread():
+                _janela_thread = None
+                _janela_ok = False
+
 # ---------- bandeja do sistema + autostart (Windows, so ctypes) ----------
 # O .exe roda sem janela de console: servidor em thread + icone na
 # bandeja (Shell_NotifyIcon via ctypes, sem dependencia nova). Menu:
@@ -4080,8 +4328,10 @@ def _rodar_bandeja(servidor_http):
         os.startfile(f"http://127.0.0.1:{PORT}")
 
     def abrir_pareamento():
-        # Direto na tela de aparelhos (QR grande), sem cacar menu.
-        os.startfile(f"http://127.0.0.1:{PORT}/?aparelhos=1")
+        # Janelinha nativa do programa, com QR; navegador so como
+        # reserva se o tkinter nao estiver disponivel.
+        if not mostrar_janela_pareamento():
+            os.startfile(f"http://127.0.0.1:{PORT}/?aparelhos=1")
 
     def remover_icone(hwnd):
         nid = NOTIFYICONDATA()
@@ -4100,6 +4350,7 @@ def _rodar_bandeja(servidor_http):
         elif cmd == ID_AUTOSTART:
             _autostart_definir(not _autostart_ativo())
         elif cmd == ID_SAIR:
+            fechar_janela_pareamento()
             # Encerra de verdade: tira o icone ja, destroi a janela
             # (WM_DESTROY posta o quit) e o fim do loop abaixo para o
             # servidor HTTP e sai do processo com os._exit.
@@ -4209,10 +4460,12 @@ def iniciar():
     if IS_WINDOWS and (CONGELADO or "--bandeja" in sys.argv):
         threading.Thread(target=servidor_http.serve_forever,
                          daemon=True).start()
-        # Primeira abertura (ou nenhum aparelho pareado ainda): abre o
-        # navegador na tela de boas-vindas, para o leigo nao ficar
-        # olhando para a bandeja sem saber o que fazer. Quem ja usa
-        # (aparelho pareado e boas-vindas ja vistas) nao e incomodado.
+        # Primeira abertura (ou nenhum aparelho pareado ainda): abre a
+        # janelinha nativa de pareamento (QR), para o leigo nao ficar
+        # olhando para a bandeja sem saber o que fazer -- sem jogar a
+        # pessoa no navegador. Sem tkinter, reserva: boas-vindas web.
+        # Quem ja usa (aparelho pareado e boas-vindas ja vistas) nao
+        # e incomodado.
         try:
             precisa_boas_vindas = (
                 bool(carregar_config().get("primeiroUso"))
@@ -4222,7 +4475,9 @@ def iniciar():
                 def _abrir_boas_vindas():
                     time.sleep(1.2)
                     try:
-                        os.startfile(f"http://127.0.0.1:{PORT}/?boasvindas=1")
+                        if not mostrar_janela_pareamento():
+                            os.startfile(
+                                f"http://127.0.0.1:{PORT}/?boasvindas=1")
                     except Exception:
                         pass
                 threading.Thread(target=_abrir_boas_vindas,
