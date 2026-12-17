@@ -1,6 +1,6 @@
 <div align="center">
 
-# Omn9
+<img src="https://raw.githubusercontent.com/EduAlv12/omn9/main/docs/logo-omn9.png" alt="Omn9" width="320">
 
 ### Seu computador na ponta dos dedos.
 
