@@ -26,7 +26,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.3.0"
+VERSAO = "1.4.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -42,7 +42,13 @@ TIPOS = {"programa", "site", "tecla", "volume_mais", "volume_menos", "mudo",
 _atualizacao_lock = threading.Lock()
 _atualizacao = {"disponivel": False, "versao": None, "urlExe": None,
                 "urlPagina": URL_RELEASES_PAGINA, "verificando": False,
-                "aplicando": False, "erro": None, "ultimaVerificacao": None}
+                "aplicando": False, "erro": None, "ultimaVerificacao": None,
+                "etapa": None, "progresso": None, "mensagem": None}
+
+def _marcar_etapa(etapa, progresso=None, mensagem=None):
+    with _atualizacao_lock:
+        _atualizacao.update(etapa=etapa, progresso=progresso,
+                            mensagem=mensagem)
 _notificar_bandeja = None  # callback(titulo, texto) registrado pela bandeja
 
 def _partes_versao(v):
@@ -175,6 +181,8 @@ def aplicar_atualizacao():
         if _atualizacao["aplicando"]:
             return {"ok": False, "erro": "atualizacao ja em andamento"}
         _atualizacao["aplicando"] = True
+        _atualizacao.update(etapa="baixando", progresso=0, erro=None,
+                            mensagem="Baixando a nova versão…")
     def _trabalho():
         atual = Path(sys.executable).resolve()
         novo = BASE / "Omn9.novo.exe"
@@ -184,12 +192,26 @@ def aplicar_atualizacao():
                 "User-Agent": f"Omn9/{VERSAO}"})
             with urllib.request.urlopen(pedido, timeout=60) as resposta, \
                     open(novo, "wb") as destino:
-                shutil.copyfileobj(resposta, destino, 1024 * 256)
+                total = int(resposta.headers.get("Content-Length") or 0)
+                baixado = 0
+                while True:
+                    bloco = resposta.read(1024 * 256)
+                    if not bloco:
+                        break
+                    destino.write(bloco)
+                    baixado += len(bloco)
+                    if total > 0:
+                        _marcar_etapa(
+                            "baixando",
+                            min(99, round(baixado * 100 / total)),
+                            "Baixando a nova versão…")
             if novo.stat().st_size < 1024 * 1024:
                 raise ValueError("arquivo baixado pequeno demais")
             with open(novo, "rb") as f:
                 if f.read(2) != b"MZ":
                     raise ValueError("arquivo baixado nao e um executavel")
+            _marcar_etapa("aplicando", 100,
+                          "Aplicando por cima da versão atual…")
             # Troca por cima: o executavel em uso pode ser renomeado no
             # Windows; o novo assume o mesmo nome e caminho de sempre.
             antigo.unlink(missing_ok=True)
@@ -199,14 +221,28 @@ def aplicar_atualizacao():
             except Exception:
                 os.replace(antigo, atual)  # volta atras, nada se perde
                 raise
-            subprocess.Popen([str(atual)], cwd=str(BASE),
-                             close_fds=True)
-            time.sleep(1.5)  # o novo sobe; este processo se encerra
+            _marcar_etapa("reiniciando", 100,
+                          "Reiniciando o Omn9 já atualizado…")
+            ambiente = dict(os.environ)
+            ambiente["OMN9_AGUARDAR_PORTA"] = "1"
+            subprocess.Popen([str(atual), "--atualizado"], cwd=str(BASE),
+                             close_fds=True, env=ambiente)
+            # O novo espera a porta liberar (OMN9_AGUARDAR_PORTA);
+            # este processo sai ja, sem segurar a porta 8199 -- era
+            # essa corrida que fazia a atualizacao "nao mudar nada":
+            # o processo novo morria ao tentar abrir na porta ocupada.
+            time.sleep(0.4)
             os._exit(0)
         except Exception as erro:
             with _atualizacao_lock:
                 _atualizacao["aplicando"] = False
-                _atualizacao["erro"] = f"atualizacao falhou: {erro}"
+                _atualizacao["etapa"] = "erro"
+                _atualizacao["progresso"] = None
+                _atualizacao["erro"] = (
+                    "A atualização não foi aplicada: "
+                    f"{erro}. O Omn9 continua na versão {VERSAO}, "
+                    "sem perder nada. Confira a internet e tente de novo.")
+                _atualizacao["mensagem"] = _atualizacao["erro"]
             try:
                 novo.unlink(missing_ok=True)
             except OSError:
@@ -884,6 +920,19 @@ def pode_executar(handler, atalho):
 def pode_administrar(handler):
     """Ver/revogar aparelhos: so no proprio PC ou com o token."""
     return _eh_local(handler) or _tem_token(handler)
+
+def pode_atualizar(handler):
+    """Atualizar o programa: PC local, token, ou aparelho pareado do
+    dono (permissao editar, fora do modo familia). Antes, clicar em
+    Atualizar pelo celular caia em 401 e parecia que nada acontecia."""
+    if pode_administrar(handler):
+        return True
+    aparelho = aparelho_do_pedido(handler)
+    if aparelho is None:
+        return False
+    permissoes = permissoes_aparelho(aparelho)
+    return (permissoes["permissao"] == "editar"
+            and not permissoes["familia"])
 
 # ---------- execucao de acoes (Windows) ----------
 # Tempo de resposta: o gargalo era abrir um PowerShell novo (com COM
@@ -1766,7 +1815,7 @@ max-width:1160px;margin:auto;padding:30px 28px 20px;position:relative}
 header::after{content:"";position:absolute;left:28px;right:28px;bottom:0;height:1px;
 background:linear-gradient(90deg,rgba(169,214,229,.4),rgba(143,134,232,.28),transparent 72%)}
 .brand{display:flex;flex-direction:column;gap:7px}
-header img.logo-img{height:52px;width:auto;max-width:min(300px,70vw);
+header img.logo-img{display:block;height:56px;width:auto;max-width:min(300px,70vw);
 object-fit:contain;object-position:left center}
 .sub{color:var(--fraco);font-size:11.5px;font-weight:700;
 letter-spacing:.16em;text-transform:uppercase}
@@ -2242,7 +2291,7 @@ html[data-tema="claro"] .endereco-grande{background:rgba(29,111,146,.08)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;
 animation:none!important}}
 </style></head><body>
-<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.style.display='none'"><div class="sub" id="sub" hidden>Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar</span><span class="selo">Modo edição</span></div></div>
+<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.onerror=null;this.src='/logo.webp'"><div class="sub" id="sub" hidden>Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar</span><span class="selo">Modo edição</span></div></div>
 <div style="margin-left:auto" class="bar"><span class="conexao ok" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnEdit" aria-label="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button></div></header>
 <main><div id="aviso-versao" role="status"></div><div id="aviso-conexao" role="alert"></div>
 <div id="ferramentas-painel" hidden>
@@ -2393,15 +2442,46 @@ el.innerHTML=`<span><b>Omn9 ${esc(a.versao)} disponível</b> `+
 el.classList.add('aberto');
 const b=$('#btn-atualizar-agora');
 if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Baixando…';
+const mostrarEtapa=(txt,pct)=>{el.innerHTML=
+`<span style="flex:1 1 220px"><b>${esc(txt)}</b>`+
+(pct!=null?`<span style="display:block;height:8px;margin-top:8px;`+
+`border-radius:99px;background:rgba(169,214,229,.18);overflow:hidden">`+
+`<span style="display:block;height:100%;width:${pct}%;`+
+`border-radius:99px;background:linear-gradient(90deg,#A9D6E5,#8f86e8);`+
+`transition:width .3s ease"></span></span>`:'')+`</span>`};
+mostrarEtapa('Baixando a nova versão…',0);
 try{const r=await fetch('/api/atualizacao/aplicar',{method:'POST',
 headers:{'Content-Type':'application/json',...cabecalhos()},body:'{}'});
 const d=await r.json().catch(()=>({}));
-if(r.ok){el.innerHTML='<span><b>Atualizando o Omn9…</b> '+
-'O programa reinicia sozinho em instantes, com tudo no lugar.</span>'}
-else{b.disabled=false;b.textContent='Atualizar agora';
-toast(d.erro||'Não consegui atualizar agora')}}
-catch(_){b.disabled=false;b.textContent='Atualizar agora';
-toast('Não consegui atualizar agora')}}}
+if(!r.ok){mostrarEtapa(d.erro||'Não consegui atualizar agora. '+
+'Tente de novo pelo painel.',null);
+const voltar=document.createElement('button');
+voltar.textContent='Tentar de novo';
+voltar.onclick=()=>verificarVersaoNova();el.appendChild(voltar);return}
+const acompanhar=async()=>{
+try{const e=await (await fetch('/api/atualizacao/estado',
+{method:'POST',headers:{'Content-Type':'application/json',
+...cabecalhos()},body:'{}'})).json();
+if(e.etapa==='erro'){mostrarEtapa(e.erro||e.mensagem||
+'A atualização não foi aplicada.',null);return}
+mostrarEtapa(e.mensagem||'Atualizando o Omn9…',e.progresso);
+if(e.etapa==='reiniciando'){aguardarReinicio();return}
+setTimeout(acompanhar,600)}
+catch(_){aguardarReinicio()}};
+const aguardarReinicio=async()=>{
+mostrarEtapa('Reiniciando o Omn9 já atualizado…',100);
+for(let i=0;i<40;i++){
+await new Promise(res=>setTimeout(res,1000));
+try{const e=await (await fetch('/api/estado',
+{headers:cabecalhos()})).json();
+if(e.versao&&e.versao!==a.versaoAtual){
+mostrarEtapa('Omn9 atualizado para a versão '+e.versao+' ✓',100);
+setTimeout(()=>location.reload(),900);return}}catch(_){}}
+mostrarEtapa('O Omn9 está reiniciando. Se não voltar em instantes, '+
+'feche e abra o programa no PC; seus atalhos e pareamento ficam.',null)};
+acompanhar()}
+catch(_){mostrarEtapa('Não consegui falar com o PC para atualizar. '+
+'Confira se o Omn9 está aberto nele e tente de novo.',null)}}}
 async function ignorarVersao(v){
 try{await fetch('/api/atualizacao/silenciar',{method:'POST',
 headers:{'Content-Type':'application/json',...cabecalhos()},
@@ -4196,7 +4276,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "permissoes": permissoes_aparelho(aparelho),
                 "versao": VERSAO, "urlVersao": URL_VERSAO or None,
                 "atualizacao": estado_atualizacao()
-                if pode_administrar(self) else None,
+                if pode_atualizar(self) else None,
                 "enderecoRede": f"http://{ip_local()}:{PORT}",
                 "aparelhos": len(_carregar_aparelhos())
                 if _eh_local(self) else None,
@@ -4213,8 +4293,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                             "pareamento": True})
             return self.responder(200, exportar_com_icones())
         if rota == "/api/aparelhos":
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             lista = [{**{k: a.get(k) for k in
                          ("id", "nome", "criado", "ultimo")},
                       **permissoes_aparelho(a)}
@@ -4312,8 +4394,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.responder(200, cancelar_solicitacao(
                     dados.get("id", ""), dados.get("nonce", "")))
             # Aprovar/recusar: so o dono, no PC ou com token admin.
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             funcao = (aprovar_solicitacao if rota.endswith("aprovar")
                       else recusar_solicitacao)
             resposta, erro, status = funcao(dados.get("id", ""))
@@ -4333,8 +4417,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if rota == "/api/pareamento/qr":
             # QR so aparece no PC (localhost) ou com token: ele carrega
             # o codigo de uso unico que pareia quem escanear.
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             par = gerar_pareamento_qr()
             return self.responder(200, {"ok": True,
                 "codigo": par["codigo"], "url": par["url"],
@@ -4351,8 +4437,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.responder(200, {"ok": True,
                                         "credencial": credencial})
         if rota == "/api/aparelhos/revogar":
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             try:
                 dados = json.loads(corpo.decode("utf-8"))
             except Exception:
@@ -4365,8 +4453,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 _salvar_aparelhos(nova)
             return self.responder(200, {"ok": True})
         if rota == "/api/aparelhos/permissao":
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             try:
                 dados = json.loads(corpo.decode("utf-8"))
             except Exception:
@@ -4391,12 +4481,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if rota.startswith("/api/atualizacao/"):
             # Atualizar o programa do PC e decisao do dono: so local
             # ou token administrativo, nunca aparelho pareado comum.
-            if not pode_administrar(self):
-                return self.responder(401, {"erro": "so no PC ou com o token"})
+            if not pode_atualizar(self):
+                return self.responder(401, {"erro":
+                    "Atualizar é só no PC ou num aparelho pareado "
+                    "com permissão de editar."})
             try:
                 dados = json.loads(corpo.decode("utf-8") or "{}")
             except Exception:
                 dados = {}
+            if rota == "/api/atualizacao/estado":
+                return self.responder(200, estado_atualizacao())
             if rota == "/api/atualizacao/verificar":
                 return self.responder(200, verificar_atualizacao(manual=True))
             if rota == "/api/atualizacao/aplicar":
@@ -5067,7 +5161,19 @@ def _rodar_bandeja(servidor_http):
 def iniciar():
     ICONS_DIR.mkdir(exist_ok=True)
     carregar_config()
-    servidor_http = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    servidor_http = None
+    limite_porta = time.time() + (
+        30 if os.environ.get("OMN9_AGUARDAR_PORTA") == "1"
+        or "--atualizado" in sys.argv else 0)
+    while True:
+        try:
+            servidor_http = http.server.ThreadingHTTPServer(
+                ("0.0.0.0", PORT), Handler)
+            break
+        except OSError:
+            if time.time() >= limite_porta:
+                raise
+            time.sleep(0.4)  # processo antigo ainda saindo
     # Conexoes keep-alive nao podem segurar o processo ao sair.
     servidor_http.daemon_threads = True
     servidor_http.block_on_close = False

@@ -103,9 +103,11 @@ class MainActivity : Activity() {
                 // PC dormindo/IP mudou: tela de conexao bonita, sem o
                 // erro padrao do WebView, ja buscando na rede.
                 if (request?.isForMainFrame == true && mostrandoPainel) {
-                    mostrarConexao("Não consegui falar com o PC. " +
-                        "Confira se o Omn9 está aberto nele e no mesmo Wi-Fi.")
-                    buscarNaRede()
+                    // IP mudou ou PC reiniciou (ex.: apos atualizar):
+                    // procura o PC pareado na rede e reconecta sozinho,
+                    // sem apagar credencial nem pedir pareamento de novo.
+                    mostrarConexao("Reconectando ao seu PC…")
+                    buscarNaRede(reconectar = true)
                 }
             }
         }
@@ -123,7 +125,7 @@ class MainActivity : Activity() {
             }
             setPadding(dp(14), dp(4), dp(14), dp(4))
             alpha = 0.85f
-            setOnClickListener { mostrarConexao(null); buscarNaRede() }
+            setOnClickListener { mostrarConexao("Seu pareamento continua guardado. Toque no seu PC para reconectar, ou em outro para trocar."); buscarNaRede() }
         }
         raiz = FrameLayout(this)
         raiz.addView(web, FrameLayout.LayoutParams(
@@ -214,18 +216,13 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(28), dp(40), dp(28), dp(40))
         }
-        val icone = ImageView(this).apply {
-            setImageResource(R.mipmap.ic_launcher)
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.logo_omn9)
+            contentDescription = "Omn9"
+            adjustViewBounds = true
         }
-        icone.layoutParams = LinearLayout.LayoutParams(dp(96), dp(96))
-        coluna.addView(icone)
-        coluna.addView(TextView(this).apply {
-            text = "Omn9"
-            textSize = 34f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            setTextColor(Color.parseColor("#f2f6fd"))
-            gravity = Gravity.CENTER
-        })
+        logo.layoutParams = LinearLayout.LayoutParams(dp(240), dp(77))
+        coluna.addView(logo)
         coluna.addView(TextView(this).apply {
             text = "Toque no seu computador para conectar. " +
                 "Você aprova o pedido na tela dele — sem digitar nada."
@@ -302,11 +299,13 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(28), dp(64), dp(28), dp(40))
         }
-        val icone = ImageView(this).apply {
-            setImageResource(R.mipmap.ic_launcher)
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.logo_omn9)
+            contentDescription = "Omn9"
+            adjustViewBounds = true
         }
-        icone.layoutParams = LinearLayout.LayoutParams(dp(80), dp(80))
-        coluna.addView(icone)
+        logo.layoutParams = LinearLayout.LayoutParams(dp(200), dp(64))
+        coluna.addView(logo)
         aguardandoTitulo = TextView(this).apply {
             textSize = 22f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
@@ -384,6 +383,8 @@ class MainActivity : Activity() {
 
     /** Consulta as Releases do GitHub; sem internet, falha em silencio. */
     private fun verificarAtualizacao(manual: Boolean) {
+        prefs.edit().putLong("ultimaVerificacaoAtualizacao",
+            System.currentTimeMillis()).apply()
         thread {
             try {
                 val conexao = URL(
@@ -610,7 +611,7 @@ class MainActivity : Activity() {
 
     private data class PcAchado(val nome: String, val endereco: String)
 
-    private fun buscarNaRede() {
+    private fun buscarNaRede(reconectar: Boolean = false) {
         if (buscando) return
         buscando = true
         status.text = "Buscando PCs na rede…"
@@ -666,9 +667,30 @@ class MainActivity : Activity() {
                 buscando = false
             }
             val lista = achados.values.toList()
+            if (reconectar && lista.isNotEmpty()) {
+                val nomeSalvo = prefs.getString("nomePc", null)
+                val candidatos = lista.sortedByDescending {
+                    it.nome == nomeSalvo
+                }
+                for (pc in candidatos) {
+                    if (credencialVale(pc.endereco)) {
+                        runOnUiThread {
+                            prefs.edit().putString("nomePc", pc.nome)
+                                .apply()
+                            abrirPainel(pc.endereco)
+                        }
+                        return@thread
+                    }
+                }
+            }
             runOnUiThread {
                 if (lista.isEmpty()) {
-                    status.text = "Nenhum PC encontrado. Confira se o " +
+                    status.text = if (reconectar)
+                        "Não achei seu PC ainda. Seu pareamento está " +
+                            "guardado: confira se o Omn9 está aberto " +
+                            "nele e no mesmo Wi-Fi, depois toque em " +
+                            "Buscar de novo."
+                    else "Nenhum PC encontrado. Confira se o " +
                         "Omn9 está aberto no computador e no mesmo " +
                         "Wi-Fi, depois toque em Buscar de novo."
                 } else {
@@ -685,14 +707,44 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun tocarPc(pc: PcAchado) {
-        prefs.edit().putString("nomePc", pc.nome).apply()
+    /** A credencial guardada ainda vale neste PC? (IP pode ter mudado) */
+    private fun credencialVale(endereco: String): Boolean {
         val credencial = prefs.getString("credencial", "") ?: ""
-        val enderecoSalvo = prefs.getString("endereco", null)
-        if (credencial.isNotEmpty() && enderecoSalvo == pc.endereco) {
-            abrirPainel(pc.endereco)
-        } else {
+        if (credencial.isEmpty()) return false
+        return try {
+            val conexao = URL("$endereco/api/estado")
+                .openConnection() as HttpURLConnection
+            conexao.connectTimeout = 4000
+            conexao.readTimeout = 4000
+            conexao.setRequestProperty("X-Omn9-Aparelho", credencial)
+            if (conexao.responseCode !in 200..299) false
+            else JSONObject(
+                conexao.inputStream.bufferedReader().readText())
+                .optBoolean("pareado", false)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun tocarPc(pc: PcAchado) {
+        val credencial = prefs.getString("credencial", "") ?: ""
+        if (credencial.isEmpty()) {
+            prefs.edit().putString("nomePc", pc.nome).apply()
             solicitarConexao(pc)
+            return
+        }
+        // Ja pareado: reaproveita a credencial mesmo se o endereco
+        // mudou. So pede aprovacao de novo se ela nao valer mais
+        // (ex.: aparelho revogado no PC) -- nunca por falha de rede
+        // nem por atualizacao do aplicativo.
+        status.text = "Reconectando a ${pc.nome}…"
+        thread {
+            val vale = credencialVale(pc.endereco)
+            runOnUiThread {
+                prefs.edit().putString("nomePc", pc.nome).apply()
+                if (vale) abrirPainel(pc.endereco)
+                else solicitarConexao(pc)
+            }
         }
     }
 
@@ -939,6 +991,14 @@ class MainActivity : Activity() {
                 !(prefs.getString("credencial", "") ?: "").isBlank() ->
                 abrirPainel(prefs.getString("endereco", "") ?: "")
             else -> super.onBackPressed()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val ultima = prefs.getLong("ultimaVerificacaoAtualizacao", 0)
+        if (System.currentTimeMillis() - ultima > 6 * 60 * 60 * 1000L) {
+            verificarAtualizacao(manual = false)
         }
     }
 

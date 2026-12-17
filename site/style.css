@@ -347,3 +347,32 @@ body{font-size:16.5px}
   .topo .botao{margin-left:auto}
   .tutorial-passo{flex-direction:column;gap:.8rem;padding:1.4rem}
 }
+
+/* ===== Organização profissional (v1.4) =====
+   Uma largura de leitura, ritmo vertical consistente, títulos
+   alinhados à esquerda nas seções e cards da mesma altura. */
+:root{--largura:1040px;--respiro:clamp(3rem,7vw,4.6rem)}
+main{display:block}
+.secao{padding-top:var(--respiro);padding-bottom:0}
+.secao:last-of-type{padding-bottom:var(--respiro)}
+.secao h2{margin-bottom:.55rem}
+.secao-frase{margin:0 0 2rem}
+.hero{padding-top:clamp(3rem,8vw,5.2rem);padding-bottom:1rem}
+.hero-botoes .botao{min-width:230px}
+.nota{max-width:62ch;margin-left:auto;margin-right:auto}
+.previa-secao{text-align:left}
+.previa{max-width:760px}
+.destaques,.cards{align-items:stretch}
+.destaque,.card{display:flex;flex-direction:column;height:100%}
+.destaque .card-link{margin-top:auto;padding-top:1rem}
+.pagina-topo{padding-bottom:.4rem}
+.tutorial,.versoes,.faq{padding-top:2.2rem}
+.tutorial-passo>div{min-width:0}
+.tutorial-passo p{max-width:66ch}
+.versao ul{max-width:72ch}
+.rodape{margin-top:var(--respiro)}
+@media(max-width:760px){
+  .secao{padding-left:1.1rem;padding-right:1.1rem}
+  .hero-botoes .botao{min-width:0}
+  .previa{padding:1rem}
+}

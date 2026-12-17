@@ -3,6 +3,21 @@
         "atual": true,
         "data": "17/12/2026",
         "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
+        },
+        "novidades": [
+            "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
+            "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
+            "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
+            "Site reorganizado com hierarquia e espaçamento mais profissionais"
+        ],
+        "versao": "1.4"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
             "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
             "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
         },
