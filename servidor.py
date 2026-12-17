@@ -26,7 +26,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.2.0"
+VERSAO = "1.3.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -2103,7 +2103,6 @@ border-bottom:1px solid var(--linha)}
 .aparelho-linha .grow{flex:1;min-width:0}
 .aparelho-linha small{color:var(--fraco);display:block}
 /* ---------- editor enxuto: secoes proprias, sem parede de botoes ---------- */
-body.modo-edicao .btn-ajuda{display:none}
 #editor.em-form #editor-home{display:none}
 .acoes-primarias{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
 .acoes-primarias button{padding:14px 22px;font-size:15px;border-radius:16px;
@@ -2111,6 +2110,15 @@ display:inline-flex;align-items:center;gap:9px}
 .acoes-primarias button svg{width:19px;height:19px;flex:none}
 .acoes-primarias .btn-config{margin-left:auto}
 .dica-curta{color:var(--fraco);font-size:13px;margin:14px 2px 0}
+.grupo-titulo{color:var(--fraco);font-size:11.5px;font-weight:800;
+letter-spacing:.14em;text-transform:uppercase;margin:26px 2px 10px}
+#btnEdit{padding:9px 16px;border-radius:999px;font-size:13.5px;
+display:inline-flex;align-items:center;gap:7px}
+#btnEdit svg{width:15px;height:15px;flex:none}
+header .bar{margin:0;align-items:center;flex-wrap:nowrap}
+.conexao{padding:8px 4px}
+body:not(.modo-edicao) .conexao.ok #conexao-txt{display:none}
+.secao-linha .estado{color:var(--bebe);font-weight:800;font-size:13.5px;flex:none}
 .menu-secoes{display:grid;gap:10px;margin:6px 0 10px}
 .secao-linha{display:flex;align-items:center;gap:14px;width:100%;
 text-align:left;padding:16px 18px;border-radius:20px}
@@ -2131,8 +2139,12 @@ details.ver-atalhos summary{cursor:pointer;color:var(--sec);
 font-weight:600;padding:6px 0;font-size:13.5px}
 /* ---------- paginas/abas + busca ---------- */
 #ferramentas-painel{margin:0 0 16px}
-.abas{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.aba{border-radius:999px;padding:9px 16px;font-weight:700}
+.abas{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;
+overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;
+-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.abas::-webkit-scrollbar{display:none}
+.aba{border-radius:999px;padding:10px 18px;font-weight:700;flex:none;
+scroll-snap-align:start;min-height:44px}
 .aba.sel{background:linear-gradient(120deg,var(--bebe),var(--violeta));
 color:#0a1020;border-color:transparent}
 .busca-wrap{position:relative;max-width:420px;margin:0 0 12px}
@@ -2230,15 +2242,11 @@ html[data-tema="claro"] .endereco-grande{background:rgba(29,111,146,.08)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;
 animation:none!important}}
 </style></head><body>
-<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.style.display='none'"><div class="sub" id="sub">Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar atalhos</span><span class="selo">Modo edição</span></div></div>
-<div style="margin-left:auto" class="bar"><span class="conexao" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnTema" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro" onclick="alternarTema()">☀</button><button class="btn-ajuda" aria-label="Ajuda e tour rápido" onclick="mostrarAjuda()">Ajuda</button><button id="btnAparelhos" aria-label="Aparelhos conectados e parear novo aparelho" title="Parear celular/tablet e ver aparelhos conectados" onclick="abrirAparelhos()" hidden>Aparelhos</button><button id="btnEdit" aria-label="Editar atalhos">Editar atalhos</button></div></header>
+<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.style.display='none'"><div class="sub" id="sub" hidden>Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar</span><span class="selo">Modo edição</span></div></div>
+<div style="margin-left:auto" class="bar"><span class="conexao ok" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnEdit" aria-label="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button></div></header>
 <main><div id="aviso-versao" role="status"></div><div id="aviso-conexao" role="alert"></div>
 <div id="ferramentas-painel" hidden>
-<div class="busca-wrap"><input id="busca" type="search" autocomplete="off"
-aria-label="Buscar atalho pelo nome"
-placeholder="Buscar atalho pelo nome…" oninput="buscarAtalhos(this.value)">
-<div id="busca-resultados" hidden></div></div>
-<div class="abas" id="abas-painel"></div></div>
+<div class="abas" id="abas-painel" role="tablist" aria-label="Páginas de atalhos"></div></div>
 <section id="painel"><div class="grid" id="grid"></div></section>
 <section id="editor" hidden></section></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2363,9 +2371,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeo
 /* Tema claro/escuro: guardado; primeira vez segue o sistema (head). */
 function aplicarTema(t){document.documentElement.dataset.tema=t;
 try{localStorage.setItem('omn9-tema',t)}catch(_){}
-const b=$('#btnTema');if(b){b.textContent=t==='claro'?'☾':'☀';
-b.setAttribute('aria-label',t==='claro'?
-'Usar tema escuro':'Usar tema claro')}}
+}
 function alternarTema(){aplicarTema(
 document.documentElement.dataset.tema==='claro'?'escuro':'claro')}
 aplicarTema(document.documentElement.dataset.tema||'escuro');
@@ -2550,16 +2556,17 @@ celulas(a,escolhido).forEach(c=>ocupadas.add(c))}
 return pos}
 function desenharAbas(){
 const caixa=$('#abas-painel');if(!caixa)return;garantirPaginaAtual();
+caixa.style.display=paginas().length>1?'':'none';
 caixa.innerHTML=paginas().map(pg=>
-`<button class="aba${pg.id===paginaAtual?' sel':''}"
-aria-label="Página ${esc(pg.nome)}" aria-pressed="${pg.id===paginaAtual}"
+`<button class="aba${pg.id===paginaAtual?' sel':''}" role="tab"
+aria-label="Página ${esc(pg.nome)}" aria-selected="${pg.id===paginaAtual}"
 onclick="trocarPagina('${esc(pg.id)}')">${esc(pg.nome)}</button>`).join('')}
 function desenhar(){atualizarPosExibicao();desenharAbas();
 const ferr=$('#ferramentas-painel');
 if(ferr)ferr.hidden=!$('#grid')||!$('#editor').hidden||!!cfg.primeiroUso;
 if(!$('#grid'))return;$('#grid').innerHTML=atalhosPagina().map(a=>
 `<button class="card glass${classeTam(a)}" style="${estiloPos(a)};--c:${corSegura(a.cor)}" data-id="${esc(a.id)}" aria-label="Executar ${esc(a.nome)} no PC" onclick="executar('${esc(a.id)}')"><div class="ic" aria-hidden="true">${iconeHTML(a)}</div><div class="nm">${esc(a.nome)}</div></button>`).join('')
-||'<p class="sub">Nenhum atalho nesta página ainda. Toque em Editar atalhos.</p>'}
+||'<p class="sub">Nenhum atalho nesta página ainda. Toque em Editar.</p>'}
 /* Busca rapida pelo nome (sem acento), em todas as paginas */
 const semAcentoBusca=t=>String(t||'').normalize('NFD')
 .replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -2656,7 +2663,7 @@ abrirModal(`<h3>${esc(titulo)}</h3><p>${esc(texto)}</p>
 <button class="${perigo?'perigo':'prim'}" onclick="fecharModal(true)">${esc(botao)}</button></div>`)})}
 function modalToken(){return new Promise(res=>{modalResolve=res;
 abrirModal(`<h3>Autorização necessária</h3><p>Este aparelho ainda não está autorizado
-a editar. Escaneie o <b>QR code</b> no PC (Configurações → Aparelhos)
+a editar. Escaneie o <b>QR code</b> no PC (Editar → Aparelhos)
 ou pareie com o código de 6 dígitos. Sem autorização, nada é alterado.</p>
 <details class="avancado"><summary>Opção avançada (token)</summary>
 <label>Token administrativo</label><input id="m-token" autocomplete="off" placeholder="Cole ou digite o token"></details>
@@ -2715,15 +2722,15 @@ function abrirEditor(reorganizar=false){const e=$('#editor'),p=$('#painel');
 e.hidden=false;p.hidden=true;reorganizando=reorganizar;
 const f=$('#ferramentas-painel');if(f)f.hidden=true;
 document.body.classList.add('modo-edicao');
-$('#btnEdit').textContent='← Voltar ao painel';
-$('#sub').textContent='Monte sua grade de atalhos';
+$('#btnEdit').innerHTML='← Voltar';
+$('#btnEdit').setAttribute('aria-label','Voltar ao painel');
 e.classList.remove('entra-modo');void e.offsetWidth;e.classList.add('entra-modo');
 desenharEditor()}
 function fecharEditor(){const e=$('#editor'),p=$('#painel');
 e.hidden=true;p.hidden=false;reorganizando=false;fecharMenu();
 document.body.classList.remove('modo-edicao');
-$('#btnEdit').textContent='Editar atalhos';
-$('#sub').textContent='Toque para executar no PC';
+$('#btnEdit').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar';
+$('#btnEdit').setAttribute('aria-label','Editar atalhos');
 p.classList.remove('entra-modo');void p.offsetWidth;p.classList.add('entra-modo');
 if(cfg.primeiroUso&&estadoServidor.local)mostrarBoasVindasPC();
 else if(cfg.primeiroUso)mostrarBoasVindas();
@@ -2780,8 +2787,8 @@ a.coluna=livre.coluna;a.linha=livre.linha;
 desenhar();if(!$('#editor').hidden)desenharEditor();
 if(await salvar(backup))toast('Atalho movido para '+
 (paginas().find(p=>p.id===destino)||{}).nome)}
-/* Editor enxuto: Novo/Reorganizar/Configuracoes no topo + grade; o resto em
-   secoes proprias (uma tela por vez), sem parede de botoes/texto. */
+/* Edicao como lugar unico: Novo/Reorganizar + grade + secoes agrupadas
+   (Organizar / Aplicativo). Configuracoes so com configuracao. */
 let secaoAtual=null;
 function linhaSecao(icone,titulo,desc,acao){
 return `<button class="secao-linha glass" onclick="${acao}">
@@ -2792,7 +2799,7 @@ function desenharEditor(){fluxo=null;secaoAtual=null;const e=$('#editor');
 e.classList.remove('em-form');
 atualizarPosExibicao();
 const mt=$('#modo-nome');if(mt)mt.textContent=
-reorganizando?'Reorganizar grade':'Editar atalhos';
+reorganizando?'Reorganizar':'Editar';
 const grade=`<div class="grade-wrap" id="grade-wrap">`+
 (reorganizando?`<div class="grade-linhas" id="grade-linhas"></div>
 <div class="alvo-celula" id="alvo-celula"></div>`:'')+
@@ -2809,25 +2816,77 @@ e.innerHTML=`<div id="editor-home">`+(reorganizando
 <p class="dica-curta" style="margin:0 0 14px">Arraste para mover · puxe a borda para mudar o tamanho</p>`
 :`<div class="acoes-primarias">
 <button class="prim" onclick="novo()">+ Novo atalho</button>
-<button onclick="alternarReorganizar(true)">Reorganizar</button>
-<button class="btn-config" onclick="secaoConfiguracoes()">${ICONES.gear}Configurações</button></div>`+
+<button onclick="alternarReorganizar(true)">Reorganizar</button></div>
+<div class="busca-wrap"><input id="busca" type="search" autocomplete="off"
+aria-label="Buscar atalho pelo nome"
+placeholder="Buscar atalho pelo nome…" oninput="buscarAtalhos(this.value)">
+<div id="busca-resultados" hidden></div></div>`+
 abasEditorHTML())+grade+(reorganizando?''
-:`<p class="dica-curta">Segure um atalho para editar ou apagar.</p>`)+
+:`<p class="dica-curta">Segure um atalho para editar ou apagar.</p>
+<h3 class="grupo-titulo">Organizar</h3>
+<div class="menu-secoes">`+
+linhaSecao('layers','Páginas','Criar, renomear e ordenar as abas','secaoPaginas()')+
+linhaSecao('star','Começar rápido','Grades prontas e grade ideal','secaoComecar()')+
+linhaSecao('wifi','Aparelhos','Pareamento e permissões','passoAparelhos()')+
+linhaSecao('download','Backup','Desfazer, exportar e importar','secaoBackup()')+
+`</div>
+<h3 class="grupo-titulo">Aplicativo</h3>
+<div class="menu-secoes">`+
+linhaSecao('gear','Configurações','Tema, atualizações e ajuda','secaoConfiguracoes()')+
+`</div>`)+
 `</div><div id="form"></div>`;
 if(reorganizando)desenharLinhas()
 if(reorganizando)ligarReorganizar()}
 /* ---- secoes do editor (uma tela por vez) ---- */
 function secaoConfiguracoes(){secaoAtual='configuracoes';
+const tema=document.documentElement.dataset.tema==='claro'?'Claro':'Escuro';
+const atu=estadoServidor.atualizacao||{};
+const auto=atu.automatica!==false;
 mostrar(`${cabecalho('Configurações','desenharEditor()')}
+<h3 class="grupo-titulo" style="margin-top:6px">Aparência</h3>
+<div class="menu-secoes">
+<button class="secao-linha glass" onclick="alternarTema();secaoConfiguracoes()">
+<span class="ic">${ICONES.sun}</span>
+<span class="grow"><b>Tema</b><small>Claro ou escuro, neste aparelho</small></span>
+<span class="estado">${tema}</span></button></div>
+<h3 class="grupo-titulo">Atualizações</h3>
+<div class="menu-secoes">
+<button class="secao-linha glass" onclick="alternarAtualizacaoAutomatica(${auto?'false':'true'})">
+<span class="ic">${ICONES.update||ICONES.refresh}</span>
+<span class="grow"><b>Buscar automaticamente</b><small>Avisa quando sair versão nova; aplica por cima, com seu toque</small></span>
+<span class="estado">${auto?'Ligado':'Desligado'}</span></button>
+<button class="secao-linha glass" onclick="verificarAtualizacaoManual(this)">
+<span class="ic">${ICONES.refresh}</span>
+<span class="grow"><b>Verificar agora</b><small>Versão atual: ${esc(atu.versaoAtual||'')}</small></span>
+<span class="seta">›</span></button></div>
+<h3 class="grupo-titulo">Sobre</h3>
 <div class="menu-secoes">`+
-linhaSecao('layers','Páginas','Criar, renomear e ordenar','secaoPaginas()')+
-linhaSecao('star','Começar rápido','Grades prontas para o seu perfil','secaoComecar()')+
-linhaSecao('wifi','Aparelhos','Pareamento e permissões','passoAparelhos()')+
-linhaSecao('download','Backup','Desfazer, exportar e importar','secaoBackup()')+
 linhaSecao('smile','Ajuda','Tour rápido dos gestos','mostrarAjuda()')+
-`</div>`)}
+`</div>
+<p class="dica-curta">Omn9 ${esc(atu.versaoAtual||'')} · Iniciar com o Windows fica no ícone da bandeja, no PC.</p>`)}
+async function alternarAtualizacaoAutomatica(ligar){
+try{const r=await fetch('/api/atualizacao/preferencia',{method:'POST',
+headers:{'Content-Type':'application/json',...cabecalhos()},
+body:JSON.stringify({automatica:ligar})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.erro||r.status);
+if(estadoServidor.atualizacao)estadoServidor.atualizacao.automatica=ligar;
+toast(ligar?'Atualizações automáticas ligadas':'Atualizações automáticas desligadas');
+secaoConfiguracoes()}
+catch(e){toast('Não consegui salvar agora')}}
+async function verificarAtualizacaoManual(btn){
+btn.disabled=true;
+try{const r=await fetch('/api/atualizacao/verificar',{method:'POST',
+headers:{'Content-Type':'application/json',...cabecalhos()},body:'{}'});
+const d=await r.json().catch(()=>({}));
+if(d&&d.versaoAtual)estadoServidor.atualizacao=d;
+verificarVersaoNova();
+toast(d&&d.disponivel?'Nova versão disponível':
+'Você já está na versão mais nova');
+secaoConfiguracoes()}
+catch(e){toast('Sem conexão para verificar agora');btn.disabled=false}}
 function secaoPaginas(){secaoAtual='paginas';garantirPaginaAtual();
-mostrar(`${cabecalho('Páginas','secaoConfiguracoes()')}`+
+mostrar(`${cabecalho('Páginas','desenharEditor()')}`+
 paginas().map(pg=>`<div class="linha-pagina glass${pg.id===paginaAtual?' atual':''}">
 <span class="grow">${esc(pg.nome)}${pg.id===paginaAtual?' · atual':''}</span>`+
 (pg.id===paginaAtual
@@ -2840,13 +2899,13 @@ paginas().map(pg=>`<div class="linha-pagina glass${pg.id===paginaAtual?' atual':
 `<div class="bar" style="margin-top:16px">
 <button class="prim" onclick="novaPagina()">+ Nova página</button></div>`)}
 function secaoComecar(){secaoAtual='comecar';
-mostrar(`${cabecalho('Começar rápido','secaoConfiguracoes()')}
+mostrar(`${cabecalho('Começar rápido','desenharEditor()')}
 <div class="menu-secoes">`+
 linhaSecao('grid','Predefinições','Grade pronta pelo seu perfil','passoPredefinicoes()')+
 linhaSecao('star','Grade ideal ✨','4 perguntas, grade montada para você','passoQuestionario()')+
 `</div>`)}
 function secaoBackup(){secaoAtual='backup';
-mostrar(`${cabecalho('Backup','secaoConfiguracoes()')}
+mostrar(`${cabecalho('Backup','desenharEditor()')}
 <div class="menu-secoes">`+
 linhaSecao('refresh','Desfazer','Volta a última alteração (Ctrl+Z)','desfazer()')+
 linhaSecao('download','Exportar','Grade + ícones em um arquivo','exportarGrade()')+
@@ -3544,7 +3603,7 @@ toast('Predefinição '+perfil.nome+' aplicada')}}
 
 /* ---- conexao: indicador, heartbeat e reconexao com backoff ---- */
 let conexaoEstado='ok',falhasConexao=0,timerHeartbeat=null;
-function marcarConexao(estado){conexaoEstado=estado;
+function marcarConexao(estado){const cx=$('#conexao');if(cx)cx.classList.toggle('ok',estado==='ok');conexaoEstado=estado;
 const el=$('#conexao'),txt=$('#conexao-txt'),aviso=$('#aviso-conexao');
 if(!el)return;
 el.className='conexao'+(estado==='ok'?'':estado==='reconectando'?' reconectando':' sem');
@@ -3598,10 +3657,6 @@ $('#sub').textContent='Toque para executar em '+estadoServidor.pcNome;
 const btnE=$('#btnEdit');
 if(btnE&&$('#editor').hidden)
 btnE.style.display=estadoServidor.podeEditar===false?'none':'';
-/* Aparelhos no cabecalho: visivel para quem pode editar (PC local ou
-   aparelho com permissao de editar), sem cacar em Configuracoes. */
-const btnA=$('#btnAparelhos');
-if(btnA)btnA.hidden=estadoServidor.podeEditar===false;
 const voltou=falhasConexao>0;falhasConexao=0;marcarConexao('ok');
 guardarEnderecoConhecido();verificarVersaoNova();
 if(voltou){toast('Conexão com o PC restabelecida');carregar()}
@@ -3748,7 +3803,7 @@ catch(e){$('#p-erro').textContent='Sem resposta do PC. Tente de novo.'}}
 function abrirAparelhos(){
 if($('#editor').hidden)abrirEditor();
 reorganizando=false;passoAparelhos('fecharEditor()')}
-async function passoAparelhos(voltar='secaoConfiguracoes()'){
+async function passoAparelhos(voltar='desenharEditor()'){
 mostrar(`${cabecalho('Aparelhos',voltar)}
 <p class="sub">Quem pode comandar o PC, e até onde.</p>
 <div id="solicitacoes-pendentes"></div>
@@ -3866,7 +3921,7 @@ este QR code — ele abre o painel já pareando:</p>
 </div></div>
 <p>Depois de pareado, o aparelho fica salvo — não precisa repetir.
 Para parear outro, gere um QR novo aqui ou em
-Configurações → Aparelhos.</p>
+Editar → Aparelhos.</p>
 ${semAparelho?'':'<p>Você já tem aparelho pareado — esta tela é só um atalho.</p>'}
 <div class="bar" style="margin-top:16px">
 <button class="prim" onclick="comecarComPredefinicao()">Escolher predefinição</button>
