@@ -1,8 +1,8 @@
 // Omn9 — site de apresentação
 // Lê versoes.json e monta a seção "Versões".
 // Para lançar uma versão nova: adicione uma entrada no topo de versoes.json
-// (marcando "atual": true nela e false nas outras) e troque os arquivos
-// em arquivos/ (os antigos vão para arquivos/versoes/<versão>/).
+// (marcando "atual": true nela e false nas outras), publique a release no
+// GitHub e rode gerar_docs.py para atualizar a pasta docs/ publicada.
 (function () {
   "use strict";
 
@@ -62,11 +62,14 @@
     return artigo;
   }
 
-  fetch("versoes.json")
-    .then(function (resposta) {
-      if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-      return resposta.json();
-    })
+  var fonte = window.OMN9_VERSOES
+    ? Promise.resolve(window.OMN9_VERSOES)
+    : fetch("versoes.json").then(function (resposta) {
+        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+        return resposta.json();
+      });
+
+  fonte
     .then(function (versoes) {
       lista.textContent = "";
       versoes.forEach(function (v) {
@@ -77,7 +80,7 @@
       lista.textContent = "";
       var aviso = texto("p", "versoes-erro",
         "Não foi possível carregar a lista de versões agora. " +
-        "A versão mais recente está na seção Baixar, logo acima.");
+        "A versão mais recente está na página inicial, no botão Baixar.");
       lista.appendChild(aviso);
     });
 })();
