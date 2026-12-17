@@ -128,13 +128,17 @@ class MainActivity : Activity() {
                 runCatching { if (lock.isHeld) lock.release() }
                 descobrindo = false
             }
+            // Copias imutaveis: endereco/nomePc sao mutados na thread de
+            // descoberta, entao o smart cast nao vale dentro da lambda.
+            val enderecoFinal = endereco
+            val nomeFinal = nomePc
             runOnUiThread {
-                if (endereco != null) {
+                if (enderecoFinal != null) {
                     tentativasDescoberta = 0
-                    prefs.edit().putString("endereco", endereco).apply()
-                    Toast.makeText(this, "Conectado em ${nomePc ?: "PC"}",
+                    prefs.edit().putString("endereco", enderecoFinal).apply()
+                    Toast.makeText(this, "Conectado em ${nomeFinal ?: "PC"}",
                         Toast.LENGTH_SHORT).show()
-                    web.loadUrl(endereco)
+                    web.loadUrl(enderecoFinal)
                 } else {
                     // Reconexao invisivel: mostra ajuda uma vez e continua
                     // tentando sozinho (PC acordou -> volta para a grade).
@@ -149,13 +153,17 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun broadcastDaRede(): String? = try {
-        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        @Suppress("DEPRECATION") val dhcp = wifi.dhcpInfo ?: return null
-        val broadcast = (dhcp.ipAddress and dhcp.netmask) or dhcp.netmask.inv()
-        val bytes = ByteArray(4) { i -> (broadcast shr (i * 8)).toByte() }
-        InetAddress.getByAddress(bytes).hostAddress
-    } catch (e: Exception) { null }
+    private fun broadcastDaRede(): String? {
+        return try {
+            val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            @Suppress("DEPRECATION") val dhcp = wifi.dhcpInfo ?: return null
+            val broadcast = (dhcp.ipAddress and dhcp.netmask) or dhcp.netmask.inv()
+            val bytes = ByteArray(4) { i -> (broadcast shr (i * 8)).toByte() }
+            InetAddress.getByAddress(bytes).hostAddress
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Ponte para a página: vibração ao tocar (a página chama se existir). */
     class Ponte(private val activity: MainActivity) {
@@ -178,7 +186,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun lerCredencial(): String =
-            activity.prefs.getString("credencial", "") ?: 
+            activity.prefs.getString("credencial", "") ?: ""
     }
 
     companion object {
