@@ -1893,7 +1893,7 @@ html[data-tema="claro"] .endereco-grande{background:rgba(29,111,146,.08)}
 animation:none!important}}
 </style></head><body>
 <header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.style.display='none'"><div class="sub" id="sub">Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar atalhos</span><span class="selo">Modo edição</span></div></div>
-<div style="margin-left:auto" class="bar"><span class="conexao" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnTema" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro" onclick="alternarTema()">☀</button><button class="btn-ajuda" aria-label="Ajuda e tour rápido" onclick="mostrarAjuda()">Ajuda</button><button id="btnEdit" aria-label="Editar atalhos">Editar atalhos</button></div></header>
+<div style="margin-left:auto" class="bar"><span class="conexao" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnTema" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro" onclick="alternarTema()">☀</button><button class="btn-ajuda" aria-label="Ajuda e tour rápido" onclick="mostrarAjuda()">Ajuda</button><button id="btnAparelhos" aria-label="Aparelhos conectados e parear novo aparelho" title="Parear celular/tablet e ver aparelhos conectados" onclick="abrirAparelhos()" hidden>Aparelhos</button><button id="btnEdit" aria-label="Editar atalhos">Editar atalhos</button></div></header>
 <main><div id="aviso-versao" role="status"></div><div id="aviso-conexao" role="alert"></div>
 <div id="ferramentas-painel" hidden>
 <div class="busca-wrap"><input id="busca" type="search" autocomplete="off"
@@ -2064,6 +2064,10 @@ await parearPelaURL();
 try{const r=await fetch('/api/config',{headers:cabecalhos()});
 if(r.status===401){cfg={atalhos:[],paginas:cfg.paginas};desenhar();mostrarPareamento();return}
 cfg=await r.json();desenhar();
+if(new URLSearchParams(location.search).has('aparelhos')){
+history.replaceState(null,'',location.pathname);
+if(estadoServidor.local||estadoServidor.podeEditar!==false){
+abrirAparelhos();return}}
 const querBoasVindas=new URLSearchParams(location.search).has('boasvindas');
 if(estadoServidor.local&&(cfg.primeiroUso||querBoasVindas||
 estadoServidor.aparelhos===0))mostrarBoasVindasPC();
@@ -3246,6 +3250,10 @@ $('#sub').textContent='Toque para executar em '+estadoServidor.pcNome;
 const btnE=$('#btnEdit');
 if(btnE&&$('#editor').hidden)
 btnE.style.display=estadoServidor.podeEditar===false?'none':'';
+/* Aparelhos no cabecalho: visivel para quem pode editar (PC local ou
+   aparelho com permissao de editar), sem cacar em Configuracoes. */
+const btnA=$('#btnAparelhos');
+if(btnA)btnA.hidden=estadoServidor.podeEditar===false;
 const voltou=falhasConexao>0;falhasConexao=0;marcarConexao('ok');
 guardarEnderecoConhecido();verificarVersaoNova();
 if(voltou){toast('Conexão com o PC restabelecida');carregar()}
@@ -3296,7 +3304,7 @@ $('#painel').innerHTML=`<div class="boas-vindas glass">
 <h2>Parear este aparelho</h2>
 <p>Para comandar o PC, este aparelho precisa ser aprovado uma vez.
 <b>Mais fácil:</b> escaneie o <b>QR code</b> que aparece no PC
-(tela de boas-vindas ou Configurações → Aparelhos) com a câmera —
+(botão <b>Aparelhos</b> no topo do painel) com a câmera —
 ele abre aqui já pareando. Sem câmera, toque abaixo e digite o
 <b>código de 6 dígitos</b> que aparece no PC.</p>
 <label>Nome deste aparelho</label>
@@ -3331,8 +3339,13 @@ toast('Aparelho pareado');
 $('#painel').innerHTML='<div class="grid" id="grid"></div>';
 await recarregarTudo()}
 catch(e){$('#p-erro').textContent='Sem resposta do PC. Tente de novo.'}}
-async function passoAparelhos(){
-mostrar(`${cabecalho('Aparelhos','secaoConfiguracoes()')}
+/* Botao Aparelhos do cabecalho (e ?aparelhos=1, que a bandeja do
+   .exe abre): direto na tela de pareamento, sem passar pelo editor. */
+function abrirAparelhos(){
+if($('#editor').hidden)abrirEditor();
+reorganizando=false;passoAparelhos('fecharEditor()')}
+async function passoAparelhos(voltar='secaoConfiguracoes()'){
+mostrar(`${cabecalho('Aparelhos',voltar)}
 <p class="sub">Quem pode comandar o PC, e até onde.</p>
 <h3 style="margin:18px 0 4px">Parear novo aparelho</h3>
 <p class="sub">Escaneie com a câmera do celular/tablet — abre já
@@ -4045,7 +4058,8 @@ def _rodar_bandeja(servidor_http):
     WM_COMMAND = 0x0111
     NIM_ADD, NIM_DELETE = 0, 2
     NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
-    ID_ABRIR, ID_CODIGO, ID_AUTOSTART, ID_SAIR = 1001, 1002, 1003, 1004
+    ID_ABRIR, ID_CODIGO, ID_AUTOSTART, ID_SAIR, ID_PAREAR = \
+        1001, 1002, 1003, 1004, 1005
 
     class NOTIFYICONDATA(ctypes.Structure):
         _fields_ = [("cbSize", wt.DWORD), ("hWnd", wt.HWND),
@@ -4065,6 +4079,10 @@ def _rodar_bandeja(servidor_http):
     def abrir_painel():
         os.startfile(f"http://127.0.0.1:{PORT}")
 
+    def abrir_pareamento():
+        # Direto na tela de aparelhos (QR grande), sem cacar menu.
+        os.startfile(f"http://127.0.0.1:{PORT}/?aparelhos=1")
+
     def remover_icone(hwnd):
         nid = NOTIFYICONDATA()
         nid.cbSize = ctypes.sizeof(NOTIFYICONDATA)
@@ -4075,6 +4093,8 @@ def _rodar_bandeja(servidor_http):
     def executar_comando(hwnd, cmd):
         if cmd == ID_ABRIR:
             abrir_painel()
+        elif cmd == ID_PAREAR:
+            abrir_pareamento()
         elif cmd == ID_CODIGO:
             mostrar_info()
         elif cmd == ID_AUTOSTART:
@@ -4096,6 +4116,8 @@ def _rodar_bandeja(servidor_http):
                 return 0
             menu = user32.CreatePopupMenu()
             user32.AppendMenuW(menu, 0, ID_ABRIR, "Abrir painel")
+            user32.AppendMenuW(menu, 0, ID_PAREAR,
+                               "Parear aparelho (QR code)")
             user32.AppendMenuW(menu, 0, ID_CODIGO,
                                "Endereco e codigo de pareamento")
             user32.AppendMenuW(menu, 0x800, 0, None)

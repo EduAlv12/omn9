@@ -47,6 +47,7 @@ o `Omn9.exe` nasce no próprio PC, num clique:
    grande para o celular/tablet e o passo a passo curto. Depois de
    configurado, ele abre quieto na bandeja, sem incomodar.
    **Botão direito no ícone** mostra o menu: **Abrir painel**,
+   **Parear aparelho (QR code)** (abre direto a tela de aparelhos),
    **Endereço e código de pareamento**, **Iniciar com o Windows**
    (liga/desliga) e **Sair**.
 4. No tablet/celular, no **mesmo Wi-Fi**, **escaneie o QR code** com a
@@ -72,8 +73,10 @@ clique em "Mais informações" → "Executar assim mesmo".
 
 Só aparelhos **pareados** leem a grade e comandam o PC — estar no
 Wi-Fi não basta mais. **Parear é escanear o QR code**: ele aparece na
-tela de boas-vindas do PC e em **Editar atalhos → Configurações →
-Aparelhos** (um QR novo para cada aparelho, quantos quiser). A câmera
+tela de boas-vindas do PC e no botão **Aparelhos** no topo do painel
+(um QR novo para cada aparelho, quantos quiser; o caminho antigo,
+Editar atalhos → Configurações → Aparelhos, continua funcionando, e a
+bandeja do `.exe` tem **Parear aparelho (QR code)**). A câmera
 do celular/tablet lê e o painel abre já pareando. Alternativa manual:
 abrir o endereço no aparelho, tocar em **Pedir código no PC** e digitar
 o **código de 6 dígitos** mostrado ao lado do QR. O código (QR ou
@@ -87,7 +90,7 @@ O token administrativo continua existindo internamente como opção
 avançada, mas ninguém precisa lidar com ele no uso normal.
 
 No próprio PC o acesso é sempre livre, então você nunca fica trancado
-fora. Em **Editar atalhos → Configurações → Aparelhos** dá para ver quem está pareado e
+fora. No botão **Aparelhos** dá para ver quem está pareado e
 **revogar** o acesso na hora (nessa tela, de outro aparelho, é pedido o
 token administrativo). Quem já usava o Omn9 antes do pareamento só
 precisa parear uma vez na primeira abertura após atualizar; a grade
@@ -329,22 +332,52 @@ biblioteca padrão do Python entre sistemas); quem usa a descoberta é
 o app Android abaixo. Se o IP mudar e você estiver no navegador,
 reabra pelo endereço novo uma vez e reinstale o atalho.
 
-**App Android nativo (`omn9-android/`)**: projeto completo e mínimo —
-WebView em tela cheia, tela acesa, vibração ao tocar, descoberta do PC
-por UDP (guarda o endereço e **redescobre sozinho** se o IP mudar),
-tela de ajuda se não achar o PC. A credencial de pareamento fica
-guardada no app, então pareia uma vez só.
+**App Android nativo (`omn9-android/`)**: aplicativo de verdade, não
+só o site. Ao abrir sem PC pareado, mostra a **tela nativa de
+conexão** com três caminhos: **escanear o QR code** do PC com a
+câmera, **buscar o PC na rede** (descoberta UDP, lista pelo nome) ou
+**digitar o código** de 6 dígitos. O pareamento é feito pelo app e a
+credencial fica guardada nele (`SharedPreferences`), então pareia uma
+vez só. Depois disso abre o painel em tela cheia (tela acesa,
+vibração ao tocar), vai direto a ele nas próximas aberturas e tem
+botão discreto **Trocar PC**; se o PC não responder, volta para a
+tela de conexão buscando na rede, sem tela de erro do WebView.
 
 Para gerar o **.apk** sem instalar nada no PC, o workflow
 `.github/workflows/build.yml` compila no **GitHub Actions** a cada push
 na `main` (ou disparo manual): job Android gera o `.apk` release
-assinado com chave de debug (distribuição direta, fora da loja) e job
+assinado com chave de debug (distribuição direta, fora da loja — ver
+os avisos abaixo) e job
 Windows gera o `Omn9.exe` com PyInstaller — os dois saem como
 **artifacts** da execução, prontos para baixar. É o fim do "gere em
 casa". Alternativa local: abrir `omn9-android/` no **Android Studio**
 e usar **Build → Build APK(s)**. Instalar o .apk pede permissão do
 Android para instalar fora da loja; a PWA continua sendo a porta de
 entrada de quem está chegando.
+
+## Avisos do Play Protect e do SmartScreen (honesto)
+
+Ao instalar o `.apk` fora da Play Store, o **Play Protect** pode
+acusar o arquivo como nocivo/desconhecido, e ao abrir o `.exe` o
+**SmartScreen** do Windows avisa que o editor é desconhecido. Isso
+acontece porque nenhum dos dois tem a assinatura que as lojas
+reconhecem: o `.apk` é assinado com **chave de debug** (gerada na
+compilação, sem identidade verificada) e o `.exe` não tem
+**certificado de assinatura de código**. Não quer dizer que o Omn9
+faça algo escondido — o código é este repositório —, mas o sistema
+não tem como saber disso sozinho, então ele avisa. Dá para instalar
+assim mesmo (Play Protect: "Instalar assim mesmo"; SmartScreen:
+"Mais informações" → "Executar assim mesmo"), por sua conta e risco,
+como em qualquer programa fora das lojas.
+
+**Não há jeito gratuito de fazer os avisos sumirem.** O caminho é:
+publicar na **Play Store** (conta de desenvolvedor de **US$ 25** uma
+única vez + assinatura própria do app, gerenciada pelo Google) e
+assinar o `.exe` com um **certificado de assinatura de código**
+(pago, anual; o aviso some depois que o programa ganha reputação, ou
+de imediato com certificado EV, mais caro). Enquanto o Omn9 for
+distribuído direto, os avisos fazem parte do pacote — e é melhor
+avisá-los aqui do que fingir que não existem.
 
 ## Arquivos
 
