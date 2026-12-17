@@ -23,15 +23,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Gerar chave de debug (assinatura do release direto)
+      - name: Chave de assinatura estavel (atualizacao por cima)
+        env:
+          OMN9_KEYSTORE_ENC_PASSWORD: ${{ secrets.OMN9_KEYSTORE_ENC_PASSWORD }}
         run: |
           mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore \
-            -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-      - name: Compilar .apk (release, assinado com chave de debug)
+          if [ -n "$OMN9_KEYSTORE_ENC_PASSWORD" ] && [ -f omn9.keystore.enc.b64 ]; then
+            base64 -d omn9.keystore.enc.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -out ~/.android/omn9-release.keystore -pass pass:"$OMN9_KEYSTORE_ENC_PASSWORD"
+            echo "OMN9_KEYSTORE_PATH=$HOME/.android/omn9-release.keystore" >> "$GITHUB_ENV"
+          else
+            echo "AVISO: sem chave estavel; assinatura de debug muda a cada build e quebra a atualizacao por cima"
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Compilar .apk (release)
         working-directory: omn9-android
+        env:
+          OMN9_KEYSTORE_PASSWORD: ${{ secrets.OMN9_KEYSTORE_PASSWORD }}
+          OMN9_KEY_ALIAS: ${{ secrets.OMN9_KEY_ALIAS }}
+          OMN9_KEY_PASSWORD: ${{ secrets.OMN9_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -55,7 +67,7 @@ jobs:
         shell: pwsh
         run: |
           python -m PyInstaller --noconfirm --clean --onefile --windowed `
-            --name Omn9 --icon omn9.ico `
+            --name Omn9 --icon omn9.ico --hidden-import tkinter `
             --add-data "logo-omn9-transparente.png;." `
             --add-data "logo-omn9.webp;." `
             --add-data "omn9.ico;." `
