@@ -40,16 +40,18 @@ import java.net.DatagramSocket
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
+import java.util.UUID
 import kotlin.concurrent.thread
 
 /**
  * Omn9 Android: aplicativo de verdade, nao so o site.
  *
- * Ao abrir sem PC pareado, mostra a tela nativa de conexao (identidade
- * Omn9) com tres caminhos: escanear o QR code do PC (camera, ZXing),
- * buscar o PC na rede (descoberta UDP, lista pelo nome) ou digitar o
- * codigo de 6 digitos. O pareamento e feito pelo app (POST em
- * /api/pareamento/confirmar) e a credencial fica no SharedPreferences.
+ * Ao abrir sem PC pareado, busca o PC na rede sozinho (descoberta
+ * UDP) e lista pelo nome: tocar num PC envia o pedido de conexao e o
+ * dono aprova na janela do computador, conferindo um codigo de 4
+ * digitos igual nos dois lados -- sem digitar nada. QR code (camera,
+ * ZXing) e codigo de 6 digitos ficam em "Outras formas de conectar".
+ * A credencial fica no SharedPreferences.
  * Pareado, abre o painel em tela cheia; nas proximas aberturas vai
  * direto ao painel, com botao discreto "Trocar PC" e volta automatica
  * para a tela de conexao se o PC nao responder (sem erro feio de
@@ -64,6 +66,13 @@ class MainActivity : Activity() {
     private lateinit var listaPcs: LinearLayout
     private lateinit var campoEndereco: EditText
     private lateinit var campoCodigo: EditText
+    private lateinit var secaoOutrasFormas: LinearLayout
+    private lateinit var telaAguardando: ScrollView
+    private lateinit var aguardandoTitulo: TextView
+    private lateinit var aguardandoCodigo: TextView
+    private lateinit var aguardandoPontos: TextView
+    @Volatile private var solicitacaoGeracao = 0
+    private var solicitacaoAtual: Triple<String, String, String>? = null
     internal val prefs by lazy { getSharedPreferences("omn9", Context.MODE_PRIVATE) }
     @Volatile private var buscando = false
     private var mostrandoPainel = false
@@ -99,6 +108,7 @@ class MainActivity : Activity() {
         }
 
         telaConexao = montarTelaConexao()
+        telaAguardando = montarTelaAguardando()
         btnTrocarPc = Button(this).apply {
             text = "Trocar PC"
             textSize = 12f
@@ -110,7 +120,7 @@ class MainActivity : Activity() {
             }
             setPadding(dp(14), dp(4), dp(14), dp(4))
             alpha = 0.85f
-            setOnClickListener { mostrarConexao(null) }
+            setOnClickListener { mostrarConexao(null); buscarNaRede() }
         }
         raiz = FrameLayout(this)
         raiz.addView(web, FrameLayout.LayoutParams(
@@ -119,6 +129,10 @@ class MainActivity : Activity() {
         raiz.addView(telaConexao, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT))
+        raiz.addView(telaAguardando, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT))
+        telaAguardando.visibility = View.GONE
         val paramsTrocar = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -136,6 +150,7 @@ class MainActivity : Activity() {
             if (endereco != null) campoEndereco.setText(
                 endereco.removePrefix("http://").removePrefix("https://"))
             mostrarConexao(null)
+            buscarNaRede()
         }
     }
 
@@ -198,8 +213,7 @@ class MainActivity : Activity() {
         val icone = ImageView(this).apply {
             setImageResource(R.mipmap.ic_launcher)
         }
-        val paramsIcone = LinearLayout.LayoutParams(dp(96), dp(96))
-        icone.layoutParams = paramsIcone
+        icone.layoutParams = LinearLayout.LayoutParams(dp(96), dp(96))
         coluna.addView(icone)
         coluna.addView(TextView(this).apply {
             text = "Omn9"
@@ -209,42 +223,112 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         })
         coluna.addView(TextView(this).apply {
-            text = "Conecte ao seu PC para comandar os atalhos daqui."
+            text = "Toque no seu computador para conectar. " +
+                "Você aprova o pedido na tela dele — sem digitar nada."
             textSize = 15f
             setTextColor(Color.parseColor("#9db0cc"))
             gravity = Gravity.CENTER
         }.also { margem(it, 6) })
-
-        val btnQr = botao("📷  Escanear QR code do PC", true) { escanearQr() }
-        margem(btnQr, 28); coluna.addView(btnQr)
-        val btnBuscar = botao("Buscar meu PC na rede", false) { buscarNaRede() }
-        margem(btnBuscar, 12); coluna.addView(btnBuscar)
-
-        listaPcs = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        margem(listaPcs, 12); coluna.addView(listaPcs)
-
-        coluna.addView(TextView(this).apply {
-            text = "Ou digite o código que aparece no PC " +
-                "(botão Aparelhos no painel, ou bandeja → Parear aparelho):"
-            textSize = 13.5f
-            setTextColor(Color.parseColor("#9db0cc"))
-        }.also { margem(it, 26) })
-        campoEndereco = campo("Endereço do PC (ex.: 192.168.0.10:8199)", false)
-        margem(campoEndereco, 10); coluna.addView(campoEndereco)
-        campoCodigo = campo("Código de 6 dígitos", true)
-        margem(campoCodigo, 10); coluna.addView(campoCodigo)
-        val btnCodigo = botao("Conectar com código", false) { conectarComCodigo() }
-        margem(btnCodigo, 12); coluna.addView(btnCodigo)
 
         status = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.parseColor("#A9D6E5"))
             gravity = Gravity.CENTER
         }
-        margem(status, 18); coluna.addView(status)
+        margem(status, 24); coluna.addView(status)
 
+        listaPcs = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        margem(listaPcs, 8); coluna.addView(listaPcs)
+
+        val btnAtualizar = botao("↻  Buscar de novo", false) {
+            buscarNaRede()
+        }
+        margem(btnAtualizar, 16); coluna.addView(btnAtualizar)
+
+        secaoOutrasFormas = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        val btnQr = botao("📷  Escanear QR code do PC", false) {
+            escanearQr()
+        }
+        margem(btnQr, 14); secaoOutrasFormas.addView(btnQr)
+        secaoOutrasFormas.addView(TextView(this).apply {
+            text = "Ou digite o código que aparece no PC " +
+                "(botão Aparelhos no painel, ou bandeja → Parear aparelho):"
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#9db0cc"))
+        }.also { margem(it, 22) })
+        campoEndereco = campo("Endereço do PC (ex.: 192.168.0.10:8199)", false)
+        margem(campoEndereco, 10); secaoOutrasFormas.addView(campoEndereco)
+        campoCodigo = campo("Código de 6 dígitos", true)
+        margem(campoCodigo, 10); secaoOutrasFormas.addView(campoCodigo)
+        val btnCodigo = botao("Conectar com código", false) {
+            conectarComCodigo()
+        }
+        margem(btnCodigo, 12); secaoOutrasFormas.addView(btnCodigo)
+        margem(secaoOutrasFormas, 0); coluna.addView(secaoOutrasFormas)
+
+        val btnOutras = botao("Outras formas de conectar", false) {
+            secaoOutrasFormas.visibility =
+                if (secaoOutrasFormas.visibility == View.VISIBLE)
+                    View.GONE else View.VISIBLE
+        }
+        margem(btnOutras, 28); coluna.addView(btnOutras)
+
+        return ScrollView(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#0d1424"),
+                    Color.parseColor("#0a0f1c"), Color.parseColor("#0e1226")))
+            addView(coluna)
+        }
+    }
+
+    private fun montarTelaAguardando(): ScrollView {
+        val coluna = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(28), dp(64), dp(28), dp(40))
+        }
+        val icone = ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+        }
+        icone.layoutParams = LinearLayout.LayoutParams(dp(80), dp(80))
+        coluna.addView(icone)
+        aguardandoTitulo = TextView(this).apply {
+            textSize = 22f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.parseColor("#f2f6fd"))
+            gravity = Gravity.CENTER
+        }
+        margem(aguardandoTitulo, 20); coluna.addView(aguardandoTitulo)
+        coluna.addView(TextView(this).apply {
+            text = "Confira se este código aparece no computador " +
+                "e toque em Aprovar lá."
+            textSize = 15f
+            setTextColor(Color.parseColor("#9db0cc"))
+            gravity = Gravity.CENTER
+        }.also { margem(it, 8) })
+        aguardandoCodigo = TextView(this).apply {
+            textSize = 44f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.parseColor("#A9D6E5"))
+            gravity = Gravity.CENTER
+            letterSpacing = 0.25f
+        }
+        margem(aguardandoCodigo, 22); coluna.addView(aguardandoCodigo)
+        aguardandoPontos = TextView(this).apply {
+            text = "Aguardando aprovação"
+            textSize = 15f
+            setTextColor(Color.parseColor("#9db0cc"))
+            gravity = Gravity.CENTER
+        }
+        margem(aguardandoPontos, 18); coluna.addView(aguardandoPontos)
+        val btnCancelar = botao("Cancelar", false) { cancelarSolicitacao() }
+        margem(btnCancelar, 30); coluna.addView(btnCancelar)
         return ScrollView(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -257,6 +341,7 @@ class MainActivity : Activity() {
     private fun mostrarConexao(mensagem: String?) {
         mostrandoPainel = false
         telaConexao.visibility = View.VISIBLE
+        telaAguardando.visibility = View.GONE
         web.visibility = View.GONE
         btnTrocarPc.visibility = View.GONE
         if (mensagem != null) status.text = mensagem
@@ -266,6 +351,7 @@ class MainActivity : Activity() {
         mostrandoPainel = true
         prefs.edit().putString("endereco", endereco).apply()
         telaConexao.visibility = View.GONE
+        telaAguardando.visibility = View.GONE
         web.visibility = View.VISIBLE
         btnTrocarPc.visibility = View.VISIBLE
         web.loadUrl(endereco)
@@ -302,7 +388,7 @@ class MainActivity : Activity() {
             abrirScanner()
         } else {
             status.text = "Sem a câmera não dá para escanear. " +
-                "Você pode buscar o PC na rede ou digitar o código aqui embaixo."
+                "Toque no seu PC na lista ou digite o código."
         }
     }
 
@@ -327,8 +413,8 @@ class MainActivity : Activity() {
         val host = uri?.host
         if (uri == null || host.isNullOrBlank() ||
             (uri.scheme != "http" && uri.scheme != "https")) {
-            status.text = "Esse QR não é do Omn9. Escaneie o que aparece " +
-                "no PC, no botão Aparelhos."
+            status.text = "Esse QR não é do Omn9. Escaneie o que " +
+                "aparece na janela do PC."
             return
         }
         val porta = if (uri.port > 0) uri.port else 8199
@@ -350,7 +436,7 @@ class MainActivity : Activity() {
     private fun buscarNaRede() {
         if (buscando) return
         buscando = true
-        status.text = "Procurando o Omn9 na rede…"
+        status.text = "Buscando PCs na rede…"
         listaPcs.removeAllViews()
         thread {
             val achados = linkedMapOf<String, PcAchado>()
@@ -405,11 +491,11 @@ class MainActivity : Activity() {
             val lista = achados.values.toList()
             runOnUiThread {
                 if (lista.isEmpty()) {
-                    status.text = "Não achei nenhum PC com Omn9. Confira se " +
-                        "ele está aberto no computador e no mesmo Wi-Fi, " +
-                        "ou escaneie o QR code."
+                    status.text = "Nenhum PC encontrado. Confira se o " +
+                        "Omn9 está aberto no computador e no mesmo " +
+                        "Wi-Fi, depois toque em Buscar de novo."
                 } else {
-                    status.text = "Toque no seu PC para conectar:"
+                    status.text = "Computadores encontrados:"
                     for (pc in lista) {
                         val b = botao("🖥  ${pc.nome}", false) {
                             tocarPc(pc)
@@ -429,14 +515,147 @@ class MainActivity : Activity() {
         if (credencial.isNotEmpty() && enderecoSalvo == pc.endereco) {
             abrirPainel(pc.endereco)
         } else {
-            // Ainda nao pareado com este PC: pede o codigo aqui mesmo.
-            campoEndereco.setText(
-                pc.endereco.removePrefix("http://"))
-            status.text = "Quase lá: no PC ${pc.nome}, abra o botão " +
-                "Aparelhos e digite aqui o código de 6 dígitos — " +
-                "ou escaneie o QR code."
-            campoCodigo.requestFocus()
+            solicitarConexao(pc)
         }
+    }
+
+    // ---------- caminho principal: pedir e aprovar no PC ----------
+
+    private fun postJson(endereco: String, rota: String,
+                         corpo: JSONObject): Pair<Int, JSONObject?> {
+        val conexao = URL("$endereco$rota")
+            .openConnection() as HttpURLConnection
+        conexao.requestMethod = "POST"
+        conexao.connectTimeout = 5000
+        conexao.readTimeout = 5000
+        conexao.doOutput = true
+        conexao.setRequestProperty("Content-Type", "application/json")
+        conexao.outputStream.use { it.write(corpo.toString().toByteArray()) }
+        val texto = (if (conexao.responseCode in 200..299)
+            conexao.inputStream else conexao.errorStream)
+            ?.bufferedReader()?.readText() ?: ""
+        return conexao.responseCode to
+            runCatching { JSONObject(texto) }.getOrNull()
+    }
+
+    private fun solicitarConexao(pc: PcAchado) {
+        val geracao = ++solicitacaoGeracao
+        val nonce = UUID.randomUUID().toString() + "-omn9"
+        status.text = "Pedindo conexão para ${pc.nome}…"
+        thread {
+            var id: String? = null
+            var conferencia = ""
+            var erro: String? = null
+            try {
+                val (codigoHttp, json) = postJson(
+                    pc.endereco, "/api/pareamento/solicitar",
+                    JSONObject().put("nome", nomeAparelho())
+                        .put("nonce", nonce))
+                if (codigoHttp in 200..299) {
+                    id = json?.optString("id")?.takeIf { it.isNotBlank() }
+                    conferencia = json?.optString("conferencia") ?: ""
+                    if (id == null) erro = "Resposta inesperada do PC."
+                } else {
+                    erro = json?.optString("erro")?.takeIf { it.isNotBlank() }
+                        ?: "Não deu para pedir conexão."
+                }
+            } catch (e: Exception) {
+                erro = "Sem resposta do PC. Confira o Wi-Fi e se o " +
+                    "Omn9 está aberto nele."
+            }
+            val idFinal = id
+            val erroFinal = erro
+            runOnUiThread {
+                if (geracao != solicitacaoGeracao) return@runOnUiThread
+                if (idFinal == null) {
+                    status.text = erroFinal ?: "Não deu para pedir conexão."
+                    return@runOnUiThread
+                }
+                solicitacaoAtual = Triple(pc.endereco, idFinal, nonce)
+                aguardandoTitulo.text = "Aguardando aprovação em ${pc.nome}"
+                aguardandoCodigo.text = conferencia
+                telaConexao.visibility = View.GONE
+                telaAguardando.visibility = View.VISIBLE
+                animarPontos(geracao, 0)
+                acompanharSolicitacao(pc, idFinal, nonce, geracao,
+                    System.currentTimeMillis() + 130_000)
+            }
+        }
+    }
+
+    private fun animarPontos(geracao: Int, passo: Int) {
+        if (geracao != solicitacaoGeracao ||
+            telaAguardando.visibility != View.VISIBLE) return
+        aguardandoPontos.text =
+            "Aguardando aprovação" + ".".repeat(passo % 4)
+        handler.postDelayed({ animarPontos(geracao, passo + 1) }, 500)
+    }
+
+    private fun acompanharSolicitacao(pc: PcAchado, id: String,
+                                      nonce: String, geracao: Int,
+                                      limite: Long) {
+        thread {
+            var estado = "pendente"
+            var credencial: String? = null
+            try {
+                val (_, json) = postJson(
+                    pc.endereco, "/api/pareamento/status",
+                    JSONObject().put("id", id).put("nonce", nonce))
+                estado = json?.optString("estado") ?: "pendente"
+                credencial = json?.optString("credencial")
+                    ?.takeIf { it.isNotBlank() }
+            } catch (e: Exception) {
+                // Falha passageira de rede: continua tentando.
+            }
+            val estadoFinal = estado
+            val credencialFinal = credencial
+            runOnUiThread {
+                if (geracao != solicitacaoGeracao) return@runOnUiThread
+                when {
+                    estadoFinal == "aprovado" && credencialFinal != null -> {
+                        prefs.edit()
+                            .putString("credencial", credencialFinal)
+                            .putString("endereco", pc.endereco)
+                            .putString("nomePc", pc.nome)
+                            .apply()
+                        Toast.makeText(this, "Aparelho conectado ✓",
+                            Toast.LENGTH_SHORT).show()
+                        abrirPainel(pc.endereco)
+                    }
+                    estadoFinal == "recusado" -> {
+                        mostrarConexao("Conexão recusada no PC. " +
+                            "Toque no computador para tentar de novo.")
+                    }
+                    estadoFinal == "expirado" ||
+                        System.currentTimeMillis() > limite -> {
+                        mostrarConexao("O pedido expirou. Toque no " +
+                            "computador para tentar de novo.")
+                    }
+                    else -> handler.postDelayed({
+                        if (geracao == solicitacaoGeracao) {
+                            acompanharSolicitacao(pc, id, nonce, geracao,
+                                limite)
+                        }
+                    }, 1500)
+                }
+            }
+        }
+    }
+
+    private fun cancelarSolicitacao() {
+        solicitacaoGeracao++
+        val atual = solicitacaoAtual
+        solicitacaoAtual = null
+        if (atual != null) {
+            thread {
+                runCatching {
+                    postJson(atual.first, "/api/pareamento/cancelar",
+                        JSONObject().put("id", atual.second)
+                            .put("nonce", atual.third))
+                }
+            }
+        }
+        mostrarConexao(null)
     }
 
     private fun broadcastDaRede(): String? {
@@ -535,6 +754,8 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
+            telaAguardando.visibility == View.VISIBLE ->
+                cancelarSolicitacao()
             mostrandoPainel && web.canGoBack() -> web.goBack()
             !mostrandoPainel &&
                 !prefs.getString("endereco", null).isNullOrBlank() &&

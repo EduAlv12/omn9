@@ -24,7 +24,7 @@ BOAS_VINDAS_FILE = BASE / ".omn9-boas-vindas"
 # {"versao": "x.y.z"} publicado pelo dono (ex.: versao.json no repo);
 # desligada por padrao ate OMN9_URL_VERSAO ser definida -- nada e
 # baixado sozinho, so aparece um aviso discreto no painel.
-VERSAO = "1.0.0"
+VERSAO = "1.2.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 PORT = int(os.environ.get("OMN9_PORT", "8199"))
 IS_WINDOWS = os.name == "nt"
@@ -492,6 +492,139 @@ def confirmar_pareamento(handler, codigo, nome):
         _salvar_aparelhos(lista)
     print(f"[Omn9] Aparelho pareado: {aparelho['nome']}", flush=True)
     return credencial, None, 200
+
+# ---------- solicitacao de conexao (aprovar no PC) ----------
+# Fluxo principal desde a 1.2, estilo Bluetooth/AirPlay: o aparelho
+# encontra o PC na rede, toca nele e pede conexao; o dono aprova na
+# janela do PC (ou no painel web) conferindo um codigo de 4 digitos
+# igual nos dois lados. QR/codigo de 6 digitos seguem como alternativa.
+# A credencial so e entregue uma vez, para quem apresenta o nonce que
+# criou a solicitacao; aprovar/recusar exige localhost ou token admin.
+_solicitacoes = {}  # id -> dict
+_solicitacoes_ip = {}  # ip -> [instantes de criacao recentes]
+
+def _limpar_solicitacoes(agora):
+    for sid in [k for k, v in _solicitacoes.items()
+                if agora >= v["expira"] and v["estado"] != "aprovado"]:
+        del _solicitacoes[sid]
+    for sid in [k for k, v in _solicitacoes.items()
+                if v["estado"] == "aprovado" and agora >= v["expira"] + 120]:
+        del _solicitacoes[sid]
+
+def criar_solicitacao(handler, nome, nonce):
+    """Aparelho pede conexao. Retorna (dados, erro, status_http)."""
+    ip = handler.client_address[0]
+    agora = time.time()
+    nome = str(nome).strip()[:60] or "Aparelho"
+    nonce = str(nonce).strip()
+    if len(nonce) < 16:
+        return None, "pedido invalido; atualize o aplicativo", 400
+    with _pareamento_lock:
+        _limpar_solicitacoes(agora)
+        recentes = [t for t in _solicitacoes_ip.get(ip, [])
+                    if agora - t < 600]
+        pendentes_ip = sum(1 for v in _solicitacoes.values()
+                           if v["ip"] == ip and v["estado"] == "pendente")
+        if len(recentes) >= 6 or pendentes_ip >= 3:
+            _solicitacoes_ip[ip] = recentes
+            return None, ("pedidos demais; espere um pouco e tente "
+                          "de novo"), 429
+        recentes.append(agora)
+        _solicitacoes_ip[ip] = recentes
+        sid = secrets.token_hex(8)
+        conferencia = f"{secrets.randbelow(10000):04d}"
+        _solicitacoes[sid] = {
+            "id": sid, "nome": nome, "ip": ip,
+            "nonceHash": _hash_credencial(nonce),
+            "conferencia": conferencia, "estado": "pendente",
+            "criado": agora, "expira": agora + 120, "credencial": None}
+    print(f"[Omn9] {nome} quer se conectar (codigo {conferencia})",
+          flush=True)
+    # Abre/foca a janela nativa para o dono aprovar na hora, sem
+    # segurar a resposta HTTP. Fora do Windows, o painel web mostra.
+    if IS_WINDOWS:
+        threading.Thread(target=mostrar_janela_pareamento,
+                         daemon=True).start()
+    return {"id": sid, "conferencia": conferencia, "estado": "pendente",
+            "expiraEm": 120}, None, 200
+
+def solicitacoes_pendentes():
+    agora = time.time()
+    with _pareamento_lock:
+        _limpar_solicitacoes(agora)
+        return [{"id": v["id"], "nome": v["nome"],
+                 "conferencia": v["conferencia"],
+                 "expiraEmSegundos": max(0, int(v["expira"] - agora))}
+                for v in sorted(_solicitacoes.values(),
+                                key=lambda x: x["criado"])
+                if v["estado"] == "pendente" and agora < v["expira"]]
+
+def _solicitacao_do_dono(sid, nonce):
+    v = _solicitacoes.get(str(sid))
+    if v is None:
+        return None
+    if not secrets.compare_digest(v["nonceHash"],
+                                  _hash_credencial(str(nonce))):
+        return None
+    return v
+
+def status_solicitacao(sid, nonce):
+    agora = time.time()
+    with _pareamento_lock:
+        _limpar_solicitacoes(agora)
+        v = _solicitacao_do_dono(sid, nonce)
+        if v is None:
+            return {"estado": "expirado"}
+        if v["estado"] == "pendente" and agora >= v["expira"]:
+            v["estado"] = "expirado"
+        resposta = {"estado": v["estado"],
+                    "conferencia": v["conferencia"]}
+        if v["estado"] == "aprovado" and v["credencial"]:
+            # Entrega unica: depois disto a credencial some do servidor.
+            resposta["credencial"] = v["credencial"]
+            v["credencial"] = None
+            v["estado"] = "concluido"
+        return resposta
+
+def aprovar_solicitacao(sid):
+    agora = time.time()
+    with _pareamento_lock:
+        _limpar_solicitacoes(agora)
+        v = _solicitacoes.get(str(sid))
+        if v is None or v["estado"] != "pendente" or agora >= v["expira"]:
+            return None, "pedido nao encontrado ou expirado", 410
+        credencial = secrets.token_urlsafe(32)
+        aparelho = {"id": secrets.token_hex(6), "nome": v["nome"],
+                    "hash": _hash_credencial(credencial),
+                    "criado": int(agora), "ultimo": int(agora),
+                    "permissao": "editar", "bloquearDestrutivas": False,
+                    "familia": False}
+        lista = _carregar_aparelhos()
+        lista.append(aparelho)
+        _salvar_aparelhos(lista)
+        v["estado"] = "aprovado"
+        v["credencial"] = credencial
+        nome = v["nome"]
+    print(f"[Omn9] Aparelho aprovado e pareado: {nome}", flush=True)
+    return {"ok": True, "nome": nome}, None, 200
+
+def recusar_solicitacao(sid):
+    with _pareamento_lock:
+        v = _solicitacoes.get(str(sid))
+        if v is None or v["estado"] != "pendente":
+            return None, "pedido nao encontrado", 404
+        v["estado"] = "recusado"
+        nome = v["nome"]
+    print(f"[Omn9] Conexao recusada: {nome}", flush=True)
+    return {"ok": True, "nome": nome}, None, 200
+
+def cancelar_solicitacao(sid, nonce):
+    with _pareamento_lock:
+        v = _solicitacao_do_dono(sid, nonce)
+        if v is not None and v["estado"] == "pendente":
+            v["estado"] = "cancelado"
+    return {"ok": True}
+
 
 def aparelho_do_pedido(handler):
     credencial = handler.headers.get("X-Omn9-Aparelho", "")
@@ -3315,26 +3448,82 @@ if(!r.ok){toast(d.erro||'Código do QR inválido ou expirado');return false}
 guardarCredencial(d.credencial);
 toast('Aparelho pareado ✓');return true}
 catch(e){toast('Sem resposta do PC');return false}}
+let solicitacaoAtual=null;
 function mostrarPareamento(){
 const _f=$('#ferramentas-painel');if(_f)_f.hidden=true;
 $('#painel').innerHTML=`<div class="boas-vindas glass">
-<h2>Parear este aparelho</h2>
-<p>Para comandar o PC, este aparelho precisa ser aprovado uma vez.
-<b>Mais fácil:</b> escaneie o <b>QR code</b> que aparece no PC
-(botão <b>Aparelhos</b> no topo do painel) com a câmera —
-ele abre aqui já pareando. Sem câmera, toque abaixo e digite o
-<b>código de 6 dígitos</b> que aparece no PC.</p>
+<h2>Conectar ao PC</h2>
+<p>Toque em conectar e <b>aprove no computador</b> — sem digitar
+nada. Um código de 4 dígitos aparece aqui e no PC para você
+conferir que é este aparelho.</p>
 <label>Nome deste aparelho</label>
 <input id="p-nome" value="${esc(nomeAparelho())}" maxlength="60">
 <div class="bar" style="margin-top:14px">
-<button class="prim" onclick="pedirCodigo(this)">Pedir código no PC</button></div>
+<button class="prim" id="p-conectar" onclick="solicitarConexao(this)">
+Conectar</button></div>
+<div id="p-aguardando" hidden>
+<p style="margin-top:16px">Aguardando aprovação no PC…</p>
+<div class="qr-codigo" id="p-conferencia">····</div>
+<p class="sub">Confira se o mesmo código aparece no computador e
+toque em <b>Aprovar</b> lá.</p>
+<p class="erro" id="p-erro-sol"></p>
+<div class="bar"><button onclick="cancelarSolicitacao()">
+Cancelar</button></div></div>
+<details style="margin-top:20px"><summary>Outras formas de conectar
+</summary>
+<p class="sub" style="margin-top:10px">Escaneie o <b>QR code</b>
+do PC com a câmera, ou peça um código e digite os
+<b>6 dígitos</b> que aparecerem lá.</p>
+<div class="bar">
+<button onclick="pedirCodigo(this)">Pedir código no PC</button></div>
 <div id="p-codigo" hidden>
 <label style="margin-top:16px">Código que apareceu no PC</label>
 <input id="p-valor" class="codigo-pareamento" inputmode="numeric"
 autocomplete="one-time-code" maxlength="6" placeholder="000000">
 <p class="erro" id="p-erro"></p>
 <div class="bar"><button class="prim" onclick="confirmarCodigo()">Parear</button></div>
-</div></div>`}
+</div></details></div>`}
+async function solicitarConexao(botao){
+botao.disabled=true;
+const nonce=(crypto.randomUUID?crypto.randomUUID():
+Math.random().toString(36).slice(2)+Date.now())+'-omn9';
+try{const r=await fetch('/api/pareamento/solicitar',{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({nome:$('#p-nome').value.trim(),nonce})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.erro||'Não deu para pedir conexão.');
+solicitacaoAtual={id:d.id,nonce};
+$('#p-aguardando').hidden=false;
+$('#p-conferencia').textContent=d.conferencia;
+$('#p-erro-sol').textContent='';
+acompanharSolicitacao()}
+catch(e){toast(e.message||'Sem resposta do PC')}
+finally{botao.disabled=false}}
+async function acompanharSolicitacao(){
+const atual=solicitacaoAtual;if(!atual)return;
+try{const r=await fetch('/api/pareamento/status',{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(atual)});
+const d=await r.json().catch(()=>({}));
+if(solicitacaoAtual!==atual)return;
+if(d.estado==='aprovado'&&d.credencial){
+guardarCredencial(d.credencial);solicitacaoAtual=null;
+toast('Aparelho conectado ✓');
+$('#painel').innerHTML='<div class="grid" id="grid"></div>';
+await recarregarTudo();return}
+if(d.estado==='recusado'||d.estado==='expirado'){
+solicitacaoAtual=null;$('#p-aguardando').hidden=true;
+toast(d.estado==='recusado'?'Conexão recusada no PC':
+'O pedido expirou. Toque em Conectar para tentar de novo.');
+return}}catch(e){}
+if(solicitacaoAtual===atual)
+setTimeout(acompanharSolicitacao,1500)}
+async function cancelarSolicitacao(){
+const atual=solicitacaoAtual;solicitacaoAtual=null;
+$('#p-aguardando').hidden=true;
+if(atual)fetch('/api/pareamento/cancelar',{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(atual)}).catch(()=>{})}
 async function pedirCodigo(botao){botao.disabled=true;
 try{const r=await fetch('/api/pareamento/pedir',{method:'POST',
 headers:{'Content-Type':'application/json'},
@@ -3364,9 +3553,11 @@ reorganizando=false;passoAparelhos('fecharEditor()')}
 async function passoAparelhos(voltar='secaoConfiguracoes()'){
 mostrar(`${cabecalho('Aparelhos',voltar)}
 <p class="sub">Quem pode comandar o PC, e até onde.</p>
+<div id="solicitacoes-pendentes"></div>
 <h3 style="margin:18px 0 4px">Parear novo aparelho</h3>
-<p class="sub">Escaneie com a câmera do celular/tablet — abre já
-pareando. Um QR novo para cada aparelho.</p>
+<p class="sub"><b>Jeito fácil:</b> abra o Omn9 no celular/tablet,
+toque neste PC e aprove o pedido aqui em cima. Ou escaneie o QR
+code com a câmera — abre já pareando.</p>
 <div class="qr-caixa"><div class="qr-svg" id="qr-aparelhos">
 <p class="sub" style="padding:20px">Gerando QR…</p></div>
 <div><p>Ou digite este código no aparelho:</p>
@@ -3378,7 +3569,34 @@ Gerar novo QR</button></div></div></div>
 <h3 style="margin:22px 0 4px">Aparelhos pareados</h3>
 <div id="lista-aparelhos"><p class="sub">Carregando…</p></div>`);
 carregarQR('qr-aparelhos','codigo-aparelhos');
-await listarAparelhos()}
+await listarAparelhos();acompanharSolicitacoes()}
+let timerSolicitacoes=null;
+async function acompanharSolicitacoes(){
+const caixa=document.getElementById('solicitacoes-pendentes');
+if(!caixa)return;
+try{const r=await fetch('/api/aparelhos',{headers:cabecalhos()});
+if(r.ok){const d=await r.json();
+const lista=d.solicitacoes||[];
+caixa.innerHTML=lista.length?
+'<h3 style="margin:18px 0 4px">Pedidos de conexão</h3>'+lista.map(x=>
+`<div class="aparelho-linha"><div class="grow">
+<b>${esc(x.nome)}</b> quer se conectar
+<small>Confira o código no aparelho: <b>${esc(x.conferencia)}</b>
+· expira em ${x.expiraEmSegundos}s</small></div>
+<button class="prim" onclick="decidirSolicitacao('${x.id}',true)">
+Aprovar</button>
+<button class="perigo" onclick="decidirSolicitacao('${x.id}',false)">
+Recusar</button></div>`).join(''):''}}catch(e){}
+clearTimeout(timerSolicitacoes);
+timerSolicitacoes=setTimeout(acompanharSolicitacoes,2000)}
+async function decidirSolicitacao(id,aprovar){
+const r=await fetch('/api/pareamento/'+(aprovar?'aprovar':'recusar'),
+{method:'POST',headers:cabecalhos({'Content-Type':'application/json'}),
+body:JSON.stringify({id})});
+const d=await r.json().catch(()=>({}));
+toast(r.ok?(aprovar?'Aparelho conectado ✓':'Pedido recusado'):
+(d.erro||'Não consegui decidir'));
+acompanharSolicitacoes();if(r.ok&&aprovar)listarAparelhos()}
 async function listarAparelhos(){
 let r=await fetch('/api/aparelhos',{headers:cabecalhos()});
 if(r.status===401){const t=await modalToken();if(!t){
@@ -3748,6 +3966,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                      for a in _carregar_aparelhos()]
             pendente = codigo_pendente()
             return self.responder(200, {"aparelhos": lista,
+                "solicitacoes": solicitacoes_pendentes(),
                 "codigoPendente": pendente["codigo"] if pendente else None})
         if rota == "/api/programas":
             # Lista de programas instalados e sensivel: mesmo criterio da edicao.
@@ -3818,6 +4037,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
         rota = parsed.path
         tamanho = int(self.headers.get("Content-Length") or 0)
         corpo = self.rfile.read(tamanho) if tamanho else b""
+        if rota in ("/api/pareamento/solicitar", "/api/pareamento/status",
+                    "/api/pareamento/cancelar", "/api/pareamento/aprovar",
+                    "/api/pareamento/recusar"):
+            try:
+                dados = json.loads(corpo.decode("utf-8") or "{}")
+            except Exception:
+                return self.responder(400, {"erro": "JSON invalido"})
+            if rota == "/api/pareamento/solicitar":
+                resposta, erro, status = criar_solicitacao(
+                    self, dados.get("nome", ""), dados.get("nonce", ""))
+                if erro:
+                    return self.responder(status, {"erro": erro})
+                return self.responder(200, {"ok": True, **resposta})
+            if rota == "/api/pareamento/status":
+                return self.responder(200, status_solicitacao(
+                    dados.get("id", ""), dados.get("nonce", "")))
+            if rota == "/api/pareamento/cancelar":
+                return self.responder(200, cancelar_solicitacao(
+                    dados.get("id", ""), dados.get("nonce", "")))
+            # Aprovar/recusar: so o dono, no PC ou com token admin.
+            if not pode_administrar(self):
+                return self.responder(401, {"erro": "so no PC ou com o token"})
+            funcao = (aprovar_solicitacao if rota.endswith("aprovar")
+                      else recusar_solicitacao)
+            resposta, erro, status = funcao(dados.get("id", ""))
+            if erro:
+                return self.responder(status, {"erro": erro})
+            return self.responder(200, resposta)
         if rota == "/api/pareamento/pedir":
             # O codigo aparece so no PC (console/bandeja/pagina local);
             # quem pede nao recebe o codigo na resposta.
@@ -4065,9 +4312,12 @@ def _rodar_janela_pareamento(fila, pronta):
                  font=("Segoe UI", 16, "bold")).pack()
         tk.Label(corpo, bg=FUNDO, fg=SECUNDARIO, wraplength=300,
                  justify="center", font=("Segoe UI", 10),
-                 text="Aponte a câmera do celular ou tablet para o "
-                      "QR code, no mesmo Wi-Fi deste computador."
+                 text="Abra o Omn9 no celular ou tablet, no mesmo "
+                      "Wi-Fi, toque neste computador e aprove o "
+                      "pedido aqui. Ou aponte a câmera para o QR code."
                  ).pack(pady=(4, 14))
+        area_pedidos = tk.Frame(corpo, bg=FUNDO)
+        area_pedidos.pack(fill="x")
         tela_qr = tk.Canvas(corpo, width=264, height=264, bg="#ffffff",
                             highlightthickness=0)
         tela_qr.pack()
@@ -4159,7 +4409,61 @@ def _rodar_janela_pareamento(fila, pronta):
         raiz.protocol("WM_DELETE_WINDOW", fechar)
         raiz.bind("<Escape>", lambda _e: fechar())
 
+        pedidos_mostrados = {"assinatura": None}
+        def atualizar_pedidos():
+            pedidos = solicitacoes_pendentes()
+            assinatura = tuple((x["id"], x["conferencia"])
+                               for x in pedidos)
+            if assinatura == pedidos_mostrados["assinatura"]:
+                return
+            pedidos_mostrados["assinatura"] = assinatura
+            for filho in area_pedidos.winfo_children():
+                filho.destroy()
+            for pedido in pedidos:
+                caixa = tk.Frame(area_pedidos, bg=SUPERFICIE, padx=14,
+                                 pady=12)
+                caixa.pack(fill="x", pady=(0, 12))
+                tk.Label(caixa, bg=SUPERFICIE, fg=TEXTO,
+                         wraplength=300, justify="center",
+                         font=("Segoe UI", 11, "bold"),
+                         text=f"{pedido['nome']} quer se conectar"
+                         ).pack()
+                tk.Label(caixa, bg=SUPERFICIE, fg=SECUNDARIO,
+                         wraplength=300, justify="center",
+                         font=("Segoe UI", 10),
+                         text="Confira se este código aparece no "
+                              f"aparelho: {pedido['conferencia']}"
+                         ).pack(pady=(2, 10))
+                linha = tk.Frame(caixa, bg=SUPERFICIE)
+                linha.pack()
+                def decidir(aprovar, pid=pedido["id"]):
+                    if aprovar:
+                        aprovar_solicitacao(pid)
+                        estado["conectado"] = True
+                        rotulo_status.configure(
+                            text="Aparelho conectado ✓")
+                        rotulo_validade.configure(
+                            text="Para parear outro, toque em Novo código.")
+                    else:
+                        recusar_solicitacao(pid)
+                    pedidos_mostrados["assinatura"] = None
+                    atualizar_pedidos()
+                tk.Button(linha, text="Aprovar", cursor="hand2",
+                          relief="flat", borderwidth=0, padx=18, pady=7,
+                          font=("Segoe UI", 10, "bold"), bg=ACENTO,
+                          fg="#0a1020", activebackground=ACENTO,
+                          activeforeground="#0a1020",
+                          command=lambda: decidir(True)
+                          ).pack(side="left", padx=(0, 8))
+                tk.Button(linha, text="Recusar", cursor="hand2",
+                          relief="flat", borderwidth=0, padx=18, pady=7,
+                          font=("Segoe UI", 10), bg="#1d2a47",
+                          fg=TEXTO, activebackground="#26355c",
+                          activeforeground=TEXTO,
+                          command=lambda: decidir(False)).pack(side="left")
+
         def relogio():
+            atualizar_pedidos()
             # Validade na tela e renovacao automatica ao vencer; se o
             # codigo foi usado, comemora em vez de trocar o QR.
             if estado["conectado"]:

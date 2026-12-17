@@ -11,11 +11,11 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f8f?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-3d8b6d?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8f86e8?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1-A9D6E5?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2-A9D6E5?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -36,8 +36,8 @@ de internet. É gratuito.
 
 | Passo | O que acontece |
 | :---: | --- |
-| **1. Instale no PC** | Abra o `Omn9.exe` no Windows. Ele fica na bandeja do sistema e mostra uma janelinha própria com o **QR code** de conexão. |
-| **2. Escaneie com o aplicativo** | No celular ou tablet, abra o aplicativo Omn9 e aponte a câmera para o QR code — ou busque o PC na rede, ou digite o código de 6 dígitos. A conexão fica salva. |
+| **1. Instale no PC** | Abra o `Omn9.exe` no Windows. Ele fica na bandeja do sistema, com uma janelinha própria para aprovar conexões. |
+| **2. Toque no seu PC** | No celular ou tablet, abra o aplicativo Omn9: ele encontra o computador sozinho na rede. Toque nele e **aprove o pedido na tela do PC**, conferindo o código de 4 dígitos igual nos dois lados. Sem digitar nada — e a conexão fica salva. |
 | **3. Monte sua grade** | Escolha os atalhos, arraste para onde quiser e deixe o painel com a sua cara. Depois é só tocar. |
 
 ## Principais funções
@@ -54,9 +54,10 @@ de internet. É gratuito.
   quem é da família só executa atalhos, sem editar a grade nem desligar o PC.
 - 🌗 **Tema claro e escuro**, com a mesma identidade nos dois.
 - ↩️ **Desfazer e backup** — exporte e importe sua grade com os ícones junto.
-- 🔒 **Pareamento seguro** — QR code ou código de 6 dígitos de uso único;
-  cada aparelho guarda a própria credencial e pode ser revogado a qualquer
-  momento.
+- 🔒 **Pareamento fácil e seguro** — toque no PC e aprove na tela dele,
+  com código de conferência; QR code e código de 6 dígitos seguem como
+  alternativa. Cada aparelho guarda a própria credencial e pode ser
+  revogado a qualquer momento.
 
 ## Instalação rápida
 
@@ -64,7 +65,7 @@ Você precisa dos dois: o programa no PC e o aplicativo no aparelho, ambos
 na **mesma rede Wi-Fi**.
 
 **Windows** — baixe e abra o `Omn9.exe` (não precisa instalar). Ele abre a
-janelinha com o QR code e fica na bandeja do sistema; se quiser, ative
+janelinha de conexão e fica na bandeja do sistema; se quiser, ative
 "Iniciar com o Windows" no menu da bandeja.
 
 > O Windows pode mostrar um aviso azul do SmartScreen, porque o Omn9 ainda
@@ -72,8 +73,8 @@ janelinha com o QR code e fica na bandeja do sistema; se quiser, ative
 > **Mais informações** → **Executar assim mesmo**.
 
 **Android** — baixe o `Omn9.apk` no aparelho, toque para instalar e permita
-a instalação quando o Android perguntar. Depois abra o aplicativo e escaneie
-o QR code do PC.
+a instalação quando o Android perguntar. Depois abra o aplicativo, toque
+no seu computador na lista e aprove o pedido na tela do PC.
 
 > Como o aplicativo ainda não está na Play Store, o Android e o Play Protect
 > podem avisar que ele vem de fora da loja. É o aviso padrão para qualquer
