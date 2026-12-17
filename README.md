@@ -54,6 +54,10 @@ de internet. É gratuito.
   quem é da família só executa atalhos, sem editar a grade nem desligar o PC.
 - 🌗 **Tema claro e escuro**, com a mesma identidade nos dois.
 - ↩️ **Desfazer e backup** — exporte e importe sua grade com os ícones junto.
+- 🔄 **Atualização automática por cima** — Windows e Android avisam
+  quando sai versão nova e, com o seu toque, atualizam por cima da
+  atual, como nos outros programas: atalhos, aparelhos pareados e
+  configurações ficam intactos, sem desinstalar nada.
 - 🔒 **Pareamento fácil e seguro** — toque no PC e aprove na tela dele,
   com código de conferência; QR code e código de 6 dígitos seguem como
   alternativa. Cada aparelho guarda a própria credencial e pode ser

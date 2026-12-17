@@ -3,6 +3,7 @@ package br.omn9.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -34,7 +35,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.integration.android.IntentIntegrator
+import androidx.core.content.FileProvider
 import org.json.JSONObject
+import java.io.File
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.HttpURLConnection
@@ -142,6 +145,7 @@ class MainActivity : Activity() {
         setContentView(raiz)
         telaCheia()
 
+        verificarAtualizacao(manual = false)
         val endereco = prefs.getString("endereco", null)
         val credencial = prefs.getString("credencial", "") ?: ""
         if (endereco != null && credencial.isNotEmpty()) {
@@ -271,6 +275,11 @@ class MainActivity : Activity() {
         margem(btnCodigo, 12); secaoOutrasFormas.addView(btnCodigo)
         margem(secaoOutrasFormas, 0); coluna.addView(secaoOutrasFormas)
 
+        val btnAtualizacoes = botao("Verificar atualizações", false) {
+            verificarAtualizacao(manual = true)
+        }
+        margem(btnAtualizacoes, 12); coluna.addView(btnAtualizacoes)
+
         val btnOutras = botao("Outras formas de conectar", false) {
             secaoOutrasFormas.visibility =
                 if (secaoOutrasFormas.visibility == View.VISIBLE)
@@ -355,6 +364,174 @@ class MainActivity : Activity() {
         web.visibility = View.VISIBLE
         btnTrocarPc.visibility = View.VISIBLE
         web.loadUrl(endereco)
+    }
+
+
+    // ---------- atualizacao automatica (por cima, preservando tudo) ----------
+
+    private fun partesVersao(v: String): List<Int> =
+        v.trim().removePrefix("v").removePrefix("V")
+            .split(".").map { it.toIntOrNull() ?: 0 }
+
+    private fun versaoMaisNova(nova: String, atual: String): Boolean {
+        val a = partesVersao(nova) + listOf(0, 0, 0)
+        val b = partesVersao(atual) + listOf(0, 0, 0)
+        for (i in 0..2) {
+            if (a[i] != b[i]) return a[i] > b[i]
+        }
+        return false
+    }
+
+    /** Consulta as Releases do GitHub; sem internet, falha em silencio. */
+    private fun verificarAtualizacao(manual: Boolean) {
+        thread {
+            try {
+                val conexao = URL(
+                    "https://api.github.com/repos/EduAlv12/omn9/releases/latest"
+                ).openConnection() as HttpURLConnection
+                conexao.connectTimeout = 8000
+                conexao.readTimeout = 8000
+                conexao.setRequestProperty("User-Agent", "Omn9-Android")
+                conexao.setRequestProperty("Accept", "application/vnd.github+json")
+                val texto = conexao.inputStream.bufferedReader().readText()
+                val dados = JSONObject(texto)
+                val versao = dados.optString("tag_name")
+                    .removePrefix("v").removePrefix("V")
+                var urlApk: String? = null
+                val assets = dados.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val asset = assets.optJSONObject(i) ?: continue
+                        if (asset.optString("name") == "Omn9.apk") {
+                            urlApk = asset.optString("browser_download_url")
+                        }
+                    }
+                }
+                val atual = try {
+                    packageManager.getPackageInfo(packageName, 0).versionName
+                        ?: "0"
+                } catch (e: Exception) { "0" }
+                handler.post {
+                    when {
+                        versao.isEmpty() || urlApk.isNullOrEmpty() -> {
+                            if (manual) Toast.makeText(this,
+                                "Não consegui verificar agora.",
+                                Toast.LENGTH_SHORT).show()
+                        }
+                        versaoMaisNova(versao, atual) -> {
+                            if (manual || prefs.getString(
+                                    "versaoSilenciada", null) != versao) {
+                                mostrarDialogoAtualizacao(versao, urlApk)
+                            }
+                        }
+                        manual -> Toast.makeText(this,
+                            "Você já está na versão mais recente ($atual).",
+                            Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                if (manual) handler.post {
+                    Toast.makeText(this,
+                        "Não consegui verificar. Confira a internet.",
+                        Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun mostrarDialogoAtualizacao(versao: String, urlApk: String) {
+        if (isFinishing || isDestroyed) return
+        AlertDialog.Builder(this)
+            .setTitle("Nova versão do Omn9")
+            .setMessage("A versão $versao está disponível. Ela instala " +
+                "por cima da atual, preservando seu PC pareado e tudo " +
+                "que já está configurado.")
+            .setPositiveButton("Atualizar agora") { _, _ ->
+                baixarEInstalarAtualizacao(urlApk)
+            }
+            .setNegativeButton("Depois") { _, _ ->
+                prefs.edit().putString("versaoSilenciada", versao).apply()
+            }
+            .show()
+    }
+
+    /** Baixa o APK e abre o instalador do sistema (ele confirma). */
+    private fun baixarEInstalarAtualizacao(urlApk: String) {
+        Toast.makeText(this, "Baixando atualização…",
+            Toast.LENGTH_SHORT).show()
+        thread {
+            try {
+                val pasta = File(cacheDir, "atualizacoes").apply { mkdirs() }
+                val arquivo = File(pasta, "Omn9.apk")
+                val conexao = URL(urlApk).openConnection()
+                    as HttpURLConnection
+                conexao.connectTimeout = 15000
+                conexao.readTimeout = 60000
+                conexao.setRequestProperty("User-Agent", "Omn9-Android")
+                conexao.inputStream.use { entrada ->
+                    arquivo.outputStream().use { saida ->
+                        entrada.copyTo(saida, 256 * 1024)
+                    }
+                }
+                if (arquivo.length() < 100 * 1024) {
+                    throw IllegalStateException("arquivo pequeno demais")
+                }
+                handler.post { abrirInstalador(arquivo) }
+            } catch (e: Exception) {
+                handler.post {
+                    Toast.makeText(this,
+                        "Não consegui baixar a atualização. " +
+                            "Tente de novo com internet estável.",
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun abrirInstalador(arquivo: File) {
+        // Android 8+: o usuario precisa permitir "instalar apps
+        // desconhecidos" para o Omn9; sem isso, orienta e abre a tela.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !packageManager.canRequestPackageInstalls()) {
+            AlertDialog.Builder(this)
+                .setTitle("Permitir a instalação")
+                .setMessage("Para atualizar por cima, o Android pede " +
+                    "uma permissão: permita ao Omn9 instalar " +
+                    "atualizações e toque em Verificar atualizações " +
+                    "de novo.")
+                .setPositiveButton("Abrir permissão") { _, _ ->
+                    try {
+                        startActivity(Intent(
+                            android.provider.Settings
+                                .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName")))
+                    } catch (e: Exception) {
+                        Toast.makeText(this,
+                            "Abra Configurações → Apps → Omn9 → " +
+                                "Instalar apps desconhecidos.",
+                            Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton("Agora não", null)
+                .show()
+            return
+        }
+        try {
+            val uri = FileProvider.getUriForFile(
+                this, "br.omn9.app.fileprovider", arquivo)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri,
+                    "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this,
+                "Não consegui abrir o instalador. Baixe pelo site " +
+                    "do Omn9 e instale por cima.",
+                Toast.LENGTH_LONG).show()
+        }
     }
 
     // ---------- caminho 1: QR code ----------

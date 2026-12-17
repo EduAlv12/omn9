@@ -2,7 +2,7 @@
 # Servidor Python somente com biblioteca padrao. Sem dependencias.
 # Roda no PC Windows; o tablet/celular acessa pelo Wi-Fi e comanda o PC.
 import http.server, json, socket, subprocess, os, re, secrets, sys, hashlib, time, base64, threading, queue
-import copy, ctypes, shlex, shutil, unicodedata
+import copy, ctypes, shlex, shutil, unicodedata, urllib.request, urllib.error
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -20,17 +20,205 @@ TOKEN_FILE = BASE / ".omn9-token"
 APARELHOS_FILE = BASE / ".omn9-aparelhos.json"
 HISTORICO_FILE = BASE / ".omn9-historico.json"
 BOAS_VINDAS_FILE = BASE / ".omn9-boas-vindas"
-# Versao do produto. A verificacao de atualizacao compara com um JSON
-# {"versao": "x.y.z"} publicado pelo dono (ex.: versao.json no repo);
-# desligada por padrao ate OMN9_URL_VERSAO ser definida -- nada e
-# baixado sozinho, so aparece um aviso discreto no painel.
+PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
+# Versao do produto. A atualizacao automatica consulta as Releases
+# publicas do GitHub; havendo versao nova, avisa (bandeja + painel) e,
+# com o clique do dono, aplica POR CIMA do executavel atual -- como
+# nos outros programas: atalhos, aparelhos pareados e preferencias
+# ficam intactos, nada e desinstalado nem reconfigurado.
 VERSAO = "1.2.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
+URL_RELEASES_API = os.environ.get(
+    "OMN9_URL_RELEASES",
+    "https://api.github.com/repos/EduAlv12/omn9/releases/latest").strip()
+URL_RELEASES_PAGINA = "https://github.com/EduAlv12/omn9/releases"
 PORT = int(os.environ.get("OMN9_PORT", "8199"))
 IS_WINDOWS = os.name == "nt"
 
 TIPOS = {"programa", "site", "tecla", "volume_mais", "volume_menos", "mudo",
          "captura", "bloquear", "pasta", "comando", "funcao"}
+
+# ---------- atualizacao automatica (por cima, preservando tudo) ----------
+_atualizacao_lock = threading.Lock()
+_atualizacao = {"disponivel": False, "versao": None, "urlExe": None,
+                "urlPagina": URL_RELEASES_PAGINA, "verificando": False,
+                "aplicando": False, "erro": None, "ultimaVerificacao": None}
+_notificar_bandeja = None  # callback(titulo, texto) registrado pela bandeja
+
+def _partes_versao(v):
+    return [int(n) if n.isdigit() else 0
+            for n in str(v or "0").strip().lstrip("vV").split(".")]
+
+def versao_mais_nova(nova, atual):
+    a, b = _partes_versao(nova), _partes_versao(atual)
+    a += [0] * (3 - len(a)); b += [0] * (3 - len(b))
+    return a[:3] > b[:3]
+
+def _interpretar_release(dados):
+    """Resposta da API do GitHub -> {versao, urlExe, urlPagina} ou None."""
+    if not isinstance(dados, dict):
+        return None
+    tag = str(dados.get("tag_name") or "").strip().lstrip("vV")
+    if not tag or not any(c.isdigit() for c in tag):
+        return None
+    url_exe = None
+    for asset in dados.get("assets") or []:
+        if isinstance(asset, dict) and asset.get("name") == "Omn9.exe":
+            url_exe = asset.get("browser_download_url")
+    return {"versao": tag, "urlExe": url_exe,
+            "urlPagina": dados.get("html_url") or URL_RELEASES_PAGINA}
+
+def carregar_preferencias():
+    prefs = {"verificarAtualizacoes": True, "versaoSilenciada": None}
+    try:
+        guardado = json.loads(PREFERENCIAS_FILE.read_text(encoding="utf-8"))
+        if isinstance(guardado, dict):
+            prefs.update(guardado)
+    except Exception:
+        pass
+    return prefs
+
+def salvar_preferencias(prefs):
+    try:
+        PREFERENCIAS_FILE.write_text(
+            json.dumps(prefs, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+def estado_atualizacao():
+    with _atualizacao_lock:
+        estado = dict(_atualizacao)
+    prefs = carregar_preferencias()
+    estado["versaoAtual"] = VERSAO
+    estado["automatica"] = bool(prefs.get("verificarAtualizacoes", True))
+    estado["silenciada"] = bool(
+        estado["versao"] and prefs.get("versaoSilenciada") == estado["versao"])
+    estado["podeAplicar"] = bool(CONGELADO and IS_WINDOWS)
+    return estado
+
+def verificar_atualizacao(manual=False):
+    """Consulta a ultima release. Falha de rede e silenciosa (manual avisa)."""
+    with _atualizacao_lock:
+        if _atualizacao["verificando"]:
+            return estado_atualizacao()
+        _atualizacao["verificando"] = True
+    try:
+        pedido = urllib.request.Request(URL_RELEASES_API, headers={
+            "User-Agent": f"Omn9/{VERSAO}",
+            "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(pedido, timeout=8) as resposta:
+            dados = json.loads(resposta.read().decode("utf-8"))
+        release = _interpretar_release(dados)
+        if release is None:
+            raise ValueError("resposta inesperada")
+        nova = versao_mais_nova(release["versao"], VERSAO)
+        with _atualizacao_lock:
+            _atualizacao.update(
+                disponivel=nova, versao=release["versao"],
+                urlExe=release["urlExe"], urlPagina=release["urlPagina"],
+                erro=None, ultimaVerificacao=int(time.time()))
+        estado = estado_atualizacao()
+        if _notificar_bandeja:
+            if nova and not estado["silenciada"]:
+                _notificar_bandeja(
+                    f"Omn9 {release['versao']} disponível",
+                    "Abra o painel para atualizar por cima, sem perder "
+                    "atalhos nem aparelhos pareados.")
+            elif manual and not nova:
+                _notificar_bandeja("Omn9 atualizado",
+                                   f"Você já está na versão {VERSAO}.")
+        return estado
+    except Exception as erro:
+        with _atualizacao_lock:
+            _atualizacao["erro"] = str(erro)
+            _atualizacao["ultimaVerificacao"] = int(time.time())
+        if manual and _notificar_bandeja:
+            _notificar_bandeja("Não consegui verificar atualizações",
+                               "Confira a internet e tente de novo.")
+        return estado_atualizacao()
+    finally:
+        with _atualizacao_lock:
+            _atualizacao["verificando"] = False
+
+def _laco_atualizacoes():
+    # Primeira verificacao logo apos abrir; depois, a cada 6 horas.
+    time.sleep(15)
+    while True:
+        if carregar_preferencias().get("verificarAtualizacoes", True):
+            verificar_atualizacao()
+        time.sleep(6 * 60 * 60)
+
+def _limpar_exe_antigo():
+    # Sobra da atualizacao anterior (o processo antigo ja saiu).
+    for _ in range(10):
+        try:
+            (BASE / "Omn9.antigo.exe").unlink(missing_ok=True)
+            return
+        except OSError:
+            time.sleep(2)
+
+def aplicar_atualizacao():
+    """Baixa o Omn9.exe novo e aplica POR CIMA do atual.
+
+    So o executavel muda: atalhos.json, aparelhos, historico e
+    preferencias ao lado ficam intactos. Se qualquer passo falhar
+    antes da troca, o programa atual continua como esta.
+    """
+    estado = estado_atualizacao()
+    if not estado["podeAplicar"]:
+        return {"ok": False, "erro": "atualizacao por cima so no "
+                "Omn9.exe do Windows; baixe a nova versao pelo site",
+                "urlPagina": estado["urlPagina"]}
+    if not estado["disponivel"] or not estado["urlExe"]:
+        return {"ok": False, "erro": "nenhuma versao nova para aplicar"}
+    with _atualizacao_lock:
+        if _atualizacao["aplicando"]:
+            return {"ok": False, "erro": "atualizacao ja em andamento"}
+        _atualizacao["aplicando"] = True
+    def _trabalho():
+        atual = Path(sys.executable).resolve()
+        novo = BASE / "Omn9.novo.exe"
+        antigo = BASE / "Omn9.antigo.exe"
+        try:
+            pedido = urllib.request.Request(estado["urlExe"], headers={
+                "User-Agent": f"Omn9/{VERSAO}"})
+            with urllib.request.urlopen(pedido, timeout=60) as resposta, \
+                    open(novo, "wb") as destino:
+                shutil.copyfileobj(resposta, destino, 1024 * 256)
+            if novo.stat().st_size < 1024 * 1024:
+                raise ValueError("arquivo baixado pequeno demais")
+            with open(novo, "rb") as f:
+                if f.read(2) != b"MZ":
+                    raise ValueError("arquivo baixado nao e um executavel")
+            # Troca por cima: o executavel em uso pode ser renomeado no
+            # Windows; o novo assume o mesmo nome e caminho de sempre.
+            antigo.unlink(missing_ok=True)
+            os.replace(atual, antigo)
+            try:
+                os.replace(novo, atual)
+            except Exception:
+                os.replace(antigo, atual)  # volta atras, nada se perde
+                raise
+            subprocess.Popen([str(atual)], cwd=str(BASE),
+                             close_fds=True)
+            time.sleep(1.5)  # o novo sobe; este processo se encerra
+            os._exit(0)
+        except Exception as erro:
+            with _atualizacao_lock:
+                _atualizacao["aplicando"] = False
+                _atualizacao["erro"] = f"atualizacao falhou: {erro}"
+            try:
+                novo.unlink(missing_ok=True)
+            except OSError:
+                pass
+            if _notificar_bandeja:
+                _notificar_bandeja(
+                    "A atualização não foi aplicada",
+                    "O Omn9 continua na versão atual, sem perder nada. "
+                    "Tente de novo pelo painel.")
+    threading.Thread(target=_trabalho, daemon=True).start()
+    return {"ok": True, "aplicando": True, "versao": estado["versao"]}
+
 
 # ---------- funcoes prontas ----------
 # Catalogo unico: chave -> como executar no Windows.
@@ -2181,27 +2369,37 @@ b.setAttribute('aria-label',t==='claro'?
 function alternarTema(){aplicarTema(
 document.documentElement.dataset.tema==='claro'?'escuro':'claro')}
 aplicarTema(document.documentElement.dataset.tema||'escuro');
-/* Aviso discreto de versao nova (so se OMN9_URL_VERSAO configurada;
-   nada e baixado sozinho). Compara x.y.z numericamente. */
+/* Atualizacao automatica: o servidor consulta as Releases e avisa
+   aqui; "Atualizar agora" aplica por cima, preservando tudo. */
 const partesVersao=v=>String(v||'0').split('.').map(n=>parseInt(n)||0);
-async function verificarVersaoNova(){
-if(!estadoServidor.urlVersao)return;
-try{const r=await fetch(estadoServidor.urlVersao,{cache:'no-store'});
-if(!r.ok)return;const d=await r.json();
-const nova=partesVersao(d.versao),atual=partesVersao(estadoServidor.versao);
-let maior=false;for(let i=0;i<3;i++){if(nova[i]>atual[i]){maior=true;break}
-if(nova[i]<atual[i])break}
-if(!maior)return;
-if(localStorage.getItem('omn9-versao-ignorada')===String(d.versao))return;
-const el=$('#aviso-versao');if(!el)return;
-el.innerHTML=`<span><b>Omn9 ${esc(d.versao)} disponível</b> `+
-`(você está na ${esc(estadoServidor.versao)}).</span>`+
-(d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener">Ver download</a>`:'')+
-`<button aria-label="Ignorar aviso de versão" `+
-`onclick="ignorarVersao('${esc(d.versao)}')">Agora não</button>`;
-el.classList.add('aberto')}catch(_){}}
-function ignorarVersao(v){try{localStorage.setItem(
-'omn9-versao-ignorada',v)}catch(_){}
+function verificarVersaoNova(){
+const a=estadoServidor.atualizacao;const el=$('#aviso-versao');
+if(!el)return;
+if(!a||!a.disponivel||a.silenciada){el.classList.remove('aberto');return}
+el.innerHTML=`<span><b>Omn9 ${esc(a.versao)} disponível</b> `+
+`(você está na ${esc(a.versaoAtual)}). Atualiza por cima, `+
+`sem perder atalhos nem aparelhos.</span>`+
+(a.podeAplicar
+?`<button id="btn-atualizar-agora">Atualizar agora</button>`
+:`<a href="${esc(a.urlPagina)}" target="_blank" rel="noopener">Baixar</a>`)+
+`<button aria-label="Deixar para depois" `+
+`onclick="ignorarVersao('${esc(a.versao)}')">Depois</button>`;
+el.classList.add('aberto');
+const b=$('#btn-atualizar-agora');
+if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Baixando…';
+try{const r=await fetch('/api/atualizacao/aplicar',{method:'POST',
+headers:{'Content-Type':'application/json',...cabecalhos()},body:'{}'});
+const d=await r.json().catch(()=>({}));
+if(r.ok){el.innerHTML='<span><b>Atualizando o Omn9…</b> '+
+'O programa reinicia sozinho em instantes, com tudo no lugar.</span>'}
+else{b.disabled=false;b.textContent='Atualizar agora';
+toast(d.erro||'Não consegui atualizar agora')}}
+catch(_){b.disabled=false;b.textContent='Atualizar agora';
+toast('Não consegui atualizar agora')}}}
+async function ignorarVersao(v){
+try{await fetch('/api/atualizacao/silenciar',{method:'POST',
+headers:{'Content-Type':'application/json',...cabecalhos()},
+body:JSON.stringify({versao:v})})}catch(_){}
 const el=$('#aviso-versao');if(el)el.classList.remove('aberto')}
 function iconeGradeFalhou(img){const s=document.createElement('span');
 s.style.color='#A9D6E5';s.innerHTML=ICONES.grid;img.replaceWith(s)}
@@ -3942,6 +4140,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "pcNome": nome_pc(), "podeEditar": pode_editar(self),
                 "permissoes": permissoes_aparelho(aparelho),
                 "versao": VERSAO, "urlVersao": URL_VERSAO or None,
+                "atualizacao": estado_atualizacao()
+                if pode_administrar(self) else None,
                 "enderecoRede": f"http://{ip_local()}:{PORT}",
                 "aparelhos": len(_carregar_aparelhos())
                 if _eh_local(self) else None,
@@ -4133,6 +4333,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 _salvar_aparelhos(lista)
             return self.responder(200, {"ok": True,
                                         **permissoes_aparelho(alvo)})
+        if rota.startswith("/api/atualizacao/"):
+            # Atualizar o programa do PC e decisao do dono: so local
+            # ou token administrativo, nunca aparelho pareado comum.
+            if not pode_administrar(self):
+                return self.responder(401, {"erro": "so no PC ou com o token"})
+            try:
+                dados = json.loads(corpo.decode("utf-8") or "{}")
+            except Exception:
+                dados = {}
+            if rota == "/api/atualizacao/verificar":
+                return self.responder(200, verificar_atualizacao(manual=True))
+            if rota == "/api/atualizacao/aplicar":
+                resultado = aplicar_atualizacao()
+                return self.responder(200 if resultado.get("ok") else 409,
+                                      resultado)
+            if rota == "/api/atualizacao/silenciar":
+                prefs = carregar_preferencias()
+                prefs["versaoSilenciada"] = dados.get("versao")
+                salvar_preferencias(prefs)
+                return self.responder(200, {"ok": True})
+            if rota == "/api/atualizacao/preferencia":
+                prefs = carregar_preferencias()
+                prefs["verificarAtualizacoes"] = bool(dados.get("automatica", True))
+                salvar_preferencias(prefs)
+                return self.responder(200, {"ok": True,
+                    "automatica": prefs["verificarAtualizacoes"]})
+            return self.responder(404, {"erro": "rota nao encontrada"})
         if rota == "/api/questionario":
             if not pode_editar(self):
                 return self.responder(403, {
@@ -4608,16 +4835,21 @@ def _rodar_bandeja(servidor_http):
     shell32.Shell_NotifyIconW.restype = wt.BOOL
     WM_TRAY = 0x0400 + 1
     WM_COMMAND = 0x0111
-    NIM_ADD, NIM_DELETE = 0, 2
-    NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
+    NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
+    NIF_MESSAGE, NIF_ICON, NIF_TIP, NIF_INFO = 1, 2, 4, 0x10
     ID_ABRIR, ID_CODIGO, ID_AUTOSTART, ID_SAIR, ID_PAREAR = \
         1001, 1002, 1003, 1004, 1005
+    ID_ATUALIZAR, ID_ATUALIZACAO_AUTO = 1006, 1007
 
     class NOTIFYICONDATA(ctypes.Structure):
+        # Estrutura completa (com balao de notificacao no fim).
         _fields_ = [("cbSize", wt.DWORD), ("hWnd", wt.HWND),
                     ("uID", wt.UINT), ("uFlags", wt.UINT),
                     ("uCallbackMessage", wt.UINT), ("hIcon", wt.HICON),
-                    ("szTip", wt.WCHAR * 128)]
+                    ("szTip", wt.WCHAR * 128), ("dwState", wt.DWORD),
+                    ("dwStateMask", wt.DWORD), ("szInfo", wt.WCHAR * 256),
+                    ("uTimeout", wt.UINT), ("szInfoTitle", wt.WCHAR * 64),
+                    ("dwInfoFlags", wt.DWORD)]
 
     def mostrar_info():
         codigo = novo_codigo_pareamento()
@@ -4644,6 +4876,21 @@ def _rodar_bandeja(servidor_http):
         nid.uID = 1
         shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid))
 
+    def mostrar_balao(titulo, texto):
+        nid = NOTIFYICONDATA()
+        nid.cbSize = ctypes.sizeof(NOTIFYICONDATA)
+        nid.hWnd = hwnd_bandeja[0]
+        nid.uID = 1
+        nid.uFlags = NIF_INFO
+        nid.szInfoTitle = titulo[:63]
+        nid.szInfo = texto[:255]
+        nid.dwInfoFlags = 1  # NIIF_INFO
+        shell32.Shell_NotifyIconW(NIM_MODIFY, ctypes.byref(nid))
+
+    hwnd_bandeja = [None]
+    global _notificar_bandeja
+    _notificar_bandeja = mostrar_balao
+
     def executar_comando(hwnd, cmd):
         if cmd == ID_ABRIR:
             abrir_painel()
@@ -4653,6 +4900,14 @@ def _rodar_bandeja(servidor_http):
             mostrar_info()
         elif cmd == ID_AUTOSTART:
             _autostart_definir(not _autostart_ativo())
+        elif cmd == ID_ATUALIZAR:
+            threading.Thread(target=lambda: verificar_atualizacao(
+                manual=True), daemon=True).start()
+        elif cmd == ID_ATUALIZACAO_AUTO:
+            prefs = carregar_preferencias()
+            prefs["verificarAtualizacoes"] = not prefs.get(
+                "verificarAtualizacoes", True)
+            salvar_preferencias(prefs)
         elif cmd == ID_SAIR:
             fechar_janela_pareamento()
             # Encerra de verdade: tira o icone ja, destroi a janela
@@ -4665,6 +4920,9 @@ def _rodar_bandeja(servidor_http):
     WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, wt.HWND, wt.UINT,
                                  wt.WPARAM, wt.LPARAM)
     def proc(hwnd, msg, wparam, lparam):
+        if msg == WM_TRAY and lparam == 0x0405:  # clique no balao
+            abrir_painel()
+            return 0
         if msg == WM_TRAY and lparam in (0x0205, 0x0202):  # botao direito/esq. solto
             if lparam == 0x0202:
                 abrir_painel()
@@ -4678,6 +4936,13 @@ def _rodar_bandeja(servidor_http):
             user32.AppendMenuW(menu, 0x800, 0, None)
             user32.AppendMenuW(menu, 0x8 if _autostart_ativo() else 0,
                                ID_AUTOSTART, "Iniciar com o Windows")
+            user32.AppendMenuW(menu, 0, ID_ATUALIZAR,
+                               "Verificar atualizações")
+            user32.AppendMenuW(
+                menu,
+                0x8 if carregar_preferencias().get(
+                    "verificarAtualizacoes", True) else 0,
+                ID_ATUALIZACAO_AUTO, "Buscar atualizações automaticamente")
             user32.AppendMenuW(menu, 0x800, 0, None)
             user32.AppendMenuW(menu, 0, ID_SAIR, "Sair")
             pt = wt.POINT()
@@ -4714,6 +4979,7 @@ def _rodar_bandeja(servidor_http):
     user32.RegisterClassW(ctypes.byref(wc))
     hwnd = user32.CreateWindowExW(0, "Omn9Bandeja", "Omn9", 0,
                                   0, 0, 0, 0, None, None, wc.hInstance, None)
+    hwnd_bandeja[0] = hwnd
     icone = None
     ico = RECURSOS / "omn9.ico"
     if ico.exists():
@@ -4756,6 +5022,8 @@ def iniciar():
     print(f"  Nome na rede: {nome_pc()} "
           f"(descoberta UDP na porta {PORTA_DESCOBERTA})")
     threading.Thread(target=_responder_descoberta, daemon=True).start()
+    threading.Thread(target=_laco_atualizacoes, daemon=True).start()
+    threading.Thread(target=_limpar_exe_antigo, daemon=True).start()
     print(f"  Token administrativo: {TOKEN}")
     if IS_WINDOWS:
         threading.Thread(target=_carregar_user32, daemon=True).start()

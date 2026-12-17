@@ -9,7 +9,8 @@
         "novidades": [
             "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
             "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
-            "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar"
+            "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
+            "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
         ],
         "versao": "1.2"
     },

@@ -9,17 +9,28 @@ android {
         applicationId 'br.omn9.app'
         minSdk 26
         targetSdk 34
-        versionCode 3
+        versionCode 4
         versionName '1.2'
     }
     signingConfigs {
-        // Distribuicao direta (fora da Play Store): release assinado com
-        // a chave de debug, para instalar sem conta de desenvolvedor.
-        // Trocar por chave propria antes de publicar na loja.
+        // Atualizacao POR CIMA exige a MESMA assinatura em todas as
+        // versoes: a chave estavel vem dos secrets do GitHub Actions
+        // (OMN9_KEYSTORE_*). Sem ela, cai para a chave de debug, cuja
+        // assinatura muda a cada compilacao e o Android recusa
+        // instalar por cima -- so para teste local.
+        estavel {
+            if (System.getenv('OMN9_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('OMN9_KEYSTORE_PATH'))
+                storePassword System.getenv('OMN9_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('OMN9_KEY_ALIAS')
+                keyPassword System.getenv('OMN9_KEY_PASSWORD')
+            }
+        }
         debugRelease { storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
             storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
     }
-    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debugRelease } }
+    buildTypes { release { minifyEnabled false
+        signingConfig System.getenv('OMN9_KEYSTORE_PATH') ? signingConfigs.estavel : signingConfigs.debugRelease } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
 }
