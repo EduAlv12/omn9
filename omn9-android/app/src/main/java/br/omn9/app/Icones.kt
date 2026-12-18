@@ -475,8 +475,10 @@ internal class IconeView(
         super.onDraw(canvas)
         val lado = minOf(width, height).toFloat()
         if (lado <= 0f) return
-        DesenhoIcone.desenhar(canvas, nome, width / 2f, height / 2f,
-            lado, cor())
+        runCatching {
+            DesenhoIcone.desenhar(canvas, nome, width / 2f, height / 2f,
+                lado, cor())
+        }
     }
 }
 
@@ -502,8 +504,10 @@ internal object CacheIcones {
     @Volatile private var pasta: File? = null
 
     fun preparar(context: Context) {
-        if (pasta == null) {
-            pasta = File(context.cacheDir, "icones").apply { mkdirs() }
+        runCatching {
+            if (pasta == null) {
+                pasta = File(context.cacheDir, "icones").apply { mkdirs() }
+            }
         }
     }
 
@@ -530,7 +534,8 @@ internal object CacheIcones {
                 aoPronto(null); return
             }
         }
-        executor.execute {
+        runCatching { executor.execute {
+          try {
             var bitmap = lerDoDisco(chave)
             if (bitmap == null) {
                 val bytes = runCatching { baixar() }.getOrNull()
@@ -550,8 +555,11 @@ internal object CacheIcones {
                 }
             }
             val pronto = bitmap
-            postar { aoPronto(pronto) }
-        }
+            postar { runCatching { aoPronto(pronto) } }
+          } catch (t: Throwable) {
+            postar { runCatching { aoPronto(null) } }
+          }
+        } }
     }
 
     private fun arquivo(chave: String): File? {
@@ -574,7 +582,10 @@ internal object CacheIcones {
     }
 
     /** Decodifica limitando o lado maior (ícone não precisa de 1024px). */
-    private fun decodificar(bytes: ByteArray): Bitmap? {
+    private fun decodificar(bytes: ByteArray): Bitmap? =
+        runCatching { decodificarInterno(bytes) }.getOrNull()
+
+    private fun decodificarInterno(bytes: ByteArray): Bitmap? {
         val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, limites)
         if (limites.outWidth <= 0 || limites.outHeight <= 0) return null

@@ -1,6 +1,7 @@
 package br.omn9.app
 
 import android.graphics.Canvas
+import android.util.Log
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
@@ -71,8 +72,8 @@ internal data class MetricaGrade(
  * 6 colunas, ~113dp; tablet deitado para no teto e centra.
  */
 internal fun MainActivity.metricaGrade(): MetricaGrade {
-    val largura = larguraDp()
-    val altura = alturaDp()
+    val largura = larguraDp().takeIf { it.isFinite() && it > 0f } ?: 411f
+    val altura = alturaDp().takeIf { it.isFinite() && it > 0f } ?: 800f
     val paisagemBaixa = altura < 480f
     val tablet = minOf(largura, altura) >= 600f
     val margem = when {
@@ -153,8 +154,10 @@ private fun celulasDe(
 }
 
 private fun posicaoGuardada(atalho: JSONObject): Celula = Celula(
-    atalho.optInt("coluna", 0).coerceAtLeast(0),
-    atalho.optInt("linha", 0).coerceAtLeast(0))
+    // Dado antigo/corrompido fora da grade nao pode criar uma
+    // grade gigante (memoria) nem derrubar a abertura.
+    atalho.optInt("coluna", 0).coerceIn(0, 5),
+    atalho.optInt("linha", 0).coerceIn(0, 120))
 
 /**
  * Posições de exibição da aba: exatas em 6 colunas; empacotadas
@@ -487,6 +490,35 @@ internal fun MainActivity.linhaOpcao(
  * trocar de aba) e o modo de edição.
  */
 internal fun MainActivity.desenharPainel(voltarAoTopo: Boolean = false) {
+    // Desenho blindado: grade/dado inesperado mostra caminho de
+    // volta (conexao) em vez de fechar o aplicativo.
+    try {
+        desenharPainelInterno(voltarAoTopo)
+    } catch (t: Throwable) {
+        Log.e("Omn9", "Desenhar painel falhou", t)
+        tagRecolorirAtual = "fixo"
+        runCatching {
+            suportePainel.removeAllViews()
+            val coluna = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(28), dp(28), dp(28), dp(28))
+            }
+            coluna.addView(texto(17f, { it.tinta }, negrito = true).apply {
+                text = "Nao consegui mostrar a grade agora."
+                gravity = Gravity.CENTER
+            })
+            coluna.addView(botao("Voltar para a conexao", "primario") {
+                sairDoPainel()
+            }.also { margem(it, 18) })
+            suportePainel.addView(coluna, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+    }
+}
+
+private fun MainActivity.desenharPainelInterno(voltarAoTopo: Boolean = false) {
     val rolagemAnterior = if (voltarAoTopo) 0
         else rolagemPainel?.scrollY ?: 0
     limparRecolorir("painel")
@@ -950,6 +982,10 @@ internal class PedraDrawable(
     private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
 
     override fun draw(canvas: Canvas) {
+        runCatching { desenharPedra(canvas) }
+    }
+
+    private fun desenharPedra(canvas: Canvas) {
         val m = act.mare
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
@@ -1174,6 +1210,10 @@ private class GradeLinhasView(
     private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        runCatching { desenharLinhas(canvas) }
+    }
+
+    private fun desenharLinhas(canvas: Canvas) {
         val m = act.mare
         for (lin in 0 until linhas) {
             for (col in 0 until metrica.colunas) {

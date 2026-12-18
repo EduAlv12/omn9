@@ -11,12 +11,12 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0-234f43?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0.1-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9-Instalador.exe)** ·
-**[Windows portátil, sem instalar](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9-Instalador.exe)** ·
+**[Windows portátil, sem instalar](https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -32,6 +32,15 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
+
+## Correção na 2.0.1 — abertura do Android
+
+A **2.0.1** corrige uma falha que podia impedir o aplicativo
+Android de abrir depois da atualização para a 2.0. A abertura
+ficou blindada: dado guardado antigo ou corrompido não derruba
+mais o app, e se algo falhar ele mostra uma tela de recuperação
+em vez de fechar. Quem já usa atualiza por cima, mantendo
+atalhos e pareamento.
 
 ## Novidade na 2.0 — Android nativo por inteiro
 
@@ -171,7 +180,7 @@ guardada no seu próprio computador.
 ## Estado do projeto
 
 O Omn9 está em desenvolvimento ativo e já pode ser usado no dia a dia.
-A versão atual é a **2.0**, com a identidade Maré baixa, as marés
+A versão atual é a **2.0.1**, com a identidade Maré baixa, as marés
 do dia e temas para escolher no site; as versões
 anteriores continuam disponíveis na
 [página de versões](https://github.com/EduAlv12/omn9/releases), para baixar

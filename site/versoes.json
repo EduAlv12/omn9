@@ -3,6 +3,20 @@
     "atual": true,
     "data": "18/12/2026",
     "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v2.0.1/Omn9.exe"
+    },
+    "novidades": [
+      "Correção urgente: o aplicativo Android não fecha mais na abertura depois de atualizar para a 2.0",
+      "Abertura blindada contra dado guardado antigo ou corrompido, com tela de recuperação se algo falhar",
+      "Quem já usa atualiza por cima, mantendo atalhos e pareamento"
+    ],
+    "versao": "2.0.1"
+  },
+  {
+    "data": "18/12/2026",
+    "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.apk",
       "windows": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9-Instalador.exe",
       "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.exe"

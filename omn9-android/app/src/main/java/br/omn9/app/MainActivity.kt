@@ -26,6 +26,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.text.InputType
@@ -128,6 +129,31 @@ class MainActivity : Activity() {
 
     // ---------- estado geral ----------
     internal val prefs by lazy { getSharedPreferences("omn9", Context.MODE_PRIVATE) }
+
+    /** Leitura defensiva: dado guardado por versao antiga (ou
+     *  corrompido) com tipo diferente NUNCA derruba a abertura;
+     *  volta o padrao e a chave ruim e removida. */
+    internal fun prefTexto(chave: String, padrao: String?): String? =
+        runCatching {
+            val v = prefs.all[chave]
+            if (v is String) v else {
+                if (v != null) prefs.edit().remove(chave).apply()
+                padrao
+            }
+        }.getOrDefault(padrao)
+
+    internal fun prefLongo(chave: String, padrao: Long): Long =
+        runCatching {
+            when (val v = prefs.all[chave]) {
+                is Long -> v
+                is Int -> v.toLong()
+                is Number -> v.toLong()
+                else -> {
+                    if (v != null) prefs.edit().remove(chave).apply()
+                    padrao
+                }
+            }
+        }.getOrDefault(padrao)
     internal val handler = Handler(Looper.getMainLooper())
     internal var telaAtual: Tela = Tela.CONEXAO
     @Volatile private var solicitacaoGeracao = 0
@@ -180,11 +206,67 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Abertura blindada (2.0.1): nenhum dado antigo, recurso ou
+        // desenho pode derrubar o app na abertura. Se algo falhar,
+        // mostra tela segura com caminho de volta, em vez de fechar.
+        try {
+            iniciar()
+        } catch (t: Throwable) {
+            Log.e("Omn9", "Falha na abertura", t)
+            runCatching { telaSegura() }
+        }
+    }
+
+    /** Tela minima de recuperacao: tentar de novo ou recomecar a
+     *  conexao (apaga so o guardado NESTE aparelho; a grade e os
+     *  atalhos moram no PC e nao sao tocados). */
+    private fun telaSegura() {
+        val coluna = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(28), dp(28), dp(28))
+            setBackgroundColor(cor("#F6E0C6"))
+        }
+        coluna.addView(TextView(this).apply {
+            text = "Omn9"
+            textSize = 30f
+            gravity = Gravity.CENTER
+            setTextColor(cor("#4C2A18"))
+        })
+        coluna.addView(TextView(this).apply {
+            text = "Algo guardado neste aparelho impediu a abertura. " +
+                "Sua grade continua no PC. Tente de novo; se " +
+                "continuar, recomece a conexao e pareie outra vez."
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(cor("#4C2A18"))
+            setPadding(0, dp(16), 0, dp(20))
+        })
+        coluna.addView(Button(this).apply {
+            text = "Tentar de novo"
+            isAllCaps = false
+            setOnClickListener { recreate() }
+        })
+        coluna.addView(Button(this).apply {
+            text = "Recomecar a conexao"
+            isAllCaps = false
+            setOnClickListener {
+                runCatching {
+                    prefs.edit().clear().apply()
+                    runCatching { cacheDir.deleteRecursively() }
+                }
+                recreate()
+            }
+        })
+        setContentView(coluna)
+    }
+
+    private fun iniciar() {
         // Tela acesa enquanto o painel está aberto (controle de sofá).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         CacheIcones.preparar(this)
-        modoTemaMare = prefs.getString("temaMare", "auto") ?: "auto"
-        paginaAtualId = prefs.getString("paginaAtual", "principal")
+        modoTemaMare = prefTexto("temaMare", "auto") ?: "auto"
+        paginaAtualId = prefTexto("paginaAtual", "principal")
             ?: "principal"
         mare = mareDoDia()
 
@@ -214,8 +296,8 @@ class MainActivity : Activity() {
         agendarViradaDaMare()
 
         verificarAtualizacao(manual = false)
-        val endereco = prefs.getString("endereco", null)
-        val credencial = prefs.getString("credencial", "") ?: ""
+        val endereco = prefTexto("endereco", null)
+        val credencial = prefTexto("credencial", "") ?: ""
         if (endereco != null && credencial.isNotEmpty()) {
             abrirPainel(endereco)
         } else {
@@ -380,7 +462,8 @@ class MainActivity : Activity() {
     /** Registra uma pintura que se refaz quando a fase da maré muda. */
     internal fun aoRecolorir(pintar: () -> Unit) {
         recolorir.add(tagRecolorirAtual to pintar)
-        pintar()
+        runCatching { pintar() }
+            .onFailure { Log.e("Omn9", "Recolorir falhou", it) }
     }
 
     /** Esquece as pinturas de uma tela reconstruída/diálogo fechado. */
@@ -402,7 +485,7 @@ class MainActivity : Activity() {
         }
         for (s in selosMare) s.text = selo
         // Cópia: uma pintura pode registrar outra ao redesenhar.
-        for ((_, pintar) in recolorir.toList()) pintar()
+        for ((_, pintar) in recolorir.toList()) runCatching { pintar() }
         if (::fundoMare.isInitialized) fundoMare.invalidate()
         dialogoAtual?.takeIf { it.isShowing }?.window
             ?.setBackgroundDrawable(formaSeixo(30).apply {
@@ -496,6 +579,10 @@ class MainActivity : Activity() {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            runCatching { desenharFundo(canvas) }
+        }
+
+        private fun desenharFundo(canvas: Canvas) {
             val w = width.toFloat()
             val h = height.toFloat()
             if (w <= 0f || h <= 0f) return
@@ -1498,7 +1585,7 @@ class MainActivity : Activity() {
     }
 
     internal fun credencial(): String =
-        prefs.getString("credencial", "") ?: ""
+        prefTexto("credencial", "") ?: ""
 
     /** Requisição JSON à API; null = sem rede/sem resposta. */
     internal fun requisicao(
@@ -1634,6 +1721,7 @@ class MainActivity : Activity() {
     internal fun carregarPainel() {
         val geracao = ++geracaoPainel
         thread {
+          try {
             val estado = requisicao("GET", "/api/estado", timeoutMs = 5000)
             val config = requisicao("GET", "/api/config", timeoutMs = 6000)
             runOnUiThread {
@@ -1673,6 +1761,9 @@ class MainActivity : Activity() {
                     reconectarSilencioso()
                 }
             }
+          } catch (t: Throwable) {
+            Log.e("Omn9", "Carregar painel falhou", t)
+          }
         }
     }
 
@@ -1898,7 +1989,7 @@ class MainActivity : Activity() {
             if (atual != null && credencialVale(atual)) {
                 achou = true
             } else {
-                val nomeSalvo = prefs.getString("nomePc", null)
+                val nomeSalvo = prefTexto("nomePc", null)
                 val candidatos = descobrirPcs()
                     .sortedByDescending { it.nome == nomeSalvo }
                 for (pc in candidatos) {
@@ -2209,9 +2300,9 @@ class MainActivity : Activity() {
                                 "Não consegui verificar agora.")
                         }
                         versaoMaisNova(versao, atual) -> {
-                            if (manual || prefs.getString(
+                            if (manual || prefTexto(
                                     "versaoSilenciada", null) != versao) {
-                                mostrarDialogoAtualizacao(versao, urlApk)
+                                runCatching { mostrarDialogoAtualizacao(versao, urlApk) }
                             }
                         }
                         manual -> aviso(
@@ -2768,9 +2859,9 @@ class MainActivity : Activity() {
                 desenharPainel()
             }
             telaAtual == Tela.CONEXAO &&
-                !prefs.getString("endereco", null).isNullOrBlank() &&
+                !prefTexto("endereco", null).isNullOrBlank() &&
                 credencial().isNotBlank() ->
-                abrirPainel(prefs.getString("endereco", "") ?: "")
+                abrirPainel(prefTexto("endereco", "") ?: "")
             else -> super.onBackPressed()
         }
     }
@@ -2783,7 +2874,7 @@ class MainActivity : Activity() {
             fundoMare.ativo = true
             fundoMare.retomar()
         }
-        val ultima = prefs.getLong("ultimaVerificacaoAtualizacao", 0)
+        val ultima = prefLongo("ultimaVerificacaoAtualizacao", 0)
         if (System.currentTimeMillis() - ultima > 6 * 60 * 60 * 1000L) {
             verificarAtualizacao(manual = false)
         }
