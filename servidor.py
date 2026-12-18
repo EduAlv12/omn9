@@ -41,7 +41,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.9.0"
+VERSAO = "1.9.1"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -169,6 +169,70 @@ def _laco_atualizacoes():
             verificar_atualizacao()
         time.sleep(6 * 60 * 60)
 
+
+_servidor_http_ref = [None]  # preenchido em iniciar(); a atualizacao para
+                            # o HTTP para liberar a porta e conferir o novo
+
+def _ambiente_processo_novo(extra=None):
+    """Ambiente limpo para relancar o Omn9 (novo ou restaurado).
+
+    CAUSA RAIZ do erro 'pyi_rth_inspect ... No such file' ao atualizar
+    1.8 -> 1.9: o .exe e onefile; o bootloader do PyInstaller extrai
+    para %TEMP%\\_MEIxxxx e marca o processo filho com variaveis
+    (_MEIPASS2/_PYI_*) apontando para essa pasta. O codigo antigo
+    lancava o executavel novo herdando essas variaveis: o novo achava
+    que ja estava extraido, tentava rodar da pasta temporaria do
+    antigo, e ela era apagada quando o antigo saia -- instalacao
+    quebrada e processo Omn9.antigo pendurado no dialogo de erro.
+    Relancar sempre sem essas variaveis faz o novo extrair a propria
+    copia, completa, como numa abertura normal.
+    """
+    ambiente = {}
+    for chave, valor in os.environ.items():
+        if chave in ("_MEIPASS2", "_MEIPASS") or chave.startswith("_PYI") \
+                or chave.startswith("PYINSTALLER"):
+            continue
+        if chave in ("TCL_LIBRARY", "TK_LIBRARY", "PYTHONHOME",
+                     "PYTHONPATH") and "_MEI" in valor:
+            continue
+        ambiente[chave] = valor
+    if extra:
+        ambiente.update(extra)
+    return ambiente
+
+def _autoteste_exe(caminho):
+    """Roda o executavel baixado em modo autoteste, antes da troca.
+
+    Se ele nao abrir inteiro (extracao, imports), a atualizacao nem
+    comeca e a versao atual continua intacta.
+    """
+    resultado = subprocess.run(
+        [str(caminho), "--autoteste-atualizacao"],
+        cwd=str(caminho.parent), env=_ambiente_processo_novo(),
+        capture_output=True, text=True, timeout=60)
+    if resultado.returncode != 0:
+        raise ValueError(
+            "o arquivo baixado nao abriu no autoteste "
+            f"(codigo {resultado.returncode})")
+
+def _esperar_novo_no_ar(processo, versao_esperada, limite=30):
+    """Espera o processo novo responder /api/estado na versao nova."""
+    fim = time.time() + limite
+    while time.time() < fim:
+        if processo.poll() is not None:
+            return False
+        try:
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:{PORT}/api/estado",
+                    timeout=2) as resposta:
+                dados = json.loads(resposta.read().decode("utf-8"))
+            if str(dados.get("versao")) == str(versao_esperada):
+                return True
+        except Exception:
+            pass
+        time.sleep(0.5)
+    return False
+
 def _limpar_exe_antigo():
     # Sobra da atualizacao anterior (o processo antigo ja saiu).
     for _ in range(10):
@@ -226,9 +290,13 @@ def aplicar_atualizacao():
                 if f.read(2) != b"MZ":
                     raise ValueError("arquivo baixado nao e um executavel")
             _marcar_etapa("aplicando", 100,
+                          "Conferindo a nova versão antes de aplicar…")
+            _autoteste_exe(novo)
+            _marcar_etapa("aplicando", 100,
                           "Aplicando por cima da versão atual…")
             # Troca por cima: o executavel em uso pode ser renomeado no
             # Windows; o novo assume o mesmo nome e caminho de sempre.
+            # O antigo fica guardado ate o novo provar que abriu.
             antigo.unlink(missing_ok=True)
             os.replace(atual, antigo)
             try:
@@ -238,15 +306,38 @@ def aplicar_atualizacao():
                 raise
             _marcar_etapa("reiniciando", 100,
                           "Reiniciando o Omn9 já atualizado…")
-            ambiente = dict(os.environ)
-            ambiente["OMN9_AGUARDAR_PORTA"] = "1"
-            subprocess.Popen([str(atual), "--atualizado"], cwd=str(atual.parent),
-                             close_fds=True, env=ambiente)
-            # O novo espera a porta liberar (OMN9_AGUARDAR_PORTA);
-            # este processo sai ja, sem segurar a porta 8199 -- era
-            # essa corrida que fazia a atualizacao "nao mudar nada":
-            # o processo novo morria ao tentar abrir na porta ocupada.
-            time.sleep(0.4)
+            # Libera a porta antes de lancar o novo, para conferir de
+            # verdade que ele subiu na versao nova; se nao subir,
+            # rollback automatico para o antigo e relanca ele.
+            servidor = _servidor_http_ref[0]
+            if servidor is not None:
+                try:
+                    servidor.shutdown()
+                    servidor.server_close()
+                except Exception:
+                    pass
+            processo = subprocess.Popen(
+                [str(atual), "--atualizado"], cwd=str(atual.parent),
+                close_fds=True,
+                env=_ambiente_processo_novo({"OMN9_AGUARDAR_PORTA": "1"}))
+            if _esperar_novo_no_ar(processo, estado["versao"]):
+                # Novo no ar e conferido: este processo sai e o
+                # Omn9.antigo.exe e limpo na proxima abertura.
+                os._exit(0)
+            # Rollback: mata o novo que nao abriu, restaura o antigo
+            # no caminho de sempre e relanca ele (ambiente limpo).
+            try:
+                processo.kill()
+            except Exception:
+                pass
+            quebrado = atual.parent / "Omn9.quebrado.exe"
+            quebrado.unlink(missing_ok=True)
+            os.replace(atual, quebrado)
+            os.replace(antigo, atual)
+            subprocess.Popen([str(atual), "--bandeja"],
+                             cwd=str(atual.parent), close_fds=True,
+                             env=_ambiente_processo_novo())
+            quebrado.unlink(missing_ok=True)
             os._exit(0)
         except Exception as erro:
             with _atualizacao_lock:
@@ -6120,6 +6211,7 @@ def iniciar():
                 raise
             time.sleep(0.4)  # processo antigo ainda saindo
     # Conexoes keep-alive nao podem segurar o processo ao sair.
+    _servidor_http_ref[0] = servidor_http
     servidor_http.daemon_threads = True
     servidor_http.block_on_close = False
     print("Omn9 rodando.")
@@ -6182,4 +6274,14 @@ def iniciar():
         servidor_http.serve_forever()
 
 if __name__ == "__main__":
+    if "--autoteste-atualizacao" in sys.argv:
+        # Abertura de prova da atualizacao: extracao onefile e imports
+        # pesados precisam funcionar; nao sobe servidor nem bandeja.
+        import tkinter  # noqa: F401
+        try:
+            import webview  # noqa: F401
+        except Exception:
+            pass
+        print(VERSAO)
+        raise SystemExit(0)
     iniciar()

@@ -3,6 +3,21 @@
     "atual": true,
     "data": "18/12/2026",
     "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.exe"
+    },
+    "novidades": [
+      "Correção urgente da atualização no Windows: a troca de versão não quebra mais a instalação (o programa novo herdava a pasta temporária do antigo e não abria)",
+      "Antes de aplicar, o Omn9 testa a versão baixada; depois da troca, confere que ela abriu de verdade e, se algo falhar, volta sozinho para a versão anterior",
+      "Quem ficou com a atualização quebrada: baixe o instalador da 1.9.1 e instale por cima uma vez; atalhos e pareamento ficam guardados"
+    ],
+    "versao": "1.9.1"
+  },
+  {
+    "atual": false,
+    "data": "18/12/2026",
+    "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk",
       "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe",
       "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.exe"
