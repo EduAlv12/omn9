@@ -11,8 +11,23 @@ from urllib.parse import urlparse, parse_qs, unquote
 # enviados) ficam ao lado do Omn9.exe, e os recursos empacotados
 # (logo, icones padrao) sao lidos de sys._MEIPASS.
 CONGELADO = bool(getattr(sys, "frozen", False))
-BASE = (Path(sys.executable).resolve().parent if CONGELADO
-        else Path(__file__).resolve().parent)
+_PASTA_EXE = (Path(sys.executable).resolve().parent if CONGELADO
+              else Path(__file__).resolve().parent)
+def _pasta_dados():
+    # Instalado: dados em %APPDATA%\Omn9 (sobrevivem a atualizar/
+    # desinstalar o programa). Portatil antigo com dados ao lado do
+    # .exe continua usando a pasta ao lado, sem perder nada.
+    if CONGELADO and os.name == "nt":
+        if (_PASTA_EXE / "atalhos.json").exists() or \
+                (_PASTA_EXE / ".omn9-aparelhos.json").exists():
+            return _PASTA_EXE
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            pasta = Path(appdata) / "Omn9"
+            pasta.mkdir(parents=True, exist_ok=True)
+            return pasta
+    return _PASTA_EXE
+BASE = _pasta_dados()
 RECURSOS = Path(getattr(sys, "_MEIPASS", BASE))
 CONFIG = BASE / "atalhos.json"
 ICONS_DIR = BASE / "icons"
@@ -26,7 +41,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.7.0"
+VERSAO = "1.8.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -158,7 +173,7 @@ def _limpar_exe_antigo():
     # Sobra da atualizacao anterior (o processo antigo ja saiu).
     for _ in range(10):
         try:
-            (BASE / "Omn9.antigo.exe").unlink(missing_ok=True)
+            (_PASTA_EXE / "Omn9.antigo.exe").unlink(missing_ok=True)
             return
         except OSError:
             time.sleep(2)
@@ -185,8 +200,8 @@ def aplicar_atualizacao():
                             mensagem="Baixando a nova versão…")
     def _trabalho():
         atual = Path(sys.executable).resolve()
-        novo = BASE / "Omn9.novo.exe"
-        antigo = BASE / "Omn9.antigo.exe"
+        novo = atual.parent / "Omn9.novo.exe"
+        antigo = atual.parent / "Omn9.antigo.exe"
         try:
             pedido = urllib.request.Request(estado["urlExe"], headers={
                 "User-Agent": f"Omn9/{VERSAO}"})
@@ -225,7 +240,7 @@ def aplicar_atualizacao():
                           "Reiniciando o Omn9 já atualizado…")
             ambiente = dict(os.environ)
             ambiente["OMN9_AGUARDAR_PORTA"] = "1"
-            subprocess.Popen([str(atual), "--atualizado"], cwd=str(BASE),
+            subprocess.Popen([str(atual), "--atualizado"], cwd=str(atual.parent),
                              close_fds=True, env=ambiente)
             # O novo espera a porta liberar (OMN9_AGUARDAR_PORTA);
             # este processo sai ja, sem segurar a porta 8199 -- era
@@ -5423,6 +5438,55 @@ def _rodar_janela_pareamento(fila, pronta):
                 _janela_thread = None
                 _janela_ok = False
 
+
+# ---------- janela nativa do painel (pywebview/WebView2) ----------
+# O Omn9 e um aplicativo: abrir mostra a janela dele, com a mesma
+# interface Maré baixa servida localmente embutida -- nunca o
+# navegador externo. Fechar a janela mantem o Omn9 na bandeja.
+_painel_lock = threading.Lock()
+_painel_janela = None
+_painel_thread = None
+
+def mostrar_janela_painel(sufixo=""):
+    global _painel_janela, _painel_thread
+    url = f"http://127.0.0.1:{PORT}/{sufixo}"
+    with _painel_lock:
+        if _painel_janela is not None:
+            try:
+                _painel_janela.load_url(url)
+                _painel_janela.show()
+                return True
+            except Exception:
+                _painel_janela = None
+        if _painel_thread is not None and _painel_thread.is_alive():
+            return True
+        pronta = threading.Event()
+        resultado = {}
+        def _rodar():
+            global _painel_janela
+            try:
+                import webview
+                janela = webview.create_window(
+                    "Omn9", url, width=1180, height=760,
+                    min_size=(860, 560))
+                with _painel_lock:
+                    _painel_janela = janela
+                resultado["ok"] = True
+                pronta.set()
+                webview.start(gui="edgechromium")
+            except Exception as erro:
+                resultado["ok"] = False
+                resultado["erro"] = str(erro)
+                pronta.set()
+            finally:
+                with _painel_lock:
+                    _painel_janela = None
+        _painel_thread = threading.Thread(
+            target=_rodar, daemon=True, name="omn9-janela-painel")
+        _painel_thread.start()
+    pronta.wait(timeout=20)
+    return bool(resultado.get("ok"))
+
 # ---------- bandeja do sistema + autostart (Windows, so ctypes) ----------
 # O .exe roda sem janela de console: servidor em thread + icone na
 # bandeja (Shell_NotifyIcon via ctypes, sem dependencia nova). Menu:
@@ -5442,7 +5506,7 @@ def _autostart_ativo():
 
 def _autostart_definir(ligar):
     import winreg
-    caminho = (f'"{sys.executable}"' if CONGELADO else
+    caminho = (f'"{sys.executable}" --bandeja' if CONGELADO else
                f'"{sys.executable}" "{Path(__file__).resolve()}" --bandeja')
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
             r"Software\Microsoft\Windows\CurrentVersion\Run",
@@ -5540,13 +5604,18 @@ def _rodar_bandeja(servidor_http):
         user32.MessageBoxW(None, texto, "Omn9", 0x40)
 
     def abrir_painel():
-        os.startfile(f"http://127.0.0.1:{PORT}")
+        # Janela propria do Omn9, nunca o navegador.
+        if not mostrar_janela_painel():
+            user32.MessageBoxW(None,
+                "Não consegui abrir a janela do Omn9. "
+                "O programa continua na bandeja; tente de novo.",
+                "Omn9", 0x30)
 
     def abrir_pareamento():
         # Janelinha nativa do programa, com QR; navegador so como
         # reserva se o tkinter nao estiver disponivel.
         if not mostrar_janela_pareamento():
-            os.startfile(f"http://127.0.0.1:{PORT}/?aparelhos=1")
+            mostrar_janela_painel("?aparelhos=1")
 
     def remover_icone(hwnd):
         nid = NOTIFYICONDATA()
@@ -5580,8 +5649,19 @@ def _rodar_bandeja(servidor_http):
         elif cmd == ID_AUTOSTART:
             _autostart_definir(not _autostart_ativo())
         elif cmd == ID_ATUALIZAR:
-            threading.Thread(target=lambda: verificar_atualizacao(
-                manual=True), daemon=True).start()
+            def _verificar_e_aplicar():
+                estado = verificar_atualizacao(manual=True)
+                if estado.get("disponivel") and estado.get("urlExe"):
+                    resposta = user32.MessageBoxW(None,
+                        f"Omn9 {estado['versao']} disponível.\n\n"
+                        "Atualizar agora, por cima desta versão? "
+                        "O Omn9 baixa, fecha e reabre já atualizado. "
+                        "Atalhos e pareamento ficam.",
+                        "Atualização do Omn9", 0x24)  # Sim/Nao + pergunta
+                    if resposta == 6:  # IDYES
+                        aplicar_atualizacao()
+            threading.Thread(target=_verificar_e_aplicar,
+                             daemon=True).start()
         elif cmd == ID_ATUALIZACAO_AUTO:
             prefs = carregar_preferencias()
             prefs["verificarAtualizacoes"] = not prefs.get(
@@ -5702,6 +5782,11 @@ def iniciar():
             break
         except OSError:
             if time.time() >= limite_porta:
+                # Ja ha um Omn9 rodando: abre a janela dele e sai,
+                # em vez de erro ou segunda copia.
+                if IS_WINDOWS and CONGELADO:
+                    mostrar_janela_painel()
+                    return
                 raise
             time.sleep(0.4)  # processo antigo ainda saindo
     # Conexoes keep-alive nao podem segurar o processo ao sair.
@@ -5739,14 +5824,19 @@ def iniciar():
                     time.sleep(1.2)
                     try:
                         if not mostrar_janela_pareamento():
-                            os.startfile(
-                                f"http://127.0.0.1:{PORT}/?boasvindas=1")
+                            mostrar_janela_painel("?boasvindas=1")
                     except Exception:
                         pass
                 threading.Thread(target=_abrir_boas_vindas,
                                  daemon=True).start()
         except Exception:
             pass
+        if "--bandeja" not in sys.argv:
+            def _abrir_painel_inicial():
+                time.sleep(0.6)
+                mostrar_janela_painel()
+            threading.Thread(target=_abrir_painel_inicial,
+                             daemon=True).start()
         try:
             _rodar_bandeja(servidor_http)
         except Exception as erro:

@@ -982,7 +982,7 @@ main{display:block;position:relative}
     <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
     <p class="kicker">Versões</p>
     <h1>Baixe a versão que quiser</h1>
-    <p class="pagina-frase">A versão atual é a <strong>1.7 — use esta</strong>. As anteriores ficam recolhidas no fim da página, só para quem precisar voltar. Cada versão tem o arquivo .exe (o instalador do Windows) e o arquivo APK (o instalador do Android).</p>
+    <p class="pagina-frase">A versão atual é a <strong>1.8 — use esta</strong>. As anteriores ficam recolhidas no fim da página, só para quem precisar voltar. Cada versão tem o arquivo .exe (o instalador do Windows) e o arquivo APK (o instalador do Android).</p>
     </div>
   </section>
   <section class="secao" aria-label="Lista de versões">
@@ -990,7 +990,7 @@ main{display:block;position:relative}
       <p class="versoes-erro">Carregando as versões…</p>
     </div>
     <noscript>
-      <p class="versoes-erro">Versão atual: <strong>1.7 — use esta</strong> (17/12/2026). <a href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe" download>Baixar para Windows</a> (.exe, cerca de 12 MB, Windows 10/11) · <a href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk" download>Baixar para Android</a> (APK, cerca de 2 MB, Android 8 ou mais novo). PC e aparelho na mesma rede Wi-Fi, grátis e sem conta.</p>
+      <p class="versoes-erro">Versão atual: <strong>1.8 — use esta</strong> (18/12/2026). <a href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe" download>Baixar para Windows</a> (.exe, cerca de 12 MB, Windows 10/11) · <a href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk" download>Baixar para Android</a> (APK, cerca de 2 MB, Android 8 ou mais novo). PC e aparelho na mesma rede Wi-Fi, grátis e sem conta.</p>
     </noscript>
     <p class="nota">Não sabe como instalar? O <a href="como-funciona.html">tutorial completo</a> mostra o passo a passo, com ilustração dos avisos de segurança. Já tem o Omn9? Ele se atualiza sozinho, por cima da versão atual — não precisa baixar daqui.</p>
   </section>
@@ -1005,14 +1005,30 @@ main{display:block;position:relative}
     <a href="versoes.html" class="ativo" aria-current="page">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.7 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
-  <p>Feito por Eduardo · versão 1.7.</p>
+  <p>Omn9 1.8 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Feito por Eduardo · versão 1.8.</p>
   <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script>window.OMN9_VERSOES = [
     {
         "atual": true,
+        "data": "18/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
+            "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
+        },
+        "novidades": [
+            "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
+            "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
+            "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
+            "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
+        ],
+        "versao": "1.8"
+    },
+    {
+        "atual": false,
         "data": "17/12/2026",
         "downloads": {
             "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",

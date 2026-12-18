@@ -1,6 +1,22 @@
 [
     {
         "atual": true,
+        "data": "18/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
+            "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
+        },
+        "novidades": [
+            "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
+            "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
+            "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
+            "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
+        ],
+        "versao": "1.8"
+    },
+    {
+        "atual": false,
         "data": "17/12/2026",
         "downloads": {
             "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",

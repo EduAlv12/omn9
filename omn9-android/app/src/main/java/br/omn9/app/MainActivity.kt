@@ -1495,6 +1495,22 @@ class MainActivity : Activity() {
                 if (arquivo.length() < 100 * 1024) {
                     throw IllegalStateException("arquivo pequeno demais")
                 }
+                // Confere que e o Omn9 e versao mais nova antes de
+                // chamar o instalador: atualiza por cima, nunca vira
+                // outro aplicativo instalado.
+                val info = packageManager.getPackageArchiveInfo(
+                    arquivo.absolutePath, 0)
+                    ?: throw IllegalStateException("apk invalido")
+                if (info.packageName != packageName) {
+                    throw IllegalStateException("pacote diferente")
+                }
+                val codigoAtual = try {
+                    packageManager.getPackageInfo(packageName, 0)
+                        .longVersionCode
+                } catch (e: Exception) { 0L }
+                if (info.longVersionCode <= codigoAtual) {
+                    throw IllegalStateException("versao nao e mais nova")
+                }
                 handler.post { abrirInstalador(arquivo) }
             } catch (e: Exception) {
                 handler.post {
@@ -1549,8 +1565,8 @@ class MainActivity : Activity() {
             startActivity(intent)
         } catch (e: Exception) {
             Toast.makeText(this,
-                "Não consegui abrir o instalador. Baixe pelo site " +
-                    "do Omn9 e instale por cima, sem desinstalar — " +
+                "Não consegui abrir o instalador. Toque em " +
+                    "Verificar atualizações de novo — " +
                     "atalhos e pareamento ficam.",
                 Toast.LENGTH_LONG).show()
         }
