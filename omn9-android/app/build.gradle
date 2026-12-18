@@ -9,8 +9,8 @@ android {
         applicationId 'br.omn9.app'
         minSdk 26
         targetSdk 34
-        versionCode 14
-        versionName '2.0.1'
+        versionCode 15
+        versionName '2.0.2'
     }
     signingConfigs {
         // Atualizacao POR CIMA exige a MESMA assinatura em todas as
@@ -35,7 +35,8 @@ android {
     kotlinOptions { jvmTarget = '17' }
 }
 dependencies {
-    implementation 'androidx.core:core-ktx:1.13.1'
+    // Sem androidx.core (2.0.2): nenhum inicializador de biblioteca
+    // (startup/profileinstaller) roda antes da primeira tela.
     // Leitura do QR code de pareamento com a camera (ZXing embutido).
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 }

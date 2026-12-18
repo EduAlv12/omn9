@@ -45,7 +45,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.integration.android.IntentIntegrator
-import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -205,6 +204,9 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Primeira coisa (2.0.2): rede de seguranca para erro fora
+        // deste try/catch (thread de fundo, ciclo de vida).
+        RedeDeSeguranca.instalar(this)
         super.onCreate(savedInstanceState)
         // Abertura blindada (2.0.1): nenhum dado antigo, recurso ou
         // desenho pode derrubar o app na abertura. Se algo falhar,
@@ -271,7 +273,9 @@ class MainActivity : Activity() {
         mare = mareDoDia()
 
         telaConexao = montarTelaConexao()
-        telaAguardando = montarTelaAguardando()
+        // Tela de aguardando so e montada quando um pedido acontece:
+        // menos trabalho (e menos risco) na abertura.
+        telaAguardando = ScrollView(this)
         fundoMare = FundoMareView(this)
         suportePainel = FrameLayout(this)
         suportePainel.visibility = View.GONE
@@ -295,7 +299,11 @@ class MainActivity : Activity() {
         telaCheia()
         agendarViradaDaMare()
 
-        verificarAtualizacao(manual = false)
+        // Atualizacao so depois da primeira tela de pe (2.0.2):
+        // nada de rede compete com a abertura.
+        handler.postDelayed(
+            { runCatching { verificarAtualizacao(manual = false) } },
+            2500)
         val endereco = prefTexto("endereco", null)
         val credencial = prefTexto("credencial", "") ?: ""
         if (endereco != null && credencial.isNotEmpty()) {
@@ -512,8 +520,10 @@ class MainActivity : Activity() {
 
     private val relogioMare = object : Runnable {
         override fun run() {
-            aplicarMareSeMudou()
-            agendarViradaDaMare()
+            runCatching {
+                aplicarMareSeMudou()
+                agendarViradaDaMare()
+            }.onFailure { Log.e("Omn9", "Virada da mare falhou", it) }
         }
     }
 
@@ -554,10 +564,12 @@ class MainActivity : Activity() {
         var ativo: Boolean = true
         private val tique = object : Runnable {
             override fun run() {
-                if (!ativo || visibility != View.VISIBLE) return
-                fase = (fase + 0.0056f) % 1f
-                invalidate()
-                handler.postDelayed(this, 90)
+                runCatching {
+                    if (!ativo || visibility != View.VISIBLE) return
+                    fase = (fase + 0.0056f) % 1f
+                    invalidate()
+                    handler.postDelayed(this, 90)
+                }
             }
         }
 
@@ -1147,11 +1159,13 @@ class MainActivity : Activity() {
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
             addUpdateListener {
+              runCatching {
                 val v = it.animatedValue as Float
                 pontoStatus.alpha = v
                 val escala = 0.8f + v * 0.35f
                 pontoStatus.scaleX = escala
                 pontoStatus.scaleY = escala
+              }
             }
             start()
         }
@@ -1534,6 +1548,15 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarAguardando() {
+        if (!::aguardandoTitulo.isInitialized) {
+            val nova = montarTelaAguardando()
+            val pai = telaAguardando.parent as? FrameLayout
+            pai?.removeView(telaAguardando)
+            telaAguardando = nova
+            pai?.addView(nova, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT))
+        }
         telaAtual = Tela.AGUARDANDO
         telaConexao.visibility = View.GONE
         suportePainel.visibility = View.GONE
@@ -2098,6 +2121,7 @@ class MainActivity : Activity() {
         }
         val dialogo = construtor.create()
         dialogo.setOnShowListener {
+          runCatching {
             dialogo.window?.setBackgroundDrawable(
                 formaSeixo(30).apply {
                     setColor(mare.cartao)
@@ -2127,9 +2151,11 @@ class MainActivity : Activity() {
                 setTextColor(mare.suave)
                 isAllCaps = false
             }
+          }.onFailure { Log.e("Omn9", "Mostrar dialogo falhou", it) }
         }
         dialogoAtual = dialogo
         dialogo.setOnDismissListener {
+          runCatching {
             if (dialogoAtual === dialogo) dialogoAtual = null
             // Só limpa se nenhum diálogo mais novo abriu no lugar
             // (o aviso de fechamento chega depois, via Handler).
@@ -2137,6 +2163,7 @@ class MainActivity : Activity() {
                 limparRecolorirPrefixo("dialogo")
             }
             aoFechar?.invoke()
+          }
         }
         dialogo.show()
         return dialogo
@@ -2309,9 +2336,12 @@ class MainActivity : Activity() {
                             "Você já está na versão mais recente ($atual).")
                     }
                 }
-            } catch (e: Exception) {
+            } catch (t: Throwable) {
+                Log.e("Omn9", "Verificar atualizacao falhou", t)
                 if (manual) handler.post {
-                    aviso("Não consegui verificar. Confira a internet.")
+                    runCatching {
+                        aviso("Não consegui verificar. Confira a internet.")
+                    }
                 }
             }
         }
@@ -2407,8 +2437,7 @@ class MainActivity : Activity() {
             return
         }
         try {
-            val uri = FileProvider.getUriForFile(
-                this, "br.omn9.app.fileprovider", arquivo)
+            val uri = ProvedorAtualizacao.uriPara(arquivo)
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri,
                     "application/vnd.android.package-archive")
@@ -2513,10 +2542,11 @@ class MainActivity : Activity() {
      */
     internal fun descobrirPcs(): List<PcAchado> {
         val achados = linkedMapOf<String, PcAchado>()
-        val wifi = applicationContext
-            .getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val lock = wifi.createMulticastLock("omn9-descoberta")
+        var lock: WifiManager.MulticastLock? = null
         try {
+            val wifi = applicationContext
+                .getSystemService(Context.WIFI_SERVICE) as WifiManager
+            lock = wifi.createMulticastLock("omn9-descoberta")
             lock.setReferenceCounted(false); lock.acquire()
             DatagramSocket().use { sock ->
                 sock.broadcast = true
@@ -2553,10 +2583,12 @@ class MainActivity : Activity() {
                     }
                 }
             }
-        } catch (e: Exception) {
-            // Sem resposta: lista vazia, quem chamou avisa.
+        } catch (t: Throwable) {
+            // Sem resposta (ou sem Wi-Fi): lista vazia, quem chamou
+            // avisa. Nunca derruba o app (2.0.2).
+            Log.e("Omn9", "Descoberta de PCs falhou", t)
         } finally {
-            runCatching { if (lock.isHeld) lock.release() }
+            runCatching { if (lock?.isHeld == true) lock.release() }
         }
         return achados.values.toList()
     }
@@ -2573,9 +2605,11 @@ class MainActivity : Activity() {
             listaPcs.addView(esqueleto)
         }
         thread {
+          try {
             val lista = descobrirPcs()
             buscando = false
             runOnUiThread {
+              runCatching {
                 if (telaAtual != Tela.CONEXAO) return@runOnUiThread
                 listaPcs.removeAllViews()
                 if (lista.isEmpty()) {
@@ -2595,7 +2629,12 @@ class MainActivity : Activity() {
                         listaPcs.addView(cartao)
                     }
                 }
+              }.onFailure { Log.e("Omn9", "Mostrar PCs falhou", it) }
             }
+          } catch (t: Throwable) {
+            buscando = false
+            Log.e("Omn9", "Buscar na rede falhou", t)
+          }
         }
     }
 
@@ -2673,9 +2712,9 @@ class MainActivity : Activity() {
                     return@runOnUiThread
                 }
                 solicitacaoAtual = Triple(pc.endereco, idFinal, nonce)
+                mostrarAguardando()
                 aguardandoTitulo.text = "Aguardando aprovação em ${pc.nome}"
                 aguardandoCodigo.text = conferencia
-                mostrarAguardando()
                 animarPontos(geracao, 0)
                 acompanharSolicitacao(pc, idFinal, nonce, geracao,
                     System.currentTimeMillis() + 130_000)
@@ -2868,6 +2907,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        runCatching { aoRetomar() }
+            .onFailure { Log.e("Omn9", "onResume falhou", it) }
+    }
+
+    private fun aoRetomar() {
+        runCatching { pulsoStatus?.resume() }
         aplicarMareSeMudou()
         agendarViradaDaMare()
         if (::fundoMare.isInitialized) {
@@ -2890,8 +2935,11 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        pararBatimento()
-        if (::fundoMare.isInitialized) fundoMare.ativo = false
+        runCatching {
+            pararBatimento()
+            pulsoStatus?.pause()
+            if (::fundoMare.isInitialized) fundoMare.ativo = false
+        }
         super.onPause()
     }
 
@@ -2900,6 +2948,11 @@ class MainActivity : Activity() {
      *  pareamento, aba atual, modo de edição nem posição. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        runCatching { aoMudarConfiguracao() }
+            .onFailure { Log.e("Omn9", "Girar falhou", it) }
+    }
+
+    private fun aoMudarConfiguracao() {
         aplicarMareSeMudou()
         agendarViradaDaMare()
         if (::colunaConexao.isInitialized) {
@@ -2922,7 +2975,7 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) telaCheia()
+        if (hasFocus) runCatching { telaCheia() }
     }
 
     @Suppress("DEPRECATION")
