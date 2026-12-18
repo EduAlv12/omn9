@@ -3,7 +3,11 @@
      a mesma placa clara das telas do app, para a tinta marrom do
      logo ler bem em qualquer hora. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#F6E0C6" />
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#F6E0C6" />
+        </shape>
+    </item>
     <item
         android:width="240dp"
         android:height="97dp"
