@@ -3,6 +3,20 @@
     "atual": true,
     "data": "18/12/2026",
     "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.exe"
+    },
+    "novidades": [
+      "Android nativo por inteiro: grade, edição e configurações próprias do aplicativo, sem página web dentro do app",
+      "Maré pelo horário em todo o aplicativo, tela inicial limpa focada nos atalhos e grade proporcional em celular e tablet",
+      "Janela do Windows redimensionável de verdade; controles no topo da página, sem sobrepor os atalhos"
+    ],
+    "versao": "2.0"
+  },
+  {
+    "data": "18/12/2026",
+    "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.apk",
       "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9-Instalador.exe",
       "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.exe"
@@ -15,7 +29,6 @@
     "versao": "1.9.1"
   },
   {
-    "atual": false,
     "data": "18/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk",
@@ -39,7 +52,6 @@
     "versao": "1.9"
   },
   {
-    "atual": false,
     "data": "18/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
@@ -55,7 +67,6 @@
     "versao": "1.8"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
@@ -73,7 +84,6 @@
     "versao": "1.7"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
@@ -88,7 +98,6 @@
     "versao": "1.6"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
@@ -103,7 +112,6 @@
     "versao": "1.5"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
@@ -118,7 +126,6 @@
     "versao": "1.4"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
@@ -133,7 +140,6 @@
     "versao": "1.3"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
@@ -148,7 +154,6 @@
     "versao": "1.2"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
@@ -162,7 +167,6 @@
     "versao": "1.1"
   },
   {
-    "atual": false,
     "data": "17/12/2026",
     "downloads": {
       "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",

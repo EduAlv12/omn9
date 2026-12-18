@@ -11,12 +11,12 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.9.1-234f43?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9-Instalador.exe)** ·
-**[Windows portátil, sem instalar](https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.9.1/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9-Instalador.exe)** ·
+**[Windows portátil, sem instalar](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v2.0/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -33,14 +33,14 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
 
-## Novidade na 1.9.1 — atualização corrigida
+## Novidade na 2.0 — Android nativo por inteiro
 
-A **1.9.1** corrige a atualização automática no Windows, que podia
-quebrar a instalação ao trocar de versão. Agora o Omn9 testa a
-versão baixada antes de aplicar, confere que ela abriu e volta
-sozinho para a anterior se algo falhar. Quem ficou com a
-atualização quebrada instala o instalador da 1.9.1 por cima uma
-vez, sem perder atalhos nem pareamento.
+A **2.0** reescreve o aplicativo Android como aplicativo próprio:
+grade de atalhos, edição e configurações nativas, sem página web
+dentro do app. A maré pelo horário vale para o aplicativo inteiro,
+a tela inicial ficou limpa e focada nos atalhos, e a janela do
+Windows redimensiona de verdade, com os controles no topo da página.
+
 
 ## Novidade na 1.9 — temas e pedras de verdade 🌊
 
@@ -171,7 +171,7 @@ guardada no seu próprio computador.
 ## Estado do projeto
 
 O Omn9 está em desenvolvimento ativo e já pode ser usado no dia a dia.
-A versão atual é a **1.9.1**, com a identidade Maré baixa, as marés
+A versão atual é a **2.0**, com a identidade Maré baixa, as marés
 do dia e temas para escolher no site; as versões
 anteriores continuam disponíveis na
 [página de versões](https://github.com/EduAlv12/omn9/releases), para baixar

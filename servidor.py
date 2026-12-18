@@ -41,7 +41,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.9.1"
+VERSAO = "2.0.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -2770,13 +2770,16 @@ max-height:calc(100vh - 24px)}
 #toast{bottom:18px;width:max-content}}
 
 /* ================================================================
-   v1.9 — janela que cabe em qualquer tela, controles sempre no
-   topo e teclas como pedras lisas sobre areia molhada.
+   v1.9 — janela que cabe em qualquer tela, controles no topo da
+   pagina e teclas como pedras lisas sobre areia molhada.
+   Correcao pos-1.9.1 (relatorio do Eduardo): "tudo no topo" e o
+   topo DA PAGINA, em fluxo normal -- nenhuma barra gruda nem
+   sobrepoe os atalhos ao rolar. So toast/modal/menu (temporarios)
+   continuam flutuantes.
    ================================================================ */
-:root{--largura-max:1220px;--altura-topo:92px}
-header{position:sticky;top:0;z-index:55;align-items:center;
+:root{--largura-max:1220px}
+header{position:static;align-items:center;
 max-width:var(--largura-max);padding:14px 30px 10px}
-body.modo-edicao header{position:static}
 .brand{padding:10px 18px 9px;min-width:0}
 header img.logo-img{height:42px}
 .onda-logo{width:132px;margin-top:5px}
@@ -2784,16 +2787,17 @@ header img.logo-img{height:42px}
 #modo-titulo{margin-top:4px}#modo-nome{font-size:24px}
 main{max-width:var(--largura-max);padding-top:10px}
 img{max-width:100%}button{min-width:0}
-/* abas do painel grudadas sob o topo: trocar de pagina sem rolar */
-#ferramentas-painel{position:sticky;top:var(--altura-topo);z-index:45;
+/* abas do painel no topo da pagina, acima da grade, sem sobrepor */
+#ferramentas-painel{position:static;
 margin:4px 0 14px;padding:6px 10px;
 background:linear-gradient(165deg,var(--sup),var(--sup2));
 border:1px solid var(--linha);border-radius:26px 26px 14px 14px;
 box-shadow:var(--sombra-pedra)}
 #ferramentas-painel .abas{padding:2px 2px 4px}
-/* editor: TODOS os controles numa barra grudada no topo, nada
-   abaixo dos atalhos. Uma acao principal (Novo), o resto em chips. */
-.editor-topo{position:sticky;top:8px;z-index:45;margin:6px 0 16px;
+/* editor: TODOS os controles no topo da pagina, antes da grade e
+   nada abaixo dos atalhos -- em fluxo normal, sem sobrepor ao
+   rolar. Uma acao principal (Novo), o resto em chips. */
+.editor-topo{position:static;margin:6px 0 16px;
 padding:12px 14px;background:linear-gradient(165deg,var(--sup),var(--sup2));
 border:1px solid var(--linha);border-radius:28px 22px 30px 20px;
 box-shadow:var(--sombra)}
@@ -2815,9 +2819,9 @@ border-radius:999px 999px 999px 8px}
 .menu-editor button:hover{border-color:var(--link);color:var(--link)}
 .editor-topo .dica-topo{flex:1 1 220px;margin:0;color:var(--sec);
 font-size:13px;font-weight:650;line-height:1.4}
-/* passos de formulario: voltar + titulo grudados */
+/* passos de formulario: voltar + titulo no topo, sem sobrepor */
 .ed{overflow:visible;max-width:1020px;margin-left:auto;margin-right:auto}
-.passos{position:sticky;top:8px;z-index:30;padding:8px 10px;
+.passos{position:static;padding:8px 10px;
 background:linear-gradient(165deg,var(--sup),var(--sup2));
 border:1px solid var(--linha);border-radius:20px 20px 20px 8px;
 box-shadow:var(--sombra-pedra)}
@@ -2934,7 +2938,7 @@ header img.logo-img{height:36px;max-width:52vw}
 .topo-acoes{gap:7px;padding-top:0}
 #btnEdit{padding:9px 13px}
 .conexao{padding:8px 11px}
-.editor-topo{top:6px;padding:10px;border-radius:24px 18px 26px 16px}
+.editor-topo{padding:10px;border-radius:24px 18px 26px 16px}
 .editor-topo .acoes-primarias{flex:1 1 100%}
 .editor-topo .busca-wrap{flex:1 1 100%}
 .menu-editor button{flex-basis:30%;font-size:12.5px;padding:8px 8px}
@@ -3156,13 +3160,8 @@ modo==='escuro'?'Maré da noite':'Maré baixa')}
 function alternarTema(){definirTema(
 document.documentElement.dataset.tema==='claro'?'escuro':'claro')}
 aplicarTema(modoTema());
-/* altura real do cabecalho: a barra de abas gruda logo abaixo dele */
-function medirTopo(){const h=document.querySelector('header');
-if(h)document.documentElement.style.setProperty(
-'--altura-topo',(h.offsetHeight+2)+'px')}
-medirTopo();addEventListener('resize',medirTopo);
-if(window.ResizeObserver)new ResizeObserver(medirTopo)
-.observe(document.querySelector('header'));
+/* controles no topo da pagina em fluxo normal: nenhuma barra
+   gruda sobre os atalhos, entao nao ha altura de topo a medir. */
 /* vira a mare na hora exata da faixa (5/12/17/20/0), sem recarregar;
    o intervalo de 30s e rede de seguranca (relogio do aparelho mudou,
    aba dormiu). Tudo so troca atributos/variaveis: custo minimo. */
@@ -5548,7 +5547,11 @@ def _rodar_janela_pareamento(fila, pronta):
         raiz = tk.Tk()
         raiz.title("Omn9 — parear aparelho")
         raiz.configure(bg=FUNDO)
-        raiz.resizable(False, False)
+        # Redimensionavel como qualquer janela do Windows (relatorio
+        # do Eduardo: a janela do Omn9 nao redimensionava). O minimo
+        # so evita espremer o QR/codigo ate sumirem.
+        raiz.resizable(True, True)
+        raiz.minsize(480, 420)
         try:
             ico = RECURSOS / "omn9.ico"
             if ico.exists():
@@ -5826,46 +5829,176 @@ def _rodar_janela_pareamento(fila, pronta):
 # O Omn9 e um aplicativo: abrir mostra a janela dele, com a mesma
 # interface Maré baixa servida localmente embutida -- nunca o
 # navegador externo. Fechar a janela mantem o Omn9 na bandeja.
+#
+# Correcao pos-1.9.1 (Eduardo: "a janela ainda nao redimensiona").
+# Diagnostico no codigo da 1.9.1: nao era min_size igual ao inicial
+# (640x440 contra ~1100x670 em 1366x768) nem frameless (padrao
+# desligado, nunca ligado). O que travava na pratica era a soma de:
+# (1) tamanho inicial de 92% da altura util -- em 1366x768 a borda
+# de baixo nascia a ~29px da barra de tarefas e a janela parecia
+# maximizada/fixa, sem folga para pegar a borda; (2) largura/altura
+# do pywebview sao pixels LOGICOS, mas a area util lida via ctypes
+# pode vir em pixels fisicos com escala do Windows acima de 100%,
+# empurrando as bordas para fora da area util; (3) os parametros
+# que decidem a moldura (frameless/easy_drag/maximized) ficavam nos
+# padroes implicitos da biblioteca, sem nenhuma garantia nativa; e
+# (4) a janelinha tkinter de pareamento -- a primeira que aparece
+# -- era resizable(False, False) de verdade (corrigida acima).
+# A correcao e em camadas: inicial com folga (max. 88% da area
+# util, teto 1100x760), minimo bem menor (420x520), parametros
+# explicitos com moldura nativa, e apos mostrar, garantia via
+# Win32 do estilo redimensionavel (WS_THICKFRAME + botoes de
+# minimizar/maximizar) com a janela recolhida para dentro da area
+# util se tiver nascido maior que ela ou com borda fora.
 _painel_lock = threading.Lock()
 _painel_janela = None
 _painel_thread = None
 
+def _area_util_tela():
+    """(esquerda, topo, largura, altura) da area util (sem a barra
+    de tarefas) ou None fora do Windows/sem leitura."""
+    if not IS_WINDOWS:
+        return None
+    try:
+        class _RECT(ctypes.Structure):
+            _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
+                        ("right", ctypes.c_long),
+                        ("bottom", ctypes.c_long)]
+        rect = _RECT()
+        # SPI_GETWORKAREA = 0x0030: tela sem a barra de tarefas.
+        if ctypes.windll.user32.SystemParametersInfoW(
+                0x0030, 0, ctypes.byref(rect), 0):
+            largura = rect.right - rect.left
+            altura = rect.bottom - rect.top
+            if largura > 0 and altura > 0:
+                return rect.left, rect.top, largura, altura
+    except Exception:
+        pass
+    try:
+        largura = ctypes.windll.user32.GetSystemMetrics(0)
+        altura = ctypes.windll.user32.GetSystemMetrics(1)
+        if largura > 0 and altura > 0:
+            return 0, 0, largura, altura
+    except Exception:
+        pass
+    return None
+
 def _tamanho_janela_painel():
-    """Tamanho inicial proporcional a area util da tela (nunca maior
-    que ela): ate 1100x760, no maximo 92% da largura/altura uteis,
-    centrado. Minimo razoavel para redimensionar sem cortar o painel,
-    tambem limitado pela tela. Fora do Windows/sem leitura, 1100x720."""
-    largura_util = altura_util = None
-    esquerda = topo = 0
-    if IS_WINDOWS:
-        try:
-            class _RECT(ctypes.Structure):
-                _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
-                            ("right", ctypes.c_long),
-                            ("bottom", ctypes.c_long)]
-            rect = _RECT()
-            # SPI_GETWORKAREA = 0x0030: tela sem a barra de tarefas.
-            if ctypes.windll.user32.SystemParametersInfoW(
-                    0x0030, 0, ctypes.byref(rect), 0):
-                esquerda, topo = rect.left, rect.top
-                largura_util = rect.right - rect.left
-                altura_util = rect.bottom - rect.top
-        except Exception:
-            largura_util = altura_util = None
-        if not largura_util or not altura_util:
-            try:
-                largura_util = ctypes.windll.user32.GetSystemMetrics(0)
-                altura_util = ctypes.windll.user32.GetSystemMetrics(1)
-            except Exception:
-                largura_util = altura_util = None
-    if not largura_util or not altura_util:
-        return 1100, 720, (640, 440), None, None
-    largura = max(320, min(1100, int(largura_util * 0.92)))
-    altura = max(320, min(760, int(altura_util * 0.92)))
-    minimo = (min(640, largura), min(440, altura))
+    """Tamanho inicial proporcional a area util, COM FOLGA para as
+    bordas ficarem pegaveis: ate 1100x760 e no maximo 88% da
+    largura/altura uteis, centrado. Minimo bem menor que o inicial
+    (420x520, encolhendo em tela pequena para nunca travar o
+    encolhimento). Fora do Windows/sem leitura, 1024x680."""
+    area = _area_util_tela()
+    if area is None:
+        return 1024, 680, (420, 520), None, None
+    esquerda, topo, largura_util, altura_util = area
+    largura = max(320, min(1100, int(largura_util * 0.88)))
+    altura = max(320, min(760, int(altura_util * 0.88)))
+    minimo = (min(420, max(280, largura - 80)),
+              min(520, max(320, altura - 80)))
     x = esquerda + max(0, (largura_util - largura) // 2)
     y = topo + max(0, (altura_util - altura) // 2)
     return largura, altura, minimo, x, y
+
+def _garantir_janela_redimensionavel(janela=None, ajustar_tamanho=False):
+    """Garantia nativa (Win32) de que a janela do painel tem moldura
+    do Windows arrastavel: WS_THICKFRAME + minimizar/maximizar +
+    legenda/menu de sistema, sem WS_POPUP. Com ajustar_tamanho,
+    tambem desfaz maximizacao inicial e recolhe a janela para
+    dentro da area util (max. 88%, margem de 8px) caso ela tenha
+    nascido maior que a tela ou com alguma borda fora -- o sintoma
+    de escala/DPI divergente entre ctypes e pywebview. Nunca levanta:
+    falhar aqui nao pode impedir a janela de abrir. Retorna True se
+    conseguiu falar com a janela."""
+    if not IS_WINDOWS:
+        return False
+    try:
+        user32 = ctypes.windll.user32
+        user32.FindWindowW.argtypes = [ctypes.c_wchar_p,
+                                       ctypes.c_wchar_p]
+        user32.FindWindowW.restype = ctypes.c_void_p
+        user32.GetWindowLongPtrW.argtypes = [ctypes.c_void_p,
+                                              ctypes.c_int]
+        user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+        user32.SetWindowLongPtrW.argtypes = [ctypes.c_void_p,
+                                              ctypes.c_int,
+                                              ctypes.c_ssize_t]
+        user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
+        user32.IsZoomed.argtypes = [ctypes.c_void_p]
+        user32.IsZoomed.restype = ctypes.c_int
+        user32.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        user32.ShowWindow.restype = ctypes.c_int
+        user32.GetWindowRect.argtypes = [ctypes.c_void_p,
+                                          ctypes.c_void_p]
+        user32.GetWindowRect.restype = ctypes.c_int
+        user32.SetWindowPos.argtypes = [ctypes.c_void_p,
+                                         ctypes.c_void_p,
+                                         ctypes.c_int, ctypes.c_int,
+                                         ctypes.c_int, ctypes.c_int,
+                                         ctypes.c_uint]
+        user32.SetWindowPos.restype = ctypes.c_int
+        hwnd = None
+        try:
+            handle = janela.native.Handle
+            hwnd = int(handle.ToInt64()) if hasattr(
+                handle, "ToInt64") else int(handle)
+        except Exception:
+            hwnd = None
+        if not hwnd:
+            hwnd = user32.FindWindowW(None, "Omn9")
+        if not hwnd:
+            return False
+        GWL_STYLE = -16
+        WS_POPUP = 0x80000000
+        WS_CAPTION = 0x00C00000
+        WS_SYSMENU = 0x00080000
+        WS_THICKFRAME = 0x00040000
+        WS_MINIMIZEBOX = 0x00020000
+        WS_MAXIMIZEBOX = 0x00010000
+        estilo = user32.GetWindowLongPtrW(hwnd, GWL_STYLE) & 0xFFFFFFFF
+        novo = (estilo | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+                | WS_MINIMIZEBOX | WS_MAXIMIZEBOX) & ~WS_POPUP
+        if novo != estilo:
+            user32.SetWindowLongPtrW(hwnd, GWL_STYLE, novo)
+        SWP_NOSIZE, SWP_NOMOVE = 0x0001, 0x0002
+        SWP_NOZORDER, SWP_FRAMECHANGED = 0x0004, 0x0020
+        SWP_SHOWWINDOW = 0x0040
+        if not ajustar_tamanho:
+            # So reaplica a moldura; nao mexe em tamanho/posicao que
+            # o usuario escolheu (ex.: maximizou de proposito).
+            user32.SetWindowPos(
+                hwnd, None, 0, 0, 0, 0,
+                SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER
+                | SWP_FRAMECHANGED)
+            return True
+        if user32.IsZoomed(hwnd):
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        class _RECT(ctypes.Structure):
+            _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
+                        ("right", ctypes.c_long),
+                        ("bottom", ctypes.c_long)]
+        rect = _RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+            return False
+        x, y = rect.left, rect.top
+        largura = rect.right - rect.left
+        altura = rect.bottom - rect.top
+        area = _area_util_tela()
+        if area is not None and largura > 0 and altura > 0:
+            esquerda, topo, largura_util, altura_util = area
+            largura = min(largura, int(largura_util * 0.88))
+            altura = min(altura, int(altura_util * 0.88))
+            x = min(max(x, esquerda + 8),
+                    esquerda + largura_util - largura - 8)
+            y = min(max(y, topo + 8),
+                    topo + altura_util - altura - 8)
+        user32.SetWindowPos(
+            hwnd, None, x, y, largura, altura,
+            SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW)
+        return True
+    except Exception:
+        return False
 
 def mostrar_janela_painel(sufixo=""):
     global _painel_janela, _painel_thread
@@ -5875,6 +6008,13 @@ def mostrar_janela_painel(sufixo=""):
             try:
                 _painel_janela.load_url(url)
                 _painel_janela.show()
+                # Segunda abertura foca a existente; reforca so a
+                # moldura redimensionavel, sem desfazer o tamanho
+                # que o usuario deixou.
+                janela_existente = _painel_janela
+                threading.Thread(
+                    target=_garantir_janela_redimensionavel,
+                    args=(janela_existente,), daemon=True).start()
                 return True
             except Exception:
                 _painel_janela = None
@@ -5887,11 +6027,46 @@ def mostrar_janela_painel(sufixo=""):
             try:
                 import webview
                 largura, altura, minimo, x, y = _tamanho_janela_painel()
-                janela = webview.create_window(
-                    "Omn9", url, width=largura, height=altura,
-                    min_size=minimo, resizable=True, x=x, y=y)
+                # Moldura nativa do Windows, explicita: sem frameless,
+                # sem easy_drag, sem nascer maximizada/tela cheia --
+                # bordas comuns, arrastaveis, com maximizar.
+                opcoes = dict(
+                    width=largura, height=altura, min_size=minimo,
+                    resizable=True, x=x, y=y, frameless=False,
+                    easy_drag=False, maximized=False, fullscreen=False,
+                    minimized=False, hidden=False, on_top=False,
+                    confirm_close=False, focus=True)
+                try:
+                    janela = webview.create_window("Omn9", url, **opcoes)
+                except TypeError:
+                    # pywebview antigo sem algum parametro: o essencial
+                    # (tamanho com folga, minimo menor, resizable) fica.
+                    janela = webview.create_window(
+                        "Omn9", url, width=largura, height=altura,
+                        min_size=minimo, resizable=True, x=x, y=y)
                 with _painel_lock:
                     _painel_janela = janela
+                ajustada = {"ok": False}
+                def _ao_mostrar(*_args):
+                    if _garantir_janela_redimensionavel(
+                            janela, ajustar_tamanho=True):
+                        ajustada["ok"] = True
+                try:
+                    janela.events.shown += _ao_mostrar
+                except Exception:
+                    pass
+                def _garantir_depois():
+                    # Rede de seguranca se o evento shown nao vier ou
+                    # o handle nativo demorar: tenta de novo, mas so
+                    # ajusta tamanho enquanto ninguem ajustou (nunca
+                    # desfaz um redimensionamento do usuario).
+                    for espera in (0.5, 1.5, 3.0):
+                        time.sleep(espera)
+                        if ajustada["ok"]:
+                            return
+                        _ao_mostrar()
+                threading.Thread(target=_garantir_depois,
+                                 daemon=True).start()
                 resultado["ok"] = True
                 pronta.set()
                 webview.start(gui="edgechromium")

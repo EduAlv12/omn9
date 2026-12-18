@@ -2,7 +2,6 @@ package br.omn9.app
 
 import android.Manifest
 import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -35,12 +34,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -51,6 +45,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.integration.android.IntentIntegrator
 import androidx.core.content.FileProvider
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.DatagramPacket
@@ -62,69 +57,120 @@ import java.util.Calendar
 import java.util.UUID
 import kotlin.concurrent.thread
 import kotlin.math.PI
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Omn9 Android: aplicativo de verdade, nao so o site.
+ * Omn9 Android 2.0: aplicativo nativo por inteiro.
+ *
+ * Sem WebView: conexão, pareamento, grade de atalhos, edição e
+ * configurações são telas Kotlin Views próprias, falando com o PC
+ * pela API do servidor (/api/estado, /api/config, /api/action,
+ * /api/programas, /api/desfazer). A grade guardada é a mesma do
+ * painel do PC — páginas/abas, posição livre na grade lógica de 6
+ * colunas, tamanho, ícone e cor — e salvar preserva campos que este
+ * app não conhece (o JSON lido é modificado só no necessário).
  *
  * Ao abrir sem PC pareado, busca o PC na rede sozinho (descoberta
- * UDP) e lista pelo nome: tocar num PC envia o pedido de conexao e o
- * dono aprova na janela do computador, conferindo um codigo de 4
- * digitos igual nos dois lados -- sem digitar nada. QR code (camera,
- * ZXing) e codigo de 6 digitos ficam em "Outras formas de conectar".
- * A credencial fica no SharedPreferences.
- * Pareado, abre o painel em tela cheia; nas proximas aberturas vai
- * direto ao painel e volta automatica para a tela de conexao se o PC
- * nao responder (sem erro feio de WebView). Trocar de PC e o "Sair"
- * dentro de Configuracoes do painel (injetado pelo app); nada fica
- * flutuando abaixo dos atalhos -- opcoes sempre no topo. A grade do
- * painel e recalculada aqui pela largura/altura em dp do aparelho
- * (celular retrato/paisagem e tablet) e aplicada via injecao de
- * CSS/JS no WebView, sem tocar no servidor do PC.
+ * UDP) e lista pelo nome: tocar num PC envia o pedido de conexão e
+ * o dono aprova na janela do computador, conferindo um código de 4
+ * dígitos igual nos dois lados — sem digitar nada. QR code (câmera,
+ * ZXing) e código de 6 dígitos ficam em "Outras formas de
+ * conectar". A credencial fica no SharedPreferences; pareado, abre
+ * direto na grade e reconecta sozinho se o IP do PC mudar.
+ * Opções sempre no topo da página, nunca abaixo dos atalhos.
+ *
+ * Arquivos: MainActivity (maré, conexão, pareamento, atualização,
+ * rede e estado), Painel (grade, edição, configurações), Icones
+ * (símbolos desenhados + cache de ícones do PC), Catalogo
+ * (funções prontas, cores, tamanhos).
  */
 class MainActivity : Activity() {
-    private lateinit var web: WebView
-    private lateinit var raiz: FrameLayout
-    private lateinit var telaConexao: ScrollView
-    private lateinit var btnSair: Button
-    private lateinit var status: TextView
-    private lateinit var listaPcs: LinearLayout
-    private lateinit var campoEndereco: EditText
-    private lateinit var campoCodigo: EditText
-    private lateinit var secaoOutrasFormas: LinearLayout
-    private lateinit var telaAguardando: ScrollView
-    private lateinit var aguardandoTitulo: TextView
-    private lateinit var aguardandoCodigo: TextView
-    private lateinit var aguardandoPontos: TextView
-    private lateinit var fundoMare: FundoMareView
-    private lateinit var colunaConexao: LinearLayout
-    private lateinit var colunaAguardando: LinearLayout
-    private lateinit var pontoStatus: View
+
+    internal enum class Tela { CONEXAO, AGUARDANDO, PAINEL }
+
+    // ---------- estrutura e telas fixas ----------
+    internal lateinit var raiz: FrameLayout
+    internal lateinit var fundoMare: FundoMareView
+    internal lateinit var telaConexao: ScrollView
+    internal lateinit var telaAguardando: ScrollView
+    /** Suporte onde o painel nativo é (re)desenhado (Painel.kt). */
+    internal lateinit var suportePainel: FrameLayout
+    internal lateinit var colunaConexao: LinearLayout
+    internal lateinit var colunaAguardando: LinearLayout
+    internal lateinit var status: TextView
+    internal lateinit var listaPcs: LinearLayout
+    internal lateinit var campoEndereco: EditText
+    internal lateinit var campoCodigo: EditText
+    internal lateinit var secaoOutrasFormas: LinearLayout
+    internal lateinit var aguardandoTitulo: TextView
+    internal lateinit var aguardandoCodigo: TextView
+    internal lateinit var aguardandoPontos: TextView
+    internal lateinit var pontoStatus: View
     private val selosMare = mutableListOf<TextView>()
     private val pontosAguardando = mutableListOf<View>()
-    private val recolorir = mutableListOf<() -> Unit>()
     private var pulsoStatus: ValueAnimator? = null
-    private var mare: Mare = mareDoDia()
+
+    // ---------- maré / tema ----------
+    internal var mare: Mare = mareDaFase("tarde")
+    /** "auto" (segue a hora), "baixa" (claro) ou "noite" (escuro). */
+    internal var modoTemaMare: String = "auto"
+    /**
+     * Pinturas que se refazem quando a fase da maré muda, por
+     * etiqueta: telas reconstruídas (painel, diálogo) limpam a sua
+     * etiqueta antes de redesenhar, para não acumular view morta.
+     */
+    private val recolorir = mutableListOf<Pair<String, () -> Unit>>()
+    internal var tagRecolorirAtual: String = "fixo"
+    /** Geração do diálogo aberto (fechar um não apaga o próximo). */
+    private var geracaoDialogo: Int = 0
+    /** Diálogo aberto agora (a janela recolore junto na virada). */
+    private var dialogoAtual: AlertDialog? = null
+
+    // ---------- estado geral ----------
+    internal val prefs by lazy { getSharedPreferences("omn9", Context.MODE_PRIVATE) }
+    internal val handler = Handler(Looper.getMainLooper())
+    internal var telaAtual: Tela = Tela.CONEXAO
     @Volatile private var solicitacaoGeracao = 0
     private var solicitacaoAtual: Triple<String, String, String>? = null
-    internal val prefs by lazy { getSharedPreferences("omn9", Context.MODE_PRIVATE) }
     @Volatile private var buscando = false
-    private var mostrandoPainel = false
-    private val handler = Handler(Looper.getMainLooper())
 
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    // ---------- estado do painel ----------
+    /** Endereço base do PC atual, ex.: http://192.168.0.10:8199 */
+    internal var enderecoAtual: String? = null
+    /** Config lida do PC (JSON cru: campos desconhecidos ficam). */
+    internal var cfg: JSONObject? = null
+    internal var podeEditar: Boolean = true
+    internal var nomePcAtual: String = ""
+    internal var versaoPc: String = ""
+    internal var paginaAtualId: String = "principal"
+    internal var modoEdicao: Boolean = false
+    internal var mostrandoConfig: Boolean = false
+    /** "carregando", "conectado", "sem" ou "reconectando". */
+    internal var estadoConexao: String = "carregando"
+    internal var ultimoCarregamento: Long = 0
+    /** Invalida respostas assíncronas de um painel que já saiu. */
+    @Volatile internal var geracaoPainel: Int = 0
+    @Volatile private var reconectando: Boolean = false
+    /** Ponto de conexão do topo do painel (atualizado sem redesenhar). */
+    internal var pontoConexaoPainel: View? = null
+    /** Rolagem da grade atual, para preservar posição ao redesenhar. */
+    internal var rolagemPainel: ScrollView? = null
+    /** Atalho selecionado no "mover tocando" do modo de edição. */
+    internal var selecionadoMoverId: String? = null
 
-    /** Largura/altura uteis em dp (janela do app, nao so a tela:
-     *  vale tambem em tela dividida). */
-    private fun larguraDp(): Float {
+    internal fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    internal fun dpF(v: Float): Float = v * resources.displayMetrics.density
+
+    /** Largura/altura úteis em dp (janela do app, não só a tela:
+     *  vale também em tela dividida). */
+    internal fun larguraDp(): Float {
         val config = resources.configuration
         return if (config.screenWidthDp > 0) config.screenWidthDp.toFloat()
         else resources.displayMetrics.widthPixels /
             resources.displayMetrics.density
     }
 
-    private fun alturaDp(): Float {
+    internal fun alturaDp(): Float {
         val config = resources.configuration
         return if (config.screenHeightDp > 0)
             config.screenHeightDp.toFloat()
@@ -132,71 +178,27 @@ class MainActivity : Activity() {
             resources.displayMetrics.density
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Tela acesa enquanto o painel esta aberto (controle de sofa).
+        // Tela acesa enquanto o painel está aberto (controle de sofá).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
-        web = WebView(this)
-        web.setBackgroundColor(mare.areia)
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.mediaPlaybackRequiresUserGesture = false
-        web.addJavascriptInterface(Ponte(this), "Omn9Android")
-        web.webChromeClient = WebChromeClient()
-        web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                if (mostrandoPainel) injetarAjustesPainel()
-            }
-
-            override fun onReceivedError(
-                view: WebView?, request: android.webkit.WebResourceRequest?,
-                error: android.webkit.WebResourceError?
-            ) {
-                // PC dormindo/IP mudou: tela de conexao bonita, sem o
-                // erro padrao do WebView, ja buscando na rede.
-                if (request?.isForMainFrame == true && mostrandoPainel) {
-                    // IP mudou ou PC reiniciou (ex.: apos atualizar):
-                    // procura o PC pareado na rede e reconecta sozinho,
-                    // sem apagar credencial nem pedir pareamento de novo.
-                    mostrarConexao("Reconectando ao seu PC…")
-                    buscarNaRede(reconectar = true)
-                }
-            }
-        }
+        CacheIcones.preparar(this)
+        modoTemaMare = prefs.getString("temaMare", "auto") ?: "auto"
+        paginaAtualId = prefs.getString("paginaAtual", "principal")
+            ?: "principal"
+        mare = mareDoDia()
 
         telaConexao = montarTelaConexao()
         telaAguardando = montarTelaAguardando()
         fundoMare = FundoMareView(this)
-        // Reserva: so aparece (no topo) se a injecao do "Sair" nas
-        // Configuracoes do painel nao encontrar o painel esperado.
-        btnSair = Button(this).apply {
-            text = "Sair"
-            textSize = 12.5f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            isAllCaps = false
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            minHeight = dp(48)
-            aoRecolorir {
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(999).toFloat()
-                    // Sólido: o texto nunca depende do painel atrás.
-                    setColor(mare.cartao)
-                    setStroke(dp(1), mare.coral)
-                }
-                setTextColor(mare.tinta)
-            }
-            elevation = dp(4).toFloat()
-            toque(this)
-            setOnClickListener { sairDoPainel() }
-        }
+        suportePainel = FrameLayout(this)
+        suportePainel.visibility = View.GONE
+
         raiz = FrameLayout(this)
         raiz.addView(fundoMare, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT))
-        raiz.addView(web, FrameLayout.LayoutParams(
+        raiz.addView(suportePainel, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT))
         raiz.addView(telaConexao, FrameLayout.LayoutParams(
@@ -206,13 +208,6 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT))
         telaAguardando.visibility = View.GONE
-        val paramsSair = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.END)
-        paramsSair.setMargins(0, dp(10), dp(10), 0)
-        btnSair.visibility = View.GONE
-        raiz.addView(btnSair, paramsSair)
         setContentView(raiz)
         aplicarMare()
         telaCheia()
@@ -235,15 +230,16 @@ class MainActivity : Activity() {
     // Mesma cara do site de apresentação: areia quente, tinta marrom,
     // verde-água, coral e âmbar, com a paisagem viva atrás (céu,
     // sol/lua, mar com crista definida, areia em primeiro plano) e o
-    // nível da maré mudando com a hora do dia (madrugada, manhã,
-    // tarde, entardecer, noite). Todo texto mora sobre cartão/folha
-    // sólida ou botão sólido — nunca direto sobre a paisagem — com
-    // contraste de pelo menos 4.5:1 nas cinco fases (pior caso
-    // calculado: 5.03:1, coralTexto sobre cartão na manhã). O logo
-    // 9-onda mora numa placa de areia clara (como uma concha), para a
-    // tinta marrom dele ler bem em qualquer fase.
+    // nível da maré mudando com a hora do dia (madrugada 0–5, manhã
+    // 5–12, tarde 12–17, entardecer 17–20, noite 20–24). Todo texto
+    // mora sobre cartão/folha sólida ou botão sólido — nunca direto
+    // sobre a paisagem — com contraste de pelo menos 4.5:1 nas cinco
+    // fases. O logo 9-onda mora numa placa de areia clara (como uma
+    // concha), para a tinta marrom dele ler bem em qualquer fase.
+    // O modo do tema (Configurações) pode fixar Maré baixa (claro)
+    // ou Maré da noite (escuro); no automático a luz segue a hora.
 
-    private data class Mare(
+    internal data class Mare(
         val nome: String,
         val ceuTopo: Int,
         val ceuMeio: Int,
@@ -268,16 +264,52 @@ class MainActivity : Activity() {
         val escuro: Boolean
     )
 
-    private fun cor(hex: String): Int = Color.parseColor(hex)
+    internal fun cor(hex: String): Int = Color.parseColor(hex)
 
-    private fun comAlfa(corBase: Int, alfa: Int): Int =
+    internal fun comAlfa(corBase: Int, alfa: Int): Int =
         Color.argb(alfa, Color.red(corBase), Color.green(corBase),
             Color.blue(corBase))
 
-    private fun mareDoDia(): Mare {
+    /** Mistura duas cores: fração 0 = a, 1 = b. */
+    internal fun misturar(a: Int, b: Int, fracao: Float): Int {
+        val f = fracao.coerceIn(0f, 1f)
+        return Color.rgb(
+            (Color.red(a) + (Color.red(b) - Color.red(a)) * f).toInt(),
+            (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(),
+            (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt())
+    }
+
+    /** Fase do dia pela hora local (as cinco faixas da maré). */
+    private fun faseDaHora(): String {
         val hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when (hora) {
-            in 0..4 -> Mare(
+            in 0..4 -> "madrugada"
+            in 5..11 -> "manhã"
+            in 12..16 -> "tarde"
+            in 17..19 -> "entardecer"
+            else -> "noite"
+        }
+    }
+
+    /** Maré efetiva: a fase da hora, respeitando o modo do tema. */
+    internal fun mareDoDia(): Mare {
+        val fase = faseDaHora()
+        return when (modoTemaMare) {
+            // Maré baixa fixa: fases claras acompanham a hora; de
+            // noite/madrugada fica na manhã (areia fresca).
+            "baixa" -> mareDaFase(
+                if (fase in listOf("manhã", "tarde", "entardecer")) fase
+                else "manhã")
+            // Maré da noite fixa: noite, ou madrugada de madrugada.
+            "noite" -> mareDaFase(
+                if (fase == "madrugada") "madrugada" else "noite")
+            else -> mareDaFase(fase)
+        }
+    }
+
+    private fun mareDaFase(fase: String): Mare {
+        return when (fase) {
+            "madrugada" -> Mare(
                 nome = "madrugada",
                 ceuTopo = cor("#102E2E"), ceuMeio = cor("#1D4542"), mar = cor("#1E4A47"),
                 marFundo = cor("#122E2E"), espuma = cor("#CFE8DC"),
@@ -290,7 +322,7 @@ class MainActivity : Activity() {
                 ambar = cor("#E9B44C"), cartao = cor("#1E3D3A"),
                 cartaoSuave = cor("#274843"), borda = cor("#3E6B62"),
                 luz = cor("#F7E7C3"), escuro = true)
-            in 5..11 -> Mare(
+            "manhã" -> Mare(
                 nome = "manhã",
                 ceuTopo = cor("#FDEBD2"), ceuMeio = cor("#F9E0BE"), mar = cor("#6FAFA2"),
                 marFundo = cor("#2E625B"), espuma = cor("#FFF6E6"),
@@ -303,20 +335,7 @@ class MainActivity : Activity() {
                 ambar = cor("#D99A2B"), cartao = cor("#FFF8EC"),
                 cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
                 luz = cor("#FFD98A"), escuro = false)
-            in 12..16 -> Mare(
-                nome = "tarde",
-                ceuTopo = cor("#FFF0D6"), ceuMeio = cor("#F8DCB4"), mar = cor("#5FA79B"),
-                marFundo = cor("#245A54"), espuma = cor("#FFFBEE"),
-                areiaFrente = cor("#F5D6A8"), nivelMare = 0.60f,
-                nivelAreia = 0.88f,
-                areia = cor("#EFC99B"), tinta = cor("#4C2A18"),
-                suave = cor("#6B4E39"), verde = cor("#2E6B64"),
-                verdeProfundo = cor("#1E4A47"), coral = cor("#E67A52"),
-                coralTexto = cor("#B04424"),
-                ambar = cor("#C98A1F"), cartao = cor("#FFFAF0"),
-                cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
-                luz = cor("#FFC65C"), escuro = false)
-            in 17..19 -> Mare(
+            "entardecer" -> Mare(
                 nome = "entardecer",
                 ceuTopo = cor("#FBD9B8"), ceuMeio = cor("#F6C39A"), mar = cor("#6E9484"),
                 marFundo = cor("#2A5F5B"), espuma = cor("#FFE3C2"),
@@ -329,7 +348,7 @@ class MainActivity : Activity() {
                 ambar = cor("#D98E32"), cartao = cor("#FFF3E2"),
                 cartaoSuave = cor("#FBE3CC"), borda = cor("#D9A276"),
                 luz = cor("#FF9E64"), escuro = false)
-            else -> Mare(
+            "noite" -> Mare(
                 nome = "noite",
                 ceuTopo = cor("#1B3A3A"), ceuMeio = cor("#2A4A44"), mar = cor("#26504C"),
                 marFundo = cor("#16302E"), espuma = cor("#D8EAD9"),
@@ -342,39 +361,70 @@ class MainActivity : Activity() {
                 ambar = cor("#E9B44C"), cartao = cor("#22423E"),
                 cartaoSuave = cor("#2B4F49"), borda = cor("#47776C"),
                 luz = cor("#F7E7C3"), escuro = true)
+            else -> Mare(
+                nome = "tarde",
+                ceuTopo = cor("#FFF0D6"), ceuMeio = cor("#F8DCB4"), mar = cor("#5FA79B"),
+                marFundo = cor("#245A54"), espuma = cor("#FFFBEE"),
+                areiaFrente = cor("#F5D6A8"), nivelMare = 0.60f,
+                nivelAreia = 0.88f,
+                areia = cor("#EFC99B"), tinta = cor("#4C2A18"),
+                suave = cor("#6B4E39"), verde = cor("#2E6B64"),
+                verdeProfundo = cor("#1E4A47"), coral = cor("#E67A52"),
+                coralTexto = cor("#B04424"),
+                ambar = cor("#C98A1F"), cartao = cor("#FFFAF0"),
+                cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
+                luz = cor("#FFC65C"), escuro = false)
         }
     }
 
     /** Registra uma pintura que se refaz quando a fase da maré muda. */
-    private fun aoRecolorir(pintar: () -> Unit) {
-        recolorir.add(pintar)
+    internal fun aoRecolorir(pintar: () -> Unit) {
+        recolorir.add(tagRecolorirAtual to pintar)
         pintar()
     }
 
-    private fun aplicarMare() {
+    /** Esquece as pinturas de uma tela reconstruída/diálogo fechado. */
+    internal fun limparRecolorir(tag: String) {
+        recolorir.removeAll { it.first == tag }
+    }
+
+    /** Esquece uma família de etiquetas ("dialogo", "dialogo-lista"…). */
+    internal fun limparRecolorirPrefixo(prefixo: String) {
+        recolorir.removeAll { it.first.startsWith(prefixo) }
+    }
+
+    internal fun aplicarMare() {
         mare = mareDoDia()
-        for (selo in selosMare) {
-            selo.text = "maré da ${mare.nome} · o visual muda com a hora do dia"
+        val selo = when (modoTemaMare) {
+            "baixa" -> "maré baixa · tema claro"
+            "noite" -> "maré da noite · tema escuro"
+            else -> "maré da ${mare.nome} · o visual muda com a hora do dia"
         }
-        for (pintar in recolorir) pintar()
+        for (s in selosMare) s.text = selo
+        // Cópia: uma pintura pode registrar outra ao redesenhar.
+        for ((_, pintar) in recolorir.toList()) pintar()
         if (::fundoMare.isInitialized) fundoMare.invalidate()
-        if (::web.isInitialized) web.setBackgroundColor(mare.areia)
+        dialogoAtual?.takeIf { it.isShowing }?.window
+            ?.setBackgroundDrawable(formaSeixo(30).apply {
+                setColor(mare.cartao)
+                setStroke(dp(1), mare.borda)
+            })
         window.statusBarColor = mare.ceuTopo
         window.navigationBarColor = mare.areia
         window.setBackgroundDrawable(ColorDrawable(mare.areia))
-        // Icones claros/escuros das barras conforme a fase.
         if (::raiz.isInitialized) telaCheia()
-        // Painel (WebView) na mesma fase, sem mexer na escolha de
-        // luz claro/escuro/auto guardada nele.
-        if (::web.isInitialized && mostrandoPainel) {
-            web.evaluateJavascript(
-                "(function(){try{if(typeof aplicarTema==='function')" +
-                    "aplicarTema(modoTema());}catch(e){}})()", null)
-        }
     }
 
-    private fun aplicarMareSeMudou() {
+    internal fun aplicarMareSeMudou() {
         if (mareDoDia().nome != mare.nome) aplicarMare()
+    }
+
+    /** Troca o modo do tema (Configurações) e recolore tudo na hora. */
+    internal fun definirModoTema(modo: String) {
+        modoTemaMare = modo
+        prefs.edit().putString("temaMare", modo).apply()
+        aplicarMare()
+        agendarViradaDaMare()
     }
 
     private val relogioMare = object : Runnable {
@@ -385,9 +435,9 @@ class MainActivity : Activity() {
     }
 
     /** Acorda na virada da fase (5h, 12h, 17h, 20h, 0h) mesmo com o
-     *  app aberto o tempo todo: a mare muda sozinha, em todas as
-     *  telas, sem precisar fechar e abrir. */
-    private fun agendarViradaDaMare() {
+     *  app aberto o tempo todo: a maré muda sozinha, em todas as
+     *  telas e diálogos, sem precisar fechar e abrir. */
+    internal fun agendarViradaDaMare() {
         handler.removeCallbacks(relogioMare)
         val agora = Calendar.getInstance()
         val proxima = Calendar.getInstance().apply {
@@ -413,31 +463,35 @@ class MainActivity : Activity() {
      *  halo, mar com crista de espuma definida (o nível sobe e desce
      *  conforme a fase do dia), ondas translúcidas dentro do mar e
      *  areia em primeiro plano como camada própria, com faixa úmida,
-     *  espuma na beira e seixos. Tudo respirando bem devagar. */
-    private inner class FundoMareView(context: Context) : View(context) {
+     *  espuma na beira e seixos. Respira devagar, a ~11 quadros/s:
+     *  movimento de maré não precisa de 60fps nem gastar bateria. */
+    internal inner class FundoMareView(context: Context) : View(context) {
         private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
         private var fase = 0f
-        private var animador: ValueAnimator? = null
+        var ativo: Boolean = true
+        private val tique = object : Runnable {
+            override fun run() {
+                if (!ativo || visibility != View.VISIBLE) return
+                fase = (fase + 0.0056f) % 1f
+                invalidate()
+                handler.postDelayed(this, 90)
+            }
+        }
 
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
-            if (animador == null) {
-                animador = ValueAnimator.ofFloat(0f, 1f).apply {
-                    duration = 16000
-                    repeatCount = ValueAnimator.INFINITE
-                    interpolator = LinearInterpolator()
-                    addUpdateListener {
-                        fase = it.animatedValue as Float
-                        invalidate()
-                    }
-                }
-            }
-            animador?.start()
+            handler.removeCallbacks(tique)
+            handler.post(tique)
         }
 
         override fun onDetachedFromWindow() {
-            animador?.cancel()
+            handler.removeCallbacks(tique)
             super.onDetachedFromWindow()
+        }
+
+        fun retomar() {
+            handler.removeCallbacks(tique)
+            if (ativo) handler.post(tique)
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -448,7 +502,6 @@ class MainActivity : Activity() {
             val m = mare
             val volta = fase * 2f * PI.toFloat()
 
-            // Curva de onda: pontos de uma senoide suave pela largura.
             fun curva(baseY: Float, amplitude: Float,
                       deslocamento: Float, ciclos: Float): Path {
                 val caminho = Path()
@@ -464,7 +517,6 @@ class MainActivity : Activity() {
                 return caminho
             }
 
-            // Mesma curva fechada até a base: camada cheia (mar/areia).
             fun camada(baseY: Float, amplitude: Float,
                        deslocamento: Float, ciclos: Float): Path {
                 val caminho = curva(baseY, amplitude, deslocamento, ciclos)
@@ -503,7 +555,6 @@ class MainActivity : Activity() {
             pincel.color = comAlfa(m.luz, 235)
             canvas.drawCircle(cx, cy, raio, pincel)
             if (m.escuro) {
-                // Crateras discretas da lua.
                 pincel.color = comAlfa(m.ceuMeio, 70)
                 canvas.drawCircle(cx - raio * 0.3f, cy - raio * 0.15f,
                     raio * 0.18f, pincel)
@@ -528,9 +579,7 @@ class MainActivity : Activity() {
                 canvas.restore()
             }
 
-            // Mar: camada própria, com o nível variando por fase
-            // (maré recolhida de madrugada, cheia à tarde) e um
-            // balanço lento de poucos dp.
+            // Mar: camada própria, nível variando por fase.
             val cristaY = h * m.nivelMare + sin(volta) * dp(3).toFloat()
             pincel.style = Paint.Style.FILL
             pincel.shader = LinearGradient(
@@ -541,8 +590,6 @@ class MainActivity : Activity() {
                 camada(cristaY, dp(7).toFloat(), volta, 1.5f), pincel)
             pincel.shader = null
 
-            // Ondas translúcidas deslizando dentro do mar, em
-            // sentidos alternados, entre a crista e a areia.
             val faixaMar = h * m.nivelAreia - cristaY
             if (faixaMar > dp(24)) {
                 traco(m.espuma, 58, 2f)
@@ -553,8 +600,6 @@ class MainActivity : Activity() {
                     dp(5).toFloat(), volta + 2.1f, 1.5f), pincel)
             }
 
-            // Crista definida: espuma marcada no topo do mar, com
-            // uma segunda linha de espuma logo abaixo.
             traco(m.espuma, 215, 3f)
             canvas.drawPath(
                 curva(cristaY, dp(7).toFloat(), volta, 1.5f), pincel)
@@ -562,8 +607,7 @@ class MainActivity : Activity() {
             canvas.drawPath(curva(cristaY + dp(12).toFloat(),
                 dp(6).toFloat(), volta + 0.9f, 1.5f), pincel)
 
-            // Areia em primeiro plano: camada própria na base, mais
-            // larga com a maré recolhida, mais estreita na cheia.
+            // Areia em primeiro plano.
             val areiaY = h * m.nivelAreia +
                 sin(volta + 1.2f) * dp(2).toFloat()
             pincel.style = Paint.Style.FILL
@@ -575,7 +619,6 @@ class MainActivity : Activity() {
                 camada(areiaY, dp(6).toFloat(), 0.6f, 1f), pincel)
             pincel.shader = null
 
-            // Faixa úmida e espuma da beira, seguindo a curva da areia.
             traco(m.marFundo, 56, 9f)
             canvas.drawPath(curva(areiaY + dp(9).toFloat(),
                 dp(6).toFloat(), 0.6f, 1f), pincel)
@@ -583,7 +626,6 @@ class MainActivity : Activity() {
             canvas.drawPath(
                 curva(areiaY, dp(6).toFloat(), 0.6f, 1f), pincel)
 
-            // Seixos pousados na areia do primeiro plano.
             pincel.style = Paint.Style.FILL
             val seixosAreia = listOf(
                 Triple(0.08f, 0.945f, m.coral),
@@ -608,7 +650,7 @@ class MainActivity : Activity() {
     // ---------- peças da composição ----------
 
     /** Cantos assimétricos de seixo: nenhum cartão é um retângulo igual. */
-    private fun formaSeixo(raio: Int): GradientDrawable {
+    internal fun formaSeixo(raio: Int): GradientDrawable {
         val r = dp(raio).toFloat()
         val r2 = dp((raio * 0.45f).toInt().coerceAtLeast(6)).toFloat()
         return GradientDrawable().apply {
@@ -616,7 +658,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun pintarSeixo(
+    internal fun pintarSeixo(
         v: View,
         preenchimento: (Mare) -> Int,
         borda: (Mare) -> Int = { it.borda },
@@ -632,9 +674,9 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Cartão sólido que agrupa textos (hero, passos, lista): é a
-     *  folha do site — nenhum texto fica direto sobre a paisagem. */
-    private fun cartaoColuna(suave: Boolean = false): LinearLayout {
+    /** Cartão sólido que agrupa textos: nenhum texto fica direto
+     *  sobre a paisagem. */
+    internal fun cartaoColuna(suave: Boolean = false): LinearLayout {
         val cartao = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(22), dp(22), dp(22))
@@ -646,7 +688,7 @@ class MainActivity : Activity() {
 
     /** Microinteração de toque: afunda um fio e volta com respiro,
      *  com ondulação coral — sem roubar o clique de ninguém. */
-    private fun toque(v: View) {
+    internal fun toque(v: View) {
         if (v is Button) v.stateListAnimator = null
         aoRecolorir {
             val mascara = GradientDrawable().apply {
@@ -669,7 +711,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun texto(
+    internal fun texto(
         tamanho: Float,
         corDoTexto: (Mare) -> Int,
         serifada: Boolean = false,
@@ -688,7 +730,7 @@ class MainActivity : Activity() {
     }
 
     /** Rótulo pequeno espaçado, sempre sobre cartão sólido. */
-    private fun rotulo(rotuloTexto: String): TextView {
+    internal fun rotulo(rotuloTexto: String): TextView {
         return texto(11f, { it.verde }, negrito = true).apply {
             text = rotuloTexto
             letterSpacing = 0.18f
@@ -704,11 +746,9 @@ class MainActivity : Activity() {
         aoRecolorir {
             selo.background = GradientDrawable().apply {
                 cornerRadius = dp(999).toFloat()
-                // Cápsula sólida: o selo nunca depende da paisagem atrás.
                 setColor(mare.cartao)
                 setStroke(dp(1), mare.borda)
             }
-            selo.text = "maré da ${mare.nome} · o visual muda com a hora do dia"
         }
         selosMare.add(selo)
         selo.layoutParams = LinearLayout.LayoutParams(
@@ -717,8 +757,8 @@ class MainActivity : Activity() {
         return selo
     }
 
-    /** Logo sobre placa de areia clara: lê bem de madrugada ao entardecer. */
-    private fun placaLogo(larguraDp: Int): FrameLayout {
+    /** Logo sobre placa de areia clara: lê bem em qualquer fase. */
+    internal fun placaLogo(larguraDp: Int): FrameLayout {
         val placa = FrameLayout(this)
         placa.background = formaSeixo(30).apply {
             setColor(cor("#FFF3DF"))
@@ -740,7 +780,7 @@ class MainActivity : Activity() {
         return placa
     }
 
-    private fun botao(
+    internal fun botao(
         rotuloBotao: String,
         estilo: String,
         aoTocar: () -> Unit
@@ -755,18 +795,11 @@ class MainActivity : Activity() {
             elevation = dp(4).toFloat()
             setPadding(dp(20), dp(13), dp(20), dp(13))
             aoRecolorir {
-                // Primário sempre profundo (verdeProfundo -> fundo
-                // do mar): texto claro lê >= 5.4:1 até de madrugada,
-                // quando o verde claro derrubava para 1.83:1.
                 val cores = when (estilo) {
-                    // Sem o verde claro no meio: de madrugada ele
-                    // derrubaria o texto claro para ~1.8:1.
                     "primario" -> intArrayOf(mare.verdeProfundo,
                         mare.marFundo)
                     "coral" -> intArrayOf(mare.ambar, mare.coral,
                         mare.ambar)
-                    // Fantasma vira cápsula sólida com borda: texto
-                    // verde sobre a areia ficava em ~3.7:1.
                     "fantasma" -> intArrayOf(mare.cartao, mare.cartao)
                     else -> intArrayOf(mare.cartao, mare.cartaoSuave)
                 }
@@ -791,10 +824,12 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun campo(
+    internal fun campo(
         dica: String,
         numerico: Boolean,
-        codigoGrande: Boolean = false
+        codigoGrande: Boolean = false,
+        uri: Boolean = true,
+        capitalizar: Boolean = false
     ): EditText {
         return EditText(this).apply {
             hint = dica
@@ -807,9 +842,14 @@ class MainActivity : Activity() {
                 letterSpacing = 0.35f
             }
             isSingleLine = true
-            inputType = if (numerico)
-                InputType.TYPE_CLASS_NUMBER
-            else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            inputType = when {
+                numerico -> InputType.TYPE_CLASS_NUMBER
+                uri -> InputType.TYPE_CLASS_TEXT or
+                    InputType.TYPE_TEXT_VARIATION_URI
+                capitalizar -> InputType.TYPE_CLASS_TEXT or
+                    InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                else -> InputType.TYPE_CLASS_TEXT
+            }
             imeOptions = EditorInfo.IME_ACTION_DONE
             minHeight = dp(if (codigoGrande) 66 else 58)
             setPadding(dp(18), dp(13), dp(18), dp(13))
@@ -840,7 +880,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun margem(v: View, topo: Int) {
+    internal fun margem(v: View, topo: Int) {
         val p = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT)
@@ -848,8 +888,8 @@ class MainActivity : Activity() {
         v.layoutParams = p
     }
 
-    /** Coluna estreita e centrada no tablet; respiro generoso no celular. */
-    private fun margemLateral(): Int {
+    /** Coluna estreita e centrada no tablet; respiro no celular. */
+    internal fun margemLateral(): Int {
         return maxOf(26, ((larguraDp() - 560f) / 2f).toInt())
     }
 
@@ -889,7 +929,7 @@ class MainActivity : Activity() {
     }
 
     /** Linha da maré: degradê coral → âmbar → verde-água. */
-    private fun linhaDaMare(): View {
+    internal fun linhaDaMare(): View {
         return View(this).apply {
             aoRecolorir {
                 background = GradientDrawable(
@@ -903,7 +943,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Passo numerado do primeiro uso: circulo + texto leigo. */
+    /** Passo numerado do primeiro uso: círculo + texto leigo. */
     private fun linhaPasso(numero: Int, textoPasso: String): LinearLayout {
         val fileira = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -933,6 +973,33 @@ class MainActivity : Activity() {
         fileira.addView(rotuloPasso)
         return fileira
     }
+
+    internal fun aviso(mensagem: String, longo: Boolean = false) {
+        Toast.makeText(this, mensagem,
+            if (longo) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+    }
+
+    internal fun vibrar(ms: Long = 18) {
+        runCatching {
+            val vibrador = getSystemService(Context.VIBRATOR_SERVICE)
+                as Vibrator
+            vibrador.vibrate(VibrationEffect.createOneShot(
+                ms.coerceIn(1, 200), VibrationEffect.DEFAULT_AMPLITUDE))
+        }
+    }
+
+    internal fun versaoAtualApp(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+    } catch (e: Exception) { "" }
+
+    /** Código de versão instalado (longVersionCode só existe do
+     *  Android 9 em diante; minSdk é 26). */
+    private fun codigoVersao(pacote: String): Long = try {
+        val info = packageManager.getPackageInfo(pacote, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+            info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+    } catch (e: Exception) { 0L }
 
     // ---------- tela de conexão / busca de PCs ----------
 
@@ -1151,11 +1218,8 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(8), dp(8), dp(8))
         }
         pintarSeixo(rodape, { it.cartaoSuave }, raio = 26)
-        val versaoAtual = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        } catch (e: Exception) { "" }
         val textoVersao = texto(12.5f, { it.suave }).apply {
-            text = "Omn9 $versaoAtual · maré baixa"
+            text = "Omn9 ${versaoAtualApp()} · maré baixa"
         }
         textoVersao.layoutParams = LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -1175,8 +1239,7 @@ class MainActivity : Activity() {
         return rolagem(coluna)
     }
 
-    /** Cartão-seixo de um PC encontrado: inicial em círculo de água,
-     *  nome em destaque, endereço em mono e seta coral. */
+    /** Cartão-seixo de um PC encontrado. */
     private fun cartaoPc(pc: PcAchado): LinearLayout {
         val cartao = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1195,9 +1258,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         aoRecolorir {
-            // Sólido profundo com anel coral: a inicial clara lê em
-            // qualquer fase (o degradê até o coral derrubava o
-            // contraste para ~2:1 à noite e de madrugada).
             inicial.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(mare.verdeProfundo)
@@ -1291,7 +1351,6 @@ class MainActivity : Activity() {
         margem(heroAguardando, 30)
         coluna.addView(heroAguardando)
 
-        // O código de conferência mora num seixo de borda coral.
         val cartaoCodigo = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -1341,12 +1400,11 @@ class MainActivity : Activity() {
         margem(cartaoCodigo, 26)
         coluna.addView(cartaoCodigo)
 
-        // Passo a passo curto, sem parede de texto.
         val passos = listOf(
             "Confira se o número é o mesmo nos dois (celular e PC)",
             "Se for igual, toque em Aprovar na janela do PC; se " +
                 "for diferente, recuse lá e cancele aqui",
-            "O painel abre sozinho — e a conexão fica guardada " +
+            "A grade abre sozinha — e a conexão fica guardada " +
                 "para a próxima vez"
         )
         val cartaoPassos = cartaoColuna()
@@ -1375,365 +1433,597 @@ class MainActivity : Activity() {
         return rolagem(coluna)
     }
 
-    private fun mostrarConexao(mensagem: String?) {
-        mostrandoPainel = false
-        fundoMare.visibility = View.VISIBLE
+    // ---------- navegação entre telas ----------
+
+    internal fun mostrarConexao(mensagem: String?) {
+        telaAtual = Tela.CONEXAO
+        geracaoPainel++
+        pararBatimento()
+        suportePainel.visibility = View.GONE
         telaConexao.visibility = View.VISIBLE
         telaAguardando.visibility = View.GONE
-        web.visibility = View.GONE
-        btnSair.visibility = View.GONE
         if (mensagem != null) status.text = mensagem
         animarEntrada(colunaConexao)
     }
 
     private fun mostrarAguardando() {
+        telaAtual = Tela.AGUARDANDO
         telaConexao.visibility = View.GONE
+        suportePainel.visibility = View.GONE
         telaAguardando.visibility = View.VISIBLE
         animarEntrada(colunaAguardando)
     }
 
-    private fun abrirPainel(endereco: String) {
-        mostrandoPainel = true
+    /** Abre a grade nativa neste PC e carrega estado + config. */
+    internal fun abrirPainel(endereco: String) {
+        if (enderecoAtual != null && enderecoAtual != endereco) {
+            cfg = null
+            selecionadoMoverId = null
+        }
+        enderecoAtual = endereco
         prefs.edit().putString("endereco", endereco).apply()
+        telaAtual = Tela.PAINEL
+        modoEdicao = false
+        mostrandoConfig = false
+        estadoConexao = "carregando"
         telaConexao.visibility = View.GONE
         telaAguardando.visibility = View.GONE
-        fundoMare.visibility = View.GONE
-        web.visibility = View.VISIBLE
-        // "Sair" mora nas Configuracoes do painel (injecao); o botao
-        // nativo de reserva so surge se a injecao nao achar o painel.
-        btnSair.visibility = View.GONE
-        web.loadUrl(endereco)
+        suportePainel.visibility = View.VISIBLE
+        desenharPainel()
+        carregarPainel()
+        agendarBatimento()
     }
 
-
-    /** Sair do painel: volta para a tela de conexao (trocar de PC)
+    /** Sair do painel: volta para a tela de conexão (trocar de PC)
      *  sem apagar o pareamento guardado. */
-    private fun sairDoPainel() {
+    internal fun sairDoPainel() {
+        cfg = null
+        modoEdicao = false
+        mostrandoConfig = false
         mostrarConexao("Seu pareamento continua guardado. Toque no " +
             "seu PC para reconectar, ou em outro para trocar.")
         buscarNaRede()
     }
 
-    // ---------- grade dinamica do painel (pela resolucao/densidade) ----------
-    // O painel e a pagina servida pelo PC; a grade dele tinha tamanhos
-    // fixos (tecla de 118px no celular, 3 colunas sempre), enormes no
-    // celular e esticadas no tablet/paisagem. Aqui o app calcula a
-    // grade pela largura/altura disponiveis em dp e injeta CSS/JS no
-    // WebView: colunas e tamanho de tecla proporcionais, com minimo e
-    // maximo, cabendo em celular retrato/paisagem e tablet. O teto de
-    // 6 colunas e o da grade logica guardada no PC (posicoes salvas
-    // nao mudam); em telas largas a grade para de crescer e centra,
-    // com respiro dos lados, em vez de tecla gigante.
-    // Exemplos: celular 411dp -> 4 colunas, tecla ~87dp;
-    // celular 360dp -> 4 colunas, tecla ~75dp; celular deitado
-    // 891x411dp -> 6 colunas, tecla 94dp, linhas de 86dp;
-    // tablet 800dp -> 6 colunas, tecla ~113dp;
-    // tablet deitado 1280dp -> 6 colunas, tecla no teto de 132dp.
+    // ---------- rede: cliente da API do PC ----------
+    // Toda chamada leva a credencial do aparelho no cabeçalho
+    // X-Omn9-Aparelho (o servidor só aceita aparelho pareado, token
+    // do editor ou localhost). Funções bloqueantes: chamar em thread.
 
-    private data class GradePainel(
-        val colunas: Int,
-        val larguraGrade: Int,
-        val larguraConteudo: Int,
-        val alturaTecla: Int,
-        val gap: Int,
-        val margem: Int,
-        val icone: Int,
-        val fonteNome: Float,
-        val respiroTecla: Int,
-        val alturaLogo: Int,
-        val mostrarExplicacao: Boolean,
-        val mostrarFase: Boolean
-    )
-
-    private fun calcularGradePainel(): GradePainel {
-        val larguraDp = larguraDp()
-        val alturaDp = alturaDp()
-        val paisagemBaixa = alturaDp < 480f
-        val tablet = minOf(larguraDp, alturaDp) >= 600f
-        val margem = when {
-            larguraDp < 600f -> 16
-            larguraDp < 900f -> 24
-            else -> 32
-        }
-        val gap = (larguraDp / 52f).roundToInt().coerceIn(10, 16)
-        val alvoTecla = when {
-            paisagemBaixa -> 80f
-            larguraDp < 600f -> 86f
-            tablet -> 108f
-            else -> 98f
-        }
-        val disponivel = larguraDp - 2f * margem
-        var colunas = ((disponivel + gap) / (alvoTecla + gap))
-            .roundToInt().coerceIn(3, 6)
-        // Minimo de tecla: nunca abaixo de 72dp (toque e nome legiveis);
-        // se apertar, cai uma coluna em vez de espremer.
-        while (colunas > 3 &&
-            (disponivel - (colunas - 1) * gap) / colunas < 72f) {
-            colunas--
-        }
-        val maxTecla = when {
-            paisagemBaixa -> 94f
-            tablet && alturaDp >= 700f -> 132f
-            tablet -> 124f
-            larguraDp < 600f -> 104f
-            else -> 116f
-        }
-        val tecla = minOf(
-            (disponivel - (colunas - 1) * gap) / colunas, maxTecla)
-        val alturaTecla = (tecla *
-            (if (paisagemBaixa) 0.92f else 1.02f))
-            .roundToInt().coerceIn(76, maxTecla.roundToInt())
-        val larguraGrade =
-            (colunas * tecla + (colunas - 1) * gap).roundToInt()
-        return GradePainel(
-            colunas = colunas,
-            larguraGrade = larguraGrade,
-            larguraConteudo = larguraGrade + 2 * margem,
-            alturaTecla = alturaTecla,
-            gap = gap,
-            margem = margem,
-            icone = (tecla * 0.52f).roundToInt().coerceIn(40, 58),
-            fonteNome = (tecla * 0.155f).coerceIn(12f, 15.5f),
-            respiroTecla = (tecla * 0.15f).roundToInt().coerceIn(10, 16),
-            alturaLogo = when {
-                paisagemBaixa -> 34
-                larguraDp < 600f -> 40
-                else -> 48
-            },
-            mostrarExplicacao = larguraDp >= 900f && alturaDp >= 560f,
-            mostrarFase = larguraDp >= 700f
-        )
+    internal data class RespostaHttp(val codigo: Int, val texto: String) {
+        fun json(): JSONObject? =
+            runCatching { JSONObject(texto) }.getOrNull()
+        fun erro(): String? =
+            json()?.optString("erro")?.takeIf { it.isNotBlank() }
     }
 
-    /** Aplica no painel: grade dinamica, opcoes sempre no topo
-     *  (cabecalho fixo, nada abaixo dos atalhos), teclas-pedra da
-     *  Mare baixa e o "Sair" dentro de Configuracoes. Defensivo:
-     *  se o painel servido mudar de estrutura, nada quebra -- o
-     *  botao nativo "Sair" de reserva aparece no topo. */
-    private fun injetarAjustesPainel() {
-        if (!::web.isInitialized || !mostrandoPainel) return
-        val g = calcularGradePainel()
-        val fonte = String.format(java.util.Locale.US, "%.1f",
-            g.fonteNome)
-        val iconeSvg = (g.icone * 0.58f).roundToInt()
-        val iconeImg = (g.icone * 0.72f).roundToInt()
-        val iconeGrande = (g.icone * 1.4f).roundToInt().coerceAtMost(78)
-        val css = """
-            :root{--cols:${g.colunas}!important}
-            header{position:sticky;top:0;z-index:50;
-            max-width:${g.larguraConteudo}px;margin:0 auto;
-            padding:10px ${g.margem}px 8px;
-            background:linear-gradient(180deg,
-            color-mix(in srgb,var(--ceu-2) 95%,transparent),
-            color-mix(in srgb,var(--ceu-2) 90%,transparent));
-            border-bottom:1px solid var(--linha);
-            border-radius:0 0 24px 24px;
-            box-shadow:0 12px 28px rgba(62,44,22,.14)}
-            .brand{padding:9px 15px 7px;
-            border-radius:26px 32px 24px 34px}
-            header img.logo-img{height:${g.alturaLogo}px;
-            padding:4px 10px}
-            .onda-logo{width:120px;margin-top:5px}
-            .mare-explicacao{display:${
-                if (g.mostrarExplicacao) "block" else "none"}}
-            .fase-rotulo{display:${
-                if (g.mostrarFase) "inline-flex" else "none"}}
-            .topo-acoes{padding-top:0;gap:8px}
-            main{max-width:${g.larguraConteudo}px;margin:0 auto;
-            padding:12px ${g.margem}px 40px}
-            #ferramentas-painel{margin:2px 0 12px}
-            .aba{min-height:42px;padding:9px 16px 10px}
-            .grade-wrap{max-width:${g.larguraGrade}px;
-            margin-inline:auto}
-            .grid,.grade-linhas{
-            grid-template-columns:repeat(${g.colunas},1fr);
-            grid-auto-rows:${g.alturaTecla}px;gap:${g.gap}px}
-            .grid{max-width:${g.larguraGrade}px;margin-inline:auto}
-            .card,.edit-card{padding:${g.respiroTecla}px;
-            border-radius:30px 20px 32px 18px/24px 30px 18px 28px;
-            background:radial-gradient(120% 90% at 18% 0%,
-            color-mix(in srgb,var(--sup) 72%,transparent),
-            transparent 55%),
-            linear-gradient(150deg,
-            color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--sup)),
-            color-mix(in srgb,var(--c,#3f8f7d) 34%,var(--sup2)));
-            border:1.5px solid
-            color-mix(in srgb,var(--c,#3f8f7d) 38%,var(--linha-forte));
-            box-shadow:inset 0 3px 5px
-            color-mix(in srgb,var(--sup) 70%,transparent),
-            inset 0 -8px 14px rgba(94,72,40,.14),
-            0 5px 0 rgba(94,72,40,.10),
-            0 14px 24px rgba(62,44,22,.20)}
-            html[data-tema="escuro"] .card,
-            html[data-tema="escuro"] .edit-card{
-            background:radial-gradient(120% 90% at 18% 0%,
-            rgba(255,255,255,.14),transparent 55%),
-            linear-gradient(150deg,
-            color-mix(in srgb,var(--c,#3f8f7d) 16%,var(--sup)),
-            color-mix(in srgb,var(--c,#3f8f7d) 26%,var(--sup2)));
-            box-shadow:inset 0 3px 5px rgba(255,255,255,.10),
-            inset 0 -8px 14px rgba(0,0,0,.28),
-            0 5px 0 rgba(0,0,0,.22),0 14px 24px rgba(0,0,0,.35)}
-            .grid .card:nth-child(3n+1) .ic,
-            .grid .edit-card:nth-child(3n+1) .ic{
-            background:color-mix(in srgb,#7fc4ae 34%,var(--concha))}
-            .grid .card:nth-child(3n+2) .ic,
-            .grid .edit-card:nth-child(3n+2) .ic{
-            background:color-mix(in srgb,#e0a458 34%,var(--concha))}
-            .grid .card:nth-child(3n) .ic,
-            .grid .edit-card:nth-child(3n) .ic{
-            background:color-mix(in srgb,#e58a6e 34%,var(--concha))}
-            html[data-tema="escuro"] .grid .card:nth-child(3n+1) .ic,
-            html[data-tema="escuro"] .grid .edit-card:nth-child(3n+1) .ic{
-            background:color-mix(in srgb,#35705f 45%,var(--concha))}
-            html[data-tema="escuro"] .grid .card:nth-child(3n+2) .ic,
-            html[data-tema="escuro"] .grid .edit-card:nth-child(3n+2) .ic{
-            background:color-mix(in srgb,#8a5a1d 45%,var(--concha))}
-            html[data-tema="escuro"] .grid .card:nth-child(3n) .ic,
-            html[data-tema="escuro"] .grid .edit-card:nth-child(3n) .ic{
-            background:color-mix(in srgb,#9c4a32 45%,var(--concha))}
-            .card .ic,.edit-card .ic{
-            width:${g.icone}px;height:${g.icone}px}
-            .card svg,.edit-card svg{
-            width:${iconeSvg}px;height:${iconeSvg}px}
-            .card img,.edit-card img{
-            width:${iconeImg}px;height:${iconeImg}px}
-            .card .nm,.edit-card .nm{font-size:${fonte}px;
-            padding-top:8px}
-            .tam-2x2 .ic{width:${iconeGrande}px;
-            height:${iconeGrande}px}
-            .tam-2x2 svg{width:${(iconeSvg * 1.4f).roundToInt()}px;
-            height:${(iconeSvg * 1.4f).roundToInt()}px}
-            .tam-2x2 img{width:${(iconeImg * 1.4f).roundToInt()}px;
-            height:${(iconeImg * 1.4f).roundToInt()}px}
-            #toast{top:${g.alturaLogo + 44}px;bottom:auto;
-            transform:translate(-50%,-18px)}
-            #toast.mostra{transform:translate(-50%,0)}
-            .vazio{margin-top:4vh}
-            #editor,#form{scroll-margin-top:${g.alturaLogo + 52}px}
-        """.trimIndent()
-        val script = """
-            (function(){
-            try{
-            window.__omn9Cols=${g.colunas};
-            var estilo=document.getElementById('omn9-android-ajustes');
-            if(!estilo){estilo=document.createElement('style');
-            estilo.id='omn9-android-ajustes';
-            document.head.appendChild(estilo);}
-            estilo.textContent=${JSONObject.quote(css)};
-            try{if(typeof colunasTela==='function'&&
-            !window.__omn9ColunasAdaptada){
-            window.__omn9ColunasAdaptada=true;
-            colunasTela=function(){return window.__omn9Cols||6;};}}
-            catch(e){}
-            var mudou=window.__omn9ColsAplicadas!==window.__omn9Cols;
-            window.__omn9ColsAplicadas=window.__omn9Cols;
-            try{if(typeof aplicarColunas==='function')aplicarColunas();}
-            catch(e){}
-            if(mudou){
-            try{if(typeof desenhar==='function')desenhar();}catch(e){}
-            try{var ed=document.getElementById('editor');
-            if(ed&&!ed.hidden&&typeof desenharEditor==='function'&&
-            (typeof fluxo==='undefined'||!fluxo))desenharEditor();}
-            catch(e){}}
-            try{if(typeof aplicarTema==='function')
-            aplicarTema(modoTema());}catch(e){}
-            function garantirSair(){
-            try{
-            var caixa=document.querySelector('#form .ed');
-            if(!caixa)return;
-            var titulo=caixa.querySelector('.passos h3');
-            if(!titulo||titulo.textContent.trim()!=='Configurações')
-            return;
-            if(document.getElementById('omn9-sair-config'))return;
-            var h=document.createElement('h3');
-            h.className='grupo-titulo';h.textContent='Este aparelho';
-            var lista=document.createElement('div');
-            lista.className='menu-secoes';
-            var b=document.createElement('button');
-            b.className='secao-linha glass';b.id='omn9-sair-config';
-            b.setAttribute('aria-label','Sair e trocar de PC');
-            var ic=document.createElement('span');ic.className='ic';
-            try{ic.innerHTML=ICONES.logout;}
-            catch(e){ic.textContent='↩';}
-            var grow=document.createElement('span');
-            grow.className='grow';
-            var forte=document.createElement('b');
-            forte.textContent='Sair';
-            var pequeno=document.createElement('small');
-            pequeno.textContent='Voltar à tela de conexão para '+
-            'trocar de PC. O pareamento continua guardado.';
-            grow.appendChild(forte);grow.appendChild(pequeno);
-            var seta=document.createElement('span');
-            seta.className='seta';seta.textContent='›';
-            b.appendChild(ic);b.appendChild(grow);
-            b.appendChild(seta);
-            b.addEventListener('click',function(){
-            try{Omn9Android.sair();}catch(e){}});
-            lista.appendChild(b);
-            caixa.appendChild(h);caixa.appendChild(lista);
-            }catch(e){}}
-            if(!window.__omn9ObservadorSair){
-            var alvo=document.getElementById('editor')||document.body;
-            window.__omn9ObservadorSair=new MutationObserver(
-            function(){garantirSair();});
-            window.__omn9ObservadorSair.observe(alvo,
-            {childList:true,subtree:true});}
-            garantirSair();
-            return document.querySelector('header')?
-            'ok':'sem-painel';
-            }catch(e){return 'erro';}
-            })()
-        """.trimIndent()
-        web.evaluateJavascript(script) { resultado ->
-            if (!mostrandoPainel) return@evaluateJavascript
-            // Sem painel reconhecido, o "Sair" nativo de reserva
-            // aparece no topo (nunca abaixo dos atalhos).
-            btnSair.visibility =
-                if (resultado == "\"ok\"") View.GONE else View.VISIBLE
+    internal fun credencial(): String =
+        prefs.getString("credencial", "") ?: ""
+
+    /** Requisição JSON à API; null = sem rede/sem resposta. */
+    internal fun requisicao(
+        metodo: String,
+        rota: String,
+        corpo: JSONObject? = null,
+        timeoutMs: Int = 6000,
+        base: String? = enderecoAtual
+    ): RespostaHttp? {
+        val endereco = base ?: return null
+        return try {
+            val conexao = URL("$endereco$rota")
+                .openConnection() as HttpURLConnection
+            conexao.requestMethod = metodo
+            conexao.connectTimeout = timeoutMs
+            conexao.readTimeout = timeoutMs
+            val cred = credencial()
+            if (cred.isNotEmpty()) {
+                conexao.setRequestProperty("X-Omn9-Aparelho", cred)
+            }
+            if (corpo != null) {
+                conexao.doOutput = true
+                conexao.setRequestProperty("Content-Type", "application/json")
+                conexao.outputStream.use {
+                    it.write(corpo.toString().toByteArray(Charsets.UTF_8))
+                }
+            }
+            val texto = (if (conexao.responseCode in 200..299)
+                conexao.inputStream else conexao.errorStream)
+                ?.bufferedReader(Charsets.UTF_8)?.readText() ?: ""
+            RespostaHttp(conexao.responseCode, texto)
+        } catch (e: Exception) {
+            null
         }
     }
 
-    /** Diálogo na mesma identidade: seixo de cartão, título serifado
-     *  e botões da maré — a lógica de cada botão não muda. */
-    private fun dialogoMare(
-        rotuloDialogo: String,
-        titulo: String,
-        mensagem: String,
-        positivo: String,
-        negativo: String,
-        aoPositivo: () -> Unit,
-        aoNegativo: (() -> Unit)? = null
+    /** Bytes de um ícone do PC (/icons/… ou /api/programas/icone). */
+    internal fun requisicaoBytes(rota: String): ByteArray? {
+        val endereco = enderecoAtual ?: return null
+        return try {
+            val conexao = URL("$endereco$rota")
+                .openConnection() as HttpURLConnection
+            conexao.connectTimeout = 5000
+            conexao.readTimeout = 8000
+            val cred = credencial()
+            if (cred.isNotEmpty()) {
+                conexao.setRequestProperty("X-Omn9-Aparelho", cred)
+            }
+            if (conexao.responseCode !in 200..299) null
+            else conexao.inputStream.use { it.readBytes() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    // ---------- config: leitura e escrita sem destruir dados ----------
+    // cfg é o JSON cru vindo do PC. Editar mexe só nas chaves
+    // conhecidas (atalhos/paginas/primeiroUso e, dentro do atalho,
+    // os campos alterados): campo desconhecido de outra plataforma
+    // atravessa o salvamento intacto.
+
+    internal fun atalhos(): JSONArray {
+        val atual = cfg ?: return JSONArray()
+        var lista = atual.optJSONArray("atalhos")
+        if (lista == null) {
+            lista = JSONArray()
+            atual.put("atalhos", lista)
+        }
+        return lista
+    }
+
+    internal fun paginas(): JSONArray {
+        val atual = cfg ?: return JSONArray()
+            .put(JSONObject().put("id", "principal").put("nome", "Principal"))
+        var lista = atual.optJSONArray("paginas")
+        if (lista == null || lista.length() == 0) {
+            lista = JSONArray().put(
+                JSONObject().put("id", "principal").put("nome", "Principal"))
+            atual.put("paginas", lista)
+        }
+        return lista
+    }
+
+    internal fun atalhoPorId(id: String): JSONObject? {
+        val lista = atalhos()
+        for (i in 0 until lista.length()) {
+            val a = lista.optJSONObject(i) ?: continue
+            if (a.optString("id") == id) return a
+        }
+        return null
+    }
+
+    /** Garante que a aba atual existe; devolve o objeto dela. */
+    internal fun paginaAtual(): JSONObject {
+        val lista = paginas()
+        for (i in 0 until lista.length()) {
+            val pg = lista.optJSONObject(i) ?: continue
+            if (pg.optString("id") == paginaAtualId) return pg
+        }
+        val primeira = lista.optJSONObject(0)
+            ?: JSONObject().put("id", "principal").put("nome", "Principal")
+        paginaAtualId = primeira.optString("id", "principal")
+        return primeira
+    }
+
+    internal fun trocarPagina(id: String) {
+        paginaAtualId = id
+        prefs.edit().putString("paginaAtual", id).apply()
+        desenharPainel(voltarAoTopo = true)
+    }
+
+    /** Cópia profunda da config (para desfazer local se salvar falhar). */
+    internal fun copiaCfg(): JSONObject? =
+        cfg?.let { JSONObject(it.toString()) }
+
+    /** Remove um item de um JSONArray (reconstruindo, sem depender
+     *  de JSONArray.remove, que nem toda versão do Android tem). */
+    internal fun removerDoArray(lista: JSONArray, indice: Int): JSONArray {
+        val nova = JSONArray()
+        for (i in 0 until lista.length()) {
+            if (i != indice) nova.put(lista.opt(i))
+        }
+        return nova
+    }
+
+    /**
+     * Carrega estado + grade do PC. Sem rede: mantém a grade que já
+     * está na tela (se houver), marca "sem conexão" e tenta
+     * reconectar sozinho — inclusive achando o PC em IP novo.
+     * 401: a credencial não vale mais (revogada) — volta para a
+     * tela de conexão para parear de novo, sem apagar nada.
+     */
+    internal fun carregarPainel() {
+        val geracao = ++geracaoPainel
+        thread {
+            val estado = requisicao("GET", "/api/estado", timeoutMs = 5000)
+            val config = requisicao("GET", "/api/config", timeoutMs = 6000)
+            runOnUiThread {
+                if (geracao != geracaoPainel || telaAtual != Tela.PAINEL) {
+                    return@runOnUiThread
+                }
+                if (config != null && config.codigo == 401) {
+                    mostrarConexao("Este aparelho precisa parear de " +
+                        "novo com o PC. Toque nele na lista abaixo.")
+                    buscarNaRede()
+                    return@runOnUiThread
+                }
+                val estadoJson = estado?.json()
+                if (estadoJson != null) {
+                    podeEditar = estadoJson.optBoolean("podeEditar", true)
+                    nomePcAtual = estadoJson.optString("pcNome")
+                        .ifBlank { nomePcAtual }
+                    versaoPc = estadoJson.optString("versao")
+                    if (nomePcAtual.isNotBlank()) {
+                        prefs.edit().putString("nomePc", nomePcAtual).apply()
+                    }
+                }
+                val configJson = config?.json()
+                if (config != null && config.codigo in 200..299 &&
+                    configJson != null) {
+                    cfg = configJson
+                    estadoConexao = "conectado"
+                    ultimoCarregamento = System.currentTimeMillis()
+                    paginaAtual()
+                    desenharPainel()
+                } else {
+                    // PC dormindo, IP mudou ou Wi-Fi fora: a grade
+                    // continua visível, o topo avisa e a reconexão
+                    // automática procura o PC pareado na rede.
+                    estadoConexao = "sem"
+                    desenharPainel()
+                    reconectarSilencioso()
+                }
+            }
+        }
+    }
+
+    /**
+     * Salva a config já modificada em memória. [backup] é a cópia de
+     * antes da modificação: se o PC recusar ou não responder, a
+     * grade volta ao que era e nada fica meio-salvo. O histórico de
+     * desfazer mora no PC (cada salvamento guarda o anterior).
+     */
+    internal fun salvarCfg(
+        backup: JSONObject?,
+        silencioso: Boolean = false,
+        aoTerminar: ((Boolean) -> Unit)? = null
     ) {
-        if (isFinishing || isDestroyed) return
+        val dados = cfg ?: return
+        val dadosTexto = dados.toString()
+        val geracao = geracaoPainel
+        thread {
+            val resposta = requisicao("POST", "/api/config",
+                JSONObject(dadosTexto), timeoutMs = 8000)
+            runOnUiThread {
+                if (geracao != geracaoPainel || telaAtual != Tela.PAINEL) {
+                    return@runOnUiThread
+                }
+                when {
+                    resposta != null && resposta.codigo in 200..299 -> {
+                        estadoConexao = "conectado"
+                        ultimoCarregamento = System.currentTimeMillis()
+                        if (!silencioso) aviso("Salvo")
+                        desenharPainel()
+                        aoTerminar?.invoke(true)
+                    }
+                    resposta != null && resposta.codigo == 403 -> {
+                        if (backup != null && cfg?.toString() == dadosTexto) {
+                            cfg = backup
+                        }
+                        aviso("Este aparelho só pode executar; editar " +
+                            "foi bloqueado pelo dono do PC.", longo = true)
+                        desenharPainel()
+                        aoTerminar?.invoke(false)
+                    }
+                    resposta != null && resposta.codigo == 401 -> {
+                        if (backup != null && cfg?.toString() == dadosTexto) {
+                            cfg = backup
+                        }
+                        mostrarConexao("Este aparelho precisa parear " +
+                            "de novo com o PC. Toque nele na lista.")
+                        buscarNaRede()
+                        aoTerminar?.invoke(false)
+                    }
+                    else -> {
+                        if (backup != null && cfg?.toString() == dadosTexto) {
+                            cfg = backup
+                        }
+                        estadoConexao = "sem"
+                        aviso(resposta?.erro()
+                            ?: "Sem conexão com o PC — nada foi alterado",
+                            longo = true)
+                        desenharPainel()
+                        reconectarSilencioso()
+                        aoTerminar?.invoke(false)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Desfazer persistente do PC (histórico guardado no servidor). */
+    internal fun desfazer() {
+        val geracao = geracaoPainel
+        thread {
+            val resposta = requisicao("POST", "/api/desfazer",
+                timeoutMs = 8000)
+            runOnUiThread {
+                if (geracao != geracaoPainel || telaAtual != Tela.PAINEL) {
+                    return@runOnUiThread
+                }
+                val config = resposta?.json()?.optJSONObject("config")
+                when {
+                    resposta != null && resposta.codigo in 200..299 &&
+                        config != null -> {
+                        cfg = config
+                        paginaAtual()
+                        aviso("Desfeito")
+                        desenharPainel()
+                    }
+                    resposta != null && resposta.codigo == 404 ->
+                        aviso("Nada para desfazer")
+                    resposta != null && resposta.codigo == 403 ->
+                        aviso("Este aparelho não tem permissão de editar",
+                            longo = true)
+                    else -> {
+                        estadoConexao = "sem"
+                        aviso("Sem conexão com o PC — nada foi desfeito",
+                            longo = true)
+                        desenharPainel()
+                        reconectarSilencioso()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Toque num atalho: vibra, confirma se for ação destrutiva
+     * (desligar/reiniciar/…) e executa via API. O retorno visual é
+     * a própria tecla; erro vira aviso e queda de rede liga a
+     * reconexão automática.
+     */
+    internal fun executarAtalho(atalho: JSONObject) {
+        val id = atalho.optString("id")
+        if (id.isBlank()) return
+        val funcao = if (atalho.optString("tipo") == "funcao")
+            funcaoPorChave(atalho.optString("alvo")) else null
+        if (funcao != null && funcao.perigo) {
+            dialogoConfirmar(
+                titulo = funcao.nome,
+                mensagem = "Tem certeza? \"${atalho.optString("nome")}\" " +
+                    "vai ${funcao.nome.lowercase()} o PC agora.",
+                textoBotao = funcao.nome,
+                perigo = true
+            ) { executarAgora(id) }
+            return
+        }
+        executarAgora(id)
+    }
+
+    private fun executarAgora(id: String) {
+        vibrar(18)
+        val geracao = geracaoPainel
+        thread {
+            val resposta = requisicao("POST",
+                "/api/action/${Uri.encode(id)}", timeoutMs = 6000)
+            runOnUiThread {
+                if (geracao != geracaoPainel || telaAtual != Tela.PAINEL) {
+                    return@runOnUiThread
+                }
+                when {
+                    resposta != null && resposta.codigo in 200..299 -> {
+                        if (estadoConexao != "conectado") {
+                            estadoConexao = "conectado"
+                            desenharPainel()
+                        }
+                    }
+                    resposta != null && resposta.codigo == 401 -> {
+                        mostrarConexao("Este aparelho precisa parear " +
+                            "de novo com o PC. Toque nele na lista.")
+                        buscarNaRede()
+                    }
+                    resposta != null -> aviso(
+                        resposta.erro() ?: "Erro ao executar", longo = true)
+                    else -> {
+                        estadoConexao = "sem"
+                        aviso("Sem conexão com o PC — o toque não foi " +
+                            "executado", longo = true)
+                        desenharPainel()
+                        reconectarSilencioso()
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- conexão viva: batimento e reconexão ----------
+
+    private val batimento = object : Runnable {
+        override fun run() {
+            if (telaAtual != Tela.PAINEL) return
+            thread {
+                val estado = requisicao("GET", "/api/estado",
+                    timeoutMs = 4000)
+                val pareado = estado?.json()?.optBoolean("pareado", false)
+                    ?: false
+                runOnUiThread {
+                    if (telaAtual != Tela.PAINEL) return@runOnUiThread
+                    if (pareado) {
+                        if (estadoConexao != "conectado") {
+                            // Voltou: recarrega a grade (pode ter
+                            // mudado no PC enquanto estava fora).
+                            carregarPainel()
+                        }
+                    } else if (estadoConexao == "conectado") {
+                        estadoConexao = "sem"
+                        desenharPainel()
+                        reconectarSilencioso()
+                    }
+                    agendarBatimento()
+                }
+            }
+        }
+    }
+
+    private fun agendarBatimento() {
+        handler.removeCallbacks(batimento)
+        if (telaAtual == Tela.PAINEL &&
+            (!::fundoMare.isInitialized || fundoMare.ativo)) {
+            handler.postDelayed(batimento, 15_000)
+        }
+    }
+
+    private fun pararBatimento() {
+        handler.removeCallbacks(batimento)
+    }
+
+    /**
+     * Reconexão automática sem sair da grade: tenta o endereço
+     * atual e, se o IP mudou, procura o PC pareado na rede
+     * (descoberta UDP) e confere se a credencial guardada vale
+     * nele. Repete a cada 20s enquanto o painel estiver aberto e
+     * sem conexão. Nunca apaga credencial nem pede pareamento por
+     * falha de rede.
+     */
+    internal fun reconectarSilencioso() {
+        if (reconectando || telaAtual != Tela.PAINEL) return
+        reconectando = true
+        if (estadoConexao != "conectado") {
+            estadoConexao = "reconectando"
+            atualizarPontoConexao()
+        }
+        thread {
+            var achou = false
+            val atual = enderecoAtual
+            if (atual != null && credencialVale(atual)) {
+                achou = true
+            } else {
+                val nomeSalvo = prefs.getString("nomePc", null)
+                val candidatos = descobrirPcs()
+                    .sortedByDescending { it.nome == nomeSalvo }
+                for (pc in candidatos) {
+                    if (credencialVale(pc.endereco)) {
+                        runOnUiThread {
+                            enderecoAtual = pc.endereco
+                            nomePcAtual = pc.nome
+                            prefs.edit()
+                                .putString("endereco", pc.endereco)
+                                .putString("nomePc", pc.nome)
+                                .apply()
+                        }
+                        achou = true
+                        break
+                    }
+                }
+            }
+            reconectando = false
+            runOnUiThread {
+                if (telaAtual != Tela.PAINEL) return@runOnUiThread
+                if (achou) {
+                    carregarPainel()
+                } else {
+                    estadoConexao = "sem"
+                    desenharPainel()
+                    handler.postDelayed({
+                        if (telaAtual == Tela.PAINEL &&
+                            estadoConexao != "conectado") {
+                            reconectarSilencioso()
+                        }
+                    }, 20_000)
+                }
+            }
+        }
+    }
+
+    /** Atualiza só o ponto de conexão do topo, sem redesenhar. */
+    internal fun atualizarPontoConexao() {
+        val ponto = pontoConexaoPainel ?: return
+        ponto.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(when (estadoConexao) {
+                "conectado" -> mare.verde
+                "reconectando", "carregando" -> mare.ambar
+                else -> mare.coral
+            })
+            setStroke(dp(1), mare.cartao)
+        }
+        ponto.contentDescription = when (estadoConexao) {
+            "conectado" -> "Conectado ao PC"
+            "reconectando", "carregando" -> "Reconectando ao PC"
+            else -> "Sem conexão com o PC"
+        }
+    }
+
+    // ---------- diálogos na identidade Maré baixa ----------
+
+    /**
+     * Diálogo-folha: cartão-seixo sólido, título serifado, conteúdo
+     * rolável e botões da maré. Recolore com a fase (etiqueta
+     * "dialogo", limpa ao fechar) e cabe em celular e tablet.
+     */
+    internal fun dialogoFolha(
+        rotuloDialogo: String?,
+        titulo: String,
+        conteudo: () -> View,
+        textoPositivo: String? = null,
+        aoPositivo: (() -> Unit)? = null,
+        textoNegativo: String? = "Fechar",
+        aoNegativo: (() -> Unit)? = null,
+        aoFechar: (() -> Unit)? = null
+    ): AlertDialog {
+        val minhaGeracao = ++geracaoDialogo
+        limparRecolorirPrefixo("dialogo")
+        val tagAnterior = tagRecolorirAtual
+        tagRecolorirAtual = "dialogo"
         val coluna = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(26), dp(24), dp(26), dp(6))
+            setPadding(dp(24), dp(22), dp(24), dp(8))
         }
-        val placa = placaLogo(124)
-        coluna.addView(placa)
-        coluna.addView(rotulo(rotuloDialogo).also { margem(it, 20) })
-        coluna.addView(texto(24f, { it.tinta }, serifada = true,
+        if (rotuloDialogo != null) coluna.addView(rotulo(rotuloDialogo))
+        coluna.addView(texto(23f, { it.tinta }, serifada = true,
             negrito = true).apply {
             text = titulo
             setLineSpacing(0f, 1.12f)
-        }.also { margem(it, 8) })
-        coluna.addView(texto(14.5f, { it.suave }).apply {
-            text = mensagem
-            setLineSpacing(0f, 1.35f)
-        }.also { margem(it, 10) })
+        }.also { margem(it, if (rotuloDialogo != null) 7 else 0) })
+        val rolagemConteudo = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(conteudo())
+        }
+        margem(rolagemConteudo, 14)
+        coluna.addView(rolagemConteudo)
+        tagRecolorirAtual = tagAnterior
 
-        val dialogo = AlertDialog.Builder(this)
-            .setView(coluna)
-            .setPositiveButton(positivo) { _, _ -> aoPositivo() }
-            .setNegativeButton(negativo) { _, _ -> aoNegativo?.invoke() }
-            .create()
+        val construtor = AlertDialog.Builder(this).setView(coluna)
+        if (textoPositivo != null) {
+            construtor.setPositiveButton(textoPositivo) { _, _ ->
+                aoPositivo?.invoke()
+            }
+        }
+        if (textoNegativo != null) {
+            construtor.setNegativeButton(textoNegativo) { _, _ ->
+                aoNegativo?.invoke()
+            }
+        }
+        val dialogo = construtor.create()
         dialogo.setOnShowListener {
             dialogo.window?.setBackgroundDrawable(
                 formaSeixo(30).apply {
                     setColor(mare.cartao)
                     setStroke(dp(1), mare.borda)
                 })
+            // Largura confortável: quase toda no celular, contida
+            // no tablet; altura no máximo 88% da janela.
+            val largura = minOf(dp(560),
+                (larguraDp() * resources.displayMetrics.density * 0.94f)
+                    .toInt())
+            val alturaMax = (alturaDp() *
+                resources.displayMetrics.density * 0.88f).toInt()
+            dialogo.window?.setLayout(largura,
+                WindowManager.LayoutParams.WRAP_CONTENT)
+            if (coluna.height > alturaMax) {
+                dialogo.window?.setLayout(largura, alturaMax)
+            }
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
                 minHeight = dp(48)
                 setTextColor(mare.verde)
@@ -1747,10 +2037,129 @@ class MainActivity : Activity() {
                 isAllCaps = false
             }
         }
+        dialogoAtual = dialogo
+        dialogo.setOnDismissListener {
+            if (dialogoAtual === dialogo) dialogoAtual = null
+            // Só limpa se nenhum diálogo mais novo abriu no lugar
+            // (o aviso de fechamento chega depois, via Handler).
+            if (geracaoDialogo == minhaGeracao) {
+                limparRecolorirPrefixo("dialogo")
+            }
+            aoFechar?.invoke()
+        }
         dialogo.show()
+        return dialogo
     }
 
-    // ---------- atualizacao automatica (por cima, preservando tudo) ----------
+    /** Confirmação simples (mesma folha). */
+    internal fun dialogoConfirmar(
+        titulo: String,
+        mensagem: String,
+        textoBotao: String,
+        perigo: Boolean = false,
+        aoConfirmar: () -> Unit
+    ) {
+        dialogoFolha(
+            rotuloDialogo = if (perigo) "CONFIRMAR" else null,
+            titulo = titulo,
+            conteudo = {
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(texto(14.5f, { it.suave }).apply {
+                        text = mensagem
+                        setLineSpacing(0f, 1.35f)
+                    })
+                }
+            },
+            textoPositivo = textoBotao,
+            aoPositivo = aoConfirmar,
+            textoNegativo = "Cancelar")
+    }
+
+    /** Diálogo de um campo de texto (renomear, nova página…). */
+    internal fun dialogoTexto(
+        titulo: String,
+        rotuloCampo: String,
+        valorInicial: String,
+        textoBotao: String,
+        aoConfirmar: (String) -> Unit
+    ) {
+        lateinit var campoTexto: EditText
+        lateinit var dialogo: AlertDialog
+        dialogo = dialogoFolha(
+            rotuloDialogo = null,
+            titulo = titulo,
+            conteudo = {
+                val conteudo = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+                conteudo.addView(texto(12.5f, { it.suave },
+                    negrito = true).apply { text = rotuloCampo })
+                campoTexto = campo(rotuloCampo, false, uri = false,
+                    capitalizar = true)
+                campoTexto.setText(valorInicial)
+                campoTexto.setSelection(campoTexto.text.length)
+                margem(campoTexto, 7)
+                conteudo.addView(campoTexto)
+                conteudo
+            },
+            textoPositivo = textoBotao,
+            aoPositivo = {
+                val valor = campoTexto.text.toString().trim()
+                if (valor.isNotBlank()) aoConfirmar(valor)
+            },
+            textoNegativo = "Cancelar")
+        campoTexto.setOnEditorActionListener { _, acao, _ ->
+            if (acao == EditorInfo.IME_ACTION_DONE) {
+                val valor = campoTexto.text.toString().trim()
+                if (valor.isNotBlank()) {
+                    dialogo.dismiss()
+                    aoConfirmar(valor)
+                }
+                true
+            } else false
+        }
+        campoTexto.post {
+            campoTexto.requestFocus()
+            val teclado = getSystemService(Context.INPUT_METHOD_SERVICE)
+                as android.view.inputmethod.InputMethodManager
+            teclado.showSoftInput(campoTexto,
+                android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    /** Diálogo de aviso/atualização com placa do logo. */
+    private fun dialogoMare(
+        rotuloDialogo: String,
+        titulo: String,
+        mensagem: String,
+        positivo: String,
+        negativo: String,
+        aoPositivo: () -> Unit,
+        aoNegativo: (() -> Unit)? = null
+    ) {
+        if (isFinishing || isDestroyed) return
+        dialogoFolha(
+            rotuloDialogo = rotuloDialogo,
+            titulo = titulo,
+            conteudo = {
+                val conteudo = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+                conteudo.addView(placaLogo(124))
+                conteudo.addView(texto(14.5f, { it.suave }).apply {
+                    text = mensagem
+                    setLineSpacing(0f, 1.35f)
+                }.also { margem(it, 16) })
+                conteudo
+            },
+            textoPositivo = positivo,
+            aoPositivo = aoPositivo,
+            textoNegativo = negativo,
+            aoNegativo = aoNegativo)
+    }
+
+    // ---------- atualização automática (por cima, preservando tudo) ----------
 
     private fun partesVersao(v: String): List<Int> =
         v.trim().removePrefix("v").removePrefix("V")
@@ -1765,8 +2174,8 @@ class MainActivity : Activity() {
         return false
     }
 
-    /** Consulta as Releases do GitHub; sem internet, falha em silencio. */
-    private fun verificarAtualizacao(manual: Boolean) {
+    /** Consulta as Releases do GitHub; sem internet, falha em silêncio. */
+    internal fun verificarAtualizacao(manual: Boolean) {
         prefs.edit().putLong("ultimaVerificacaoAtualizacao",
             System.currentTimeMillis()).apply()
         thread {
@@ -1792,16 +2201,12 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                val atual = try {
-                    packageManager.getPackageInfo(packageName, 0).versionName
-                        ?: "0"
-                } catch (e: Exception) { "0" }
+                val atual = versaoAtualApp().ifBlank { "0" }
                 handler.post {
                     when {
                         versao.isEmpty() || urlApk.isNullOrEmpty() -> {
-                            if (manual) Toast.makeText(this,
-                                "Não consegui verificar agora.",
-                                Toast.LENGTH_SHORT).show()
+                            if (manual) aviso(
+                                "Não consegui verificar agora.")
                         }
                         versaoMaisNova(versao, atual) -> {
                             if (manual || prefs.getString(
@@ -1809,16 +2214,13 @@ class MainActivity : Activity() {
                                 mostrarDialogoAtualizacao(versao, urlApk)
                             }
                         }
-                        manual -> Toast.makeText(this,
-                            "Você já está na versão mais recente ($atual).",
-                            Toast.LENGTH_SHORT).show()
+                        manual -> aviso(
+                            "Você já está na versão mais recente ($atual).")
                     }
                 }
             } catch (e: Exception) {
                 if (manual) handler.post {
-                    Toast.makeText(this,
-                        "Não consegui verificar. Confira a internet.",
-                        Toast.LENGTH_SHORT).show()
+                    aviso("Não consegui verificar. Confira a internet.")
                 }
             }
         }
@@ -1842,8 +2244,7 @@ class MainActivity : Activity() {
 
     /** Baixa o APK e abre o instalador do sistema (ele confirma). */
     private fun baixarEInstalarAtualizacao(urlApk: String) {
-        Toast.makeText(this, "Baixando atualização…",
-            Toast.LENGTH_SHORT).show()
+        aviso("Baixando atualização…")
         thread {
             try {
                 val pasta = File(cacheDir, "atualizacoes").apply { mkdirs() }
@@ -1861,36 +2262,33 @@ class MainActivity : Activity() {
                 if (arquivo.length() < 100 * 1024) {
                     throw IllegalStateException("arquivo pequeno demais")
                 }
-                // Confere que e o Omn9 e versao mais nova antes de
+                // Confere que é o Omn9 e versão mais nova antes de
                 // chamar o instalador: atualiza por cima, nunca vira
                 // outro aplicativo instalado.
                 val info = packageManager.getPackageArchiveInfo(
                     arquivo.absolutePath, 0)
-                    ?: throw IllegalStateException("apk invalido")
+                    ?: throw IllegalStateException("apk inválido")
                 if (info.packageName != packageName) {
                     throw IllegalStateException("pacote diferente")
                 }
-                val codigoAtual = try {
-                    packageManager.getPackageInfo(packageName, 0)
-                        .longVersionCode
-                } catch (e: Exception) { 0L }
-                if (info.longVersionCode <= codigoAtual) {
-                    throw IllegalStateException("versao nao e mais nova")
+                val codigoNovo = if (Build.VERSION.SDK_INT >=
+                    Build.VERSION_CODES.P) info.longVersionCode
+                    else @Suppress("DEPRECATION") info.versionCode.toLong()
+                if (codigoNovo <= codigoVersao(packageName)) {
+                    throw IllegalStateException("versão não é mais nova")
                 }
                 handler.post { abrirInstalador(arquivo) }
             } catch (e: Exception) {
                 handler.post {
-                    Toast.makeText(this,
-                        "Não consegui baixar a atualização. " +
-                            "Tente de novo com internet estável.",
-                        Toast.LENGTH_LONG).show()
+                    aviso("Não consegui baixar a atualização. " +
+                        "Tente de novo com internet estável.", longo = true)
                 }
             }
         }
     }
 
     private fun abrirInstalador(arquivo: File) {
-        // Android 8+: o usuario precisa permitir "instalar apps
+        // Android 8+: o usuário precisa permitir "instalar apps
         // desconhecidos" para o Omn9; sem isso, orienta e abre a tela.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !packageManager.canRequestPackageInstalls()) {
@@ -1911,10 +2309,8 @@ class MainActivity : Activity() {
                                 .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                             Uri.parse("package:$packageName")))
                     } catch (e: Exception) {
-                        Toast.makeText(this,
-                            "Abra Configurações → Apps → Omn9 → " +
-                                "Instalar apps desconhecidos.",
-                            Toast.LENGTH_LONG).show()
+                        aviso("Abra Configurações → Apps → Omn9 → " +
+                            "Instalar apps desconhecidos.", longo = true)
                     }
                 })
             return
@@ -1930,11 +2326,9 @@ class MainActivity : Activity() {
             }
             startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(this,
-                "Não consegui abrir o instalador. Toque em " +
-                    "Verificar atualizações de novo — " +
-                    "atalhos e pareamento ficam.",
-                Toast.LENGTH_LONG).show()
+            aviso("Não consegui abrir o instalador. Toque em " +
+                "Verificar atualizações de novo — " +
+                "atalhos e pareamento ficam.", longo = true)
         }
     }
 
@@ -2001,20 +2395,82 @@ class MainActivity : Activity() {
         val porta = if (uri.port > 0) uri.port else 8199
         val endereco = "${uri.scheme}://$host:$porta"
         val codigo = uri.getQueryParameter("parear")
-        if (codigo.isNullOrBlank()) {
-            // QR sem codigo: so o endereco; abre e o painel pede pareamento.
-            campoEndereco.setText("$host:$porta")
-            abrirPainel(endereco)
-        } else {
-            parear(endereco, codigo)
+        when {
+            !codigo.isNullOrBlank() -> parear(endereco, codigo)
+            credencial().isNotEmpty() -> abrirPainel(endereco)
+            else -> {
+                // QR sem código e sem pareamento guardado: preenche
+                // o endereço e deixa a pessoa tocar no PC (aprovação
+                // no computador) ou digitar o código de 6 dígitos.
+                campoEndereco.setText("$host:$porta")
+                status.text = "Achei o endereço do PC. Toque nele na " +
+                    "lista para pedir conexão, ou digite o código " +
+                    "de 6 dígitos em Outras formas de conectar."
+                buscarNaRede()
+            }
         }
     }
 
     // ---------- caminho 2: buscar na rede ----------
 
-    private data class PcAchado(val nome: String, val endereco: String)
+    internal data class PcAchado(val nome: String, val endereco: String)
 
-    private fun buscarNaRede(reconectar: Boolean = false) {
+    /**
+     * Descoberta UDP (bloqueante, chamar em thread): pergunta
+     * "OMN9-DESCOBRIR" em broadcast e coleta as respostas por até
+     * 3s — pode haver mais de um PC com Omn9 na rede.
+     */
+    internal fun descobrirPcs(): List<PcAchado> {
+        val achados = linkedMapOf<String, PcAchado>()
+        val wifi = applicationContext
+            .getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val lock = wifi.createMulticastLock("omn9-descoberta")
+        try {
+            lock.setReferenceCounted(false); lock.acquire()
+            DatagramSocket().use { sock ->
+                sock.broadcast = true
+                val msg = "OMN9-DESCOBRIR".toByteArray()
+                val destinos = listOf("255.255.255.255", broadcastDaRede())
+                for (destino in destinos.filterNotNull().distinct()) {
+                    runCatching {
+                        sock.send(DatagramPacket(msg, msg.size,
+                            InetAddress.getByName(destino), 8198))
+                    }
+                }
+                val limite = System.currentTimeMillis() + 3000
+                while (System.currentTimeMillis() < limite) {
+                    sock.soTimeout = (limite - System.currentTimeMillis())
+                        .toInt().coerceAtLeast(1)
+                    val buf = ByteArray(1024)
+                    val resposta = DatagramPacket(buf, buf.size)
+                    try {
+                        sock.receive(resposta)
+                    } catch (e: Exception) {
+                        break
+                    }
+                    runCatching {
+                        val json = JSONObject(
+                            String(resposta.data, 0, resposta.length))
+                        if (json.optString("app") == "Omn9") {
+                            val porta = json.optInt("porta", 8199)
+                            val endereco =
+                                "http://${resposta.address.hostAddress}:$porta"
+                            achados[endereco] = PcAchado(
+                                json.optString("nome").ifBlank { "PC" },
+                                endereco)
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Sem resposta: lista vazia, quem chamou avisa.
+        } finally {
+            runCatching { if (lock.isHeld) lock.release() }
+        }
+        return achados.values.toList()
+    }
+
+    private fun buscarNaRede() {
         if (buscando) return
         buscando = true
         status.text = "Buscando PCs na rede…"
@@ -2026,85 +2482,16 @@ class MainActivity : Activity() {
             listaPcs.addView(esqueleto)
         }
         thread {
-            val achados = linkedMapOf<String, PcAchado>()
-            val wifi = applicationContext
-                .getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val lock = wifi.createMulticastLock("omn9-descoberta")
-            try {
-                lock.setReferenceCounted(false); lock.acquire()
-                DatagramSocket().use { sock ->
-                    sock.broadcast = true
-                    val msg = "OMN9-DESCOBRIR".toByteArray()
-                    val destinos = listOf("255.255.255.255", broadcastDaRede())
-                    for (destino in destinos.filterNotNull().distinct()) {
-                        runCatching {
-                            sock.send(DatagramPacket(msg, msg.size,
-                                InetAddress.getByName(destino), 8198))
-                        }
-                    }
-                    // Coleta todas as respostas por ate 3s (pode haver
-                    // mais de um PC com Omn9 na rede).
-                    val limite = System.currentTimeMillis() + 3000
-                    while (System.currentTimeMillis() < limite) {
-                        sock.soTimeout = (limite - System.currentTimeMillis())
-                            .toInt().coerceAtLeast(1)
-                        val buf = ByteArray(1024)
-                        val resposta = DatagramPacket(buf, buf.size)
-                        try {
-                            sock.receive(resposta)
-                        } catch (e: Exception) {
-                            break
-                        }
-                        runCatching {
-                            val json = JSONObject(
-                                String(resposta.data, 0, resposta.length))
-                            if (json.optString("app") == "Omn9") {
-                                val porta = json.optInt("porta", 8199)
-                                val endereco =
-                                    "http://${resposta.address.hostAddress}:$porta"
-                                achados[endereco] = PcAchado(
-                                    json.optString("nome").ifBlank { "PC" },
-                                    endereco)
-                            }
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                // Sem resposta: mensagem abaixo.
-            } finally {
-                runCatching { if (lock.isHeld) lock.release() }
-                buscando = false
-            }
-            val lista = achados.values.toList()
-            if (reconectar && lista.isNotEmpty()) {
-                val nomeSalvo = prefs.getString("nomePc", null)
-                val candidatos = lista.sortedByDescending {
-                    it.nome == nomeSalvo
-                }
-                for (pc in candidatos) {
-                    if (credencialVale(pc.endereco)) {
-                        runOnUiThread {
-                            prefs.edit().putString("nomePc", pc.nome)
-                                .apply()
-                            abrirPainel(pc.endereco)
-                        }
-                        return@thread
-                    }
-                }
-            }
+            val lista = descobrirPcs()
+            buscando = false
             runOnUiThread {
+                if (telaAtual != Tela.CONEXAO) return@runOnUiThread
                 listaPcs.removeAllViews()
                 if (lista.isEmpty()) {
-                    status.text = if (reconectar)
-                        "Não achei seu PC ainda. Sua conexão está " +
-                            "guardada: confira se o Omn9 está aberto " +
-                            "nele (ícone perto do relógio) e se este " +
-                            "aparelho está no mesmo Wi-Fi, depois " +
-                            "toque em Buscar de novo."
-                    else "Nenhum PC encontrado. Confira, nesta " +
-                        "ordem: 1) o Omn9 está aberto no PC (ícone " +
-                        "perto do relógio); 2) este aparelho está " +
-                        "no mesmo Wi-Fi do PC. Depois toque em " +
+                    status.text = "Nenhum PC encontrado. Confira, " +
+                        "nesta ordem: 1) o Omn9 está aberto no PC " +
+                        "(ícone perto do relógio); 2) este aparelho " +
+                        "está no mesmo Wi-Fi do PC. Depois toque em " +
                         "Buscar de novo."
                 } else {
                     status.text = if (lista.size == 1)
@@ -2122,40 +2509,30 @@ class MainActivity : Activity() {
     }
 
     /** A credencial guardada ainda vale neste PC? (IP pode ter mudado) */
-    private fun credencialVale(endereco: String): Boolean {
-        val credencial = prefs.getString("credencial", "") ?: ""
-        if (credencial.isEmpty()) return false
-        return try {
-            val conexao = URL("$endereco/api/estado")
-                .openConnection() as HttpURLConnection
-            conexao.connectTimeout = 4000
-            conexao.readTimeout = 4000
-            conexao.setRequestProperty("X-Omn9-Aparelho", credencial)
-            if (conexao.responseCode !in 200..299) false
-            else JSONObject(
-                conexao.inputStream.bufferedReader().readText())
-                .optBoolean("pareado", false)
-        } catch (e: Exception) {
-            false
-        }
+    internal fun credencialVale(endereco: String): Boolean {
+        if (credencial().isEmpty()) return false
+        val estado = requisicao("GET", "/api/estado", timeoutMs = 4000,
+            base = endereco)
+        return estado != null && estado.codigo in 200..299 &&
+            (estado.json()?.optBoolean("pareado", false) ?: false)
     }
 
     private fun tocarPc(pc: PcAchado) {
-        val credencial = prefs.getString("credencial", "") ?: ""
-        if (credencial.isEmpty()) {
+        if (credencial().isEmpty()) {
             prefs.edit().putString("nomePc", pc.nome).apply()
             solicitarConexao(pc)
             return
         }
-        // Ja pareado: reaproveita a credencial mesmo se o endereco
-        // mudou. So pede aprovacao de novo se ela nao valer mais
-        // (ex.: aparelho revogado no PC) -- nunca por falha de rede
-        // nem por atualizacao do aplicativo.
+        // Já pareado: reaproveita a credencial mesmo se o endereço
+        // mudou. Só pede aprovação de novo se ela não valer mais
+        // (ex.: aparelho revogado no PC) — nunca por falha de rede
+        // nem por atualização do aplicativo.
         status.text = "Reconectando a ${pc.nome}…"
         thread {
             val vale = credencialVale(pc.endereco)
             runOnUiThread {
                 prefs.edit().putString("nomePc", pc.nome).apply()
+                nomePcAtual = pc.nome
                 if (vale) abrirPainel(pc.endereco)
                 else solicitarConexao(pc)
             }
@@ -2166,19 +2543,10 @@ class MainActivity : Activity() {
 
     private fun postJson(endereco: String, rota: String,
                          corpo: JSONObject): Pair<Int, JSONObject?> {
-        val conexao = URL("$endereco$rota")
-            .openConnection() as HttpURLConnection
-        conexao.requestMethod = "POST"
-        conexao.connectTimeout = 5000
-        conexao.readTimeout = 5000
-        conexao.doOutput = true
-        conexao.setRequestProperty("Content-Type", "application/json")
-        conexao.outputStream.use { it.write(corpo.toString().toByteArray()) }
-        val texto = (if (conexao.responseCode in 200..299)
-            conexao.inputStream else conexao.errorStream)
-            ?.bufferedReader()?.readText() ?: ""
-        return conexao.responseCode to
-            runCatching { JSONObject(texto) }.getOrNull()
+        val resposta = requisicao("POST", rota, corpo, timeoutMs = 5000,
+            base = endereco)
+            ?: return -1 to null
+        return resposta.codigo to resposta.json()
     }
 
     private fun solicitarConexao(pc: PcAchado) {
@@ -2189,22 +2557,21 @@ class MainActivity : Activity() {
             var id: String? = null
             var conferencia = ""
             var erro: String? = null
-            try {
-                val (codigoHttp, json) = postJson(
-                    pc.endereco, "/api/pareamento/solicitar",
-                    JSONObject().put("nome", nomeAparelho())
-                        .put("nonce", nonce))
-                if (codigoHttp in 200..299) {
+            val (codigoHttp, json) = postJson(
+                pc.endereco, "/api/pareamento/solicitar",
+                JSONObject().put("nome", nomeAparelho())
+                    .put("nonce", nonce))
+            when {
+                codigoHttp in 200..299 -> {
                     id = json?.optString("id")?.takeIf { it.isNotBlank() }
                     conferencia = json?.optString("conferencia") ?: ""
                     if (id == null) erro = "Resposta inesperada do PC."
-                } else {
-                    erro = json?.optString("erro")?.takeIf { it.isNotBlank() }
-                        ?: "Não deu para pedir conexão."
                 }
-            } catch (e: Exception) {
-                erro = "Sem resposta do PC. Confira o Wi-Fi e se o " +
-                    "Omn9 está aberto nele."
+                codigoHttp == -1 -> erro = "Sem resposta do PC. " +
+                    "Confira o Wi-Fi e se o Omn9 está aberto nele."
+                else -> erro = json?.optString("erro")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "Não deu para pedir conexão."
             }
             val idFinal = id
             val erroFinal = erro
@@ -2248,19 +2615,18 @@ class MainActivity : Activity() {
                                       limite: Long) {
         thread {
             var estado = "pendente"
-            var credencial: String? = null
-            try {
-                val (_, json) = postJson(
-                    pc.endereco, "/api/pareamento/status",
-                    JSONObject().put("id", id).put("nonce", nonce))
-                estado = json?.optString("estado") ?: "pendente"
-                credencial = json?.optString("credencial")
-                    ?.takeIf { it.isNotBlank() }
-            } catch (e: Exception) {
-                // Falha passageira de rede: continua tentando.
+            var credencialNova: String? = null
+            val (_, json) = postJson(
+                pc.endereco, "/api/pareamento/status",
+                JSONObject().put("id", id).put("nonce", nonce))
+            if (json != null) {
+                estado = json.optString("estado").ifBlank { "pendente" }
+                credencialNova = json.optString("credencial")
+                    .takeIf { it.isNotBlank() }
             }
+            // Falha passageira de rede: continua tentando.
             val estadoFinal = estado
-            val credencialFinal = credencial
+            val credencialFinal = credencialNova
             runOnUiThread {
                 if (geracao != solicitacaoGeracao) return@runOnUiThread
                 when {
@@ -2270,18 +2636,20 @@ class MainActivity : Activity() {
                             .putString("endereco", pc.endereco)
                             .putString("nomePc", pc.nome)
                             .apply()
-                        Toast.makeText(this, "Aparelho conectado ✓",
-                            Toast.LENGTH_SHORT).show()
+                        nomePcAtual = pc.nome
+                        aviso("Aparelho conectado ✓")
                         abrirPainel(pc.endereco)
                     }
                     estadoFinal == "recusado" -> {
                         mostrarConexao("Conexão recusada no PC. " +
                             "Toque no computador para tentar de novo.")
+                        buscarNaRede()
                     }
                     estadoFinal == "expirado" ||
                         System.currentTimeMillis() > limite -> {
                         mostrarConexao("O pedido expirou. Toque no " +
                             "computador para tentar de novo.")
+                        buscarNaRede()
                     }
                     else -> handler.postDelayed({
                         if (geracao == solicitacaoGeracao) {
@@ -2308,6 +2676,7 @@ class MainActivity : Activity() {
             }
         }
         mostrarConexao(null)
+        buscarNaRede()
     }
 
     private fun broadcastDaRede(): String? {
@@ -2323,7 +2692,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- caminho 3: codigo digitado ----------
+    // ---------- caminho 3: código digitado ----------
 
     private fun conectarComCodigo() {
         var endereco = campoEndereco.text.toString().trim()
@@ -2344,54 +2713,36 @@ class MainActivity : Activity() {
         parear("http://$endereco", codigo)
     }
 
-    /** Pareia pelo app e guarda a credencial; depois abre o painel. */
+    /** Pareia pelo app e guarda a credencial; depois abre a grade. */
     private fun parear(endereco: String, codigo: String) {
         status.text = "Pareando com o PC…"
         thread {
-            var credencial: String? = null
-            var erro: String? = null
-            try {
-                val conexao = URL("$endereco/api/pareamento/confirmar")
-                    .openConnection() as HttpURLConnection
-                conexao.requestMethod = "POST"
-                conexao.connectTimeout = 5000
-                conexao.readTimeout = 5000
-                conexao.doOutput = true
-                conexao.setRequestProperty("Content-Type", "application/json")
-                val corpo = JSONObject()
-                    .put("codigo", codigo)
-                    .put("nome", nomeAparelho())
-                    .toString()
-                conexao.outputStream.use { it.write(corpo.toByteArray()) }
-                val texto = (if (conexao.responseCode in 200..299)
-                    conexao.inputStream else conexao.errorStream)
-                    ?.bufferedReader()?.readText() ?: ""
-                val json = runCatching { JSONObject(texto) }.getOrNull()
-                if (conexao.responseCode in 200..299) {
-                    credencial = json?.optString("credencial")
-                        ?.takeIf { it.isNotBlank() }
-                    if (credencial == null) erro = "Resposta inesperada do PC."
-                } else {
-                    erro = json?.optString("erro")?.takeIf { it.isNotBlank() }
-                        ?: "Não deu para parear (código ${conexao.responseCode})."
-                }
-            } catch (e: Exception) {
-                erro = "Sem resposta do PC nesse endereço. Confira o " +
-                    "endereço, o Wi-Fi e se o Omn9 está aberto."
+            val (codigoHttp, json) = postJson(
+                endereco, "/api/pareamento/confirmar",
+                JSONObject().put("codigo", codigo)
+                    .put("nome", nomeAparelho()))
+            val credencialNova = if (codigoHttp in 200..299)
+                json?.optString("credencial")?.takeIf { it.isNotBlank() }
+            else null
+            val erro = when {
+                credencialNova != null -> null
+                codigoHttp == -1 -> "Sem resposta do PC nesse " +
+                    "endereço. Confira o endereço, o Wi-Fi e se o " +
+                    "Omn9 está aberto."
+                codigoHttp in 200..299 -> "Resposta inesperada do PC."
+                else -> json?.optString("erro")?.takeIf { it.isNotBlank() }
+                    ?: "Não deu para parear (código $codigoHttp)."
             }
-            val credencialFinal = credencial
-            val erroFinal = erro
             runOnUiThread {
-                if (credencialFinal != null) {
+                if (credencialNova != null) {
                     prefs.edit()
-                        .putString("credencial", credencialFinal)
+                        .putString("credencial", credencialNova)
                         .putString("endereco", endereco)
                         .apply()
-                    Toast.makeText(this, "Aparelho pareado ✓",
-                        Toast.LENGTH_SHORT).show()
+                    aviso("Aparelho pareado ✓")
                     abrirPainel(endereco)
                 } else {
-                    status.text = erroFinal ?: "Não deu para parear."
+                    status.text = erro ?: "Não deu para parear."
                 }
             }
         }
@@ -2402,17 +2753,23 @@ class MainActivity : Activity() {
         return if (modelo.isBlank()) "Aparelho Android" else modelo
     }
 
-    // ---------- painel / sistema ----------
+    // ---------- ciclo de vida / sistema ----------
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
-            telaAguardando.visibility == View.VISIBLE ->
-                cancelarSolicitacao()
-            mostrandoPainel && web.canGoBack() -> web.goBack()
-            !mostrandoPainel &&
+            telaAtual == Tela.AGUARDANDO -> cancelarSolicitacao()
+            telaAtual == Tela.PAINEL && mostrandoConfig -> {
+                mostrandoConfig = false
+                desenharPainel()
+            }
+            telaAtual == Tela.PAINEL && modoEdicao -> {
+                modoEdicao = false
+                desenharPainel()
+            }
+            telaAtual == Tela.CONEXAO &&
                 !prefs.getString("endereco", null).isNullOrBlank() &&
-                !(prefs.getString("credencial", "") ?: "").isBlank() ->
+                credencial().isNotBlank() ->
                 abrirPainel(prefs.getString("endereco", "") ?: "")
             else -> super.onBackPressed()
         }
@@ -2422,15 +2779,34 @@ class MainActivity : Activity() {
         super.onResume()
         aplicarMareSeMudou()
         agendarViradaDaMare()
+        if (::fundoMare.isInitialized) {
+            fundoMare.ativo = true
+            fundoMare.retomar()
+        }
         val ultima = prefs.getLong("ultimaVerificacaoAtualizacao", 0)
         if (System.currentTimeMillis() - ultima > 6 * 60 * 60 * 1000L) {
             verificarAtualizacao(manual = false)
         }
+        if (telaAtual == Tela.PAINEL) {
+            agendarBatimento()
+            // Voltou ao app: maré conferida acima e grade fresca se
+            // a última leitura já tem um tempinho (ou se caiu).
+            if (estadoConexao != "conectado" ||
+                System.currentTimeMillis() - ultimoCarregamento > 20_000) {
+                carregarPainel()
+            }
+        }
     }
 
-    /** Girar o aparelho nao recria a tela (configChanges): a grade
-     *  do painel e as margens das telas nativas sao recalculadas
-     *  para a nova proporcao, sem perder pareamento nem posicao. */
+    override fun onPause() {
+        pararBatimento()
+        if (::fundoMare.isInitialized) fundoMare.ativo = false
+        super.onPause()
+    }
+
+    /** Girar o aparelho não recria a tela (configChanges): margens
+     *  e grade são recalculadas para a nova proporção, sem perder
+     *  pareamento, aba atual, modo de edição nem posição. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         aplicarMareSeMudou()
@@ -2443,7 +2819,7 @@ class MainActivity : Activity() {
             colunaAguardando.setPadding(dp(margemLateral()), dp(38),
                 dp(margemLateral()), dp(52))
         }
-        if (mostrandoPainel) injetarAjustesPainel()
+        if (telaAtual == Tela.PAINEL) desenharPainel()
         telaCheia()
     }
 
@@ -2469,38 +2845,5 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
         window.decorView.systemUiVisibility = flags
-    }
-
-    /** Ponte para a pagina: vibracao e credencial guardada no app. */
-    class Ponte(private val activity: MainActivity) {
-        @JavascriptInterface
-        fun vibrar(ms: Int) {
-            val vibrator = activity
-                .getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            vibrator.vibrate(VibrationEffect.createOneShot(
-                ms.toLong().coerceIn(1, 200),
-                VibrationEffect.DEFAULT_AMPLITUDE))
-        }
-
-        /** "Sair" das Configuracoes do painel: volta para a tela
-         *  de conexao para trocar de PC, pareamento guardado. */
-        @JavascriptInterface
-        fun sair() {
-            activity.runOnUiThread { activity.sairDoPainel() }
-        }
-
-        @JavascriptInterface
-        fun redescobrir() {
-            activity.runOnUiThread { activity.sairDoPainel() }
-        }
-
-        @JavascriptInterface
-        fun guardarCredencial(credencial: String) {
-            activity.prefs.edit().putString("credencial", credencial).apply()
-        }
-
-        @JavascriptInterface
-        fun lerCredencial(): String =
-            activity.prefs.getString("credencial", "") ?: ""
     }
 }
