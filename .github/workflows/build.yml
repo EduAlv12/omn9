@@ -62,12 +62,12 @@ jobs:
       - name: Restaurar binarios (icones/logo em base64)
         run: python restaurar_binarios.py
       - name: Instalar PyInstaller
-        run: python -m pip install --upgrade pip pyinstaller
+        run: python -m pip install --upgrade pip pyinstaller pywebview
       - name: Compilar Omn9.exe (um arquivo, sem janela preta)
         shell: pwsh
         run: |
           python -m PyInstaller --noconfirm --clean --onefile --windowed `
-            --name Omn9 --icon omn9.ico --hidden-import tkinter `
+            --name Omn9 --icon omn9.ico --hidden-import tkinter --hidden-import webview --collect-all webview `
             --add-data "logo-omn9-transparente.png;." `
             --add-data "logo-omn9.webp;." `
             --add-data "omn9.ico;." `
@@ -79,8 +79,15 @@ jobs:
             --add-data "icons\apple-touch-icon.png;icons" `
             --add-data "favicon.ico;." `
             servidor.py
+      - name: Compilar instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" instalador.iss
       - uses: actions/upload-artifact@v4
         with:
           name: Omn9-exe
-          path: dist/Omn9.exe
+          path: |
+            dist/Omn9.exe
+            dist/Omn9-Instalador.exe
           if-no-files-found: error
