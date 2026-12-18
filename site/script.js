@@ -11,6 +11,15 @@
 //    A função mareDaHora é pura e fica exposta em window.Omn9Mare (e em
 //    module.exports, para teste em node: require("./script.js")).
 //
+// 1b) Temas fixos (v1.9): além das marés, o visitante pode fixar um
+//    tema no seletor do topo — Maré baixa, Maré da noite, Areia &
+//    vidro ou Cerâmica (pôr do sol). A escolha persiste em
+//    localStorage ("omn9-tema") e o script inline do <head> já a
+//    aplica antes da pintura. O padrão continua sendo o Automático:
+//    sem escolha guardada, as marés do dia mandam na paleta. Com tema
+//    fixo, só a paleta congela — astro, nível do mar e saudação
+//    seguem a hora, e o selo passa a dizer o tema escolhido.
+//
 // 2) Seção "Versões": lê versoes.json (ou window.OMN9_VERSOES, embutido
 //    pelo gerar_docs.py) e monta a lista — a atual em destaque ("use
 //    esta") e as anteriores recolhidas num <details>. Para lançar uma versão nova:
@@ -39,6 +48,22 @@
       saudacao: "Boa noite — maré baixa sob a lua, PC a um toque.",
       tema: "#1b2b33" }
   ];
+
+  var TEMAS = [
+    { id: "automatico", rotulo: "Automático · marés do dia", tema: null },
+    { id: "mare-baixa", rotulo: "Maré baixa", tema: "#f3e7d3" },
+    { id: "mare-noite", rotulo: "Maré da noite", tema: "#1b2b33" },
+    { id: "areia-vidro", rotulo: "Areia & vidro", tema: "#eef6ec" },
+    { id: "ceramica", rotulo: "Cerâmica · pôr do sol", tema: "#fbe7d2" }
+  ];
+
+  // Devolve o tema do id, ou o Automático para qualquer id inválido.
+  function temaPorId(id) {
+    for (var i = 0; i < TEMAS.length; i++) {
+      if (TEMAS[i].id === id) return TEMAS[i];
+    }
+    return TEMAS[0];
+  }
 
   // Aceita uma hora (0–23, pode ser fracionária: 15.7 = 15h42) ou um Date.
   // Devolve a faixa correspondente: {id, inicio, fim, rotulo, saudacao, tema}.
@@ -89,6 +114,8 @@
 
   var api = {
     FAIXAS: FAIXAS,
+    TEMAS: TEMAS,
+    temaPorId: temaPorId,
     mareDaHora: mareDaHora,
     posicaoAstro: posicaoAstro,
     nivelMare: nivelMare
@@ -100,6 +127,34 @@
   /* ---------------- Marés do dia: aplicar na página ---------------- */
 
   var raiz = document.documentElement;
+
+  /* ---------------- Temas fixos: estado e seletor ---------------- */
+
+  var CHAVE_TEMA = "omn9-tema";
+  var temaAtual = temaPorId(raiz.getAttribute("data-tema"));
+  try {
+    var guardado = window.localStorage.getItem(CHAVE_TEMA);
+    if (guardado) temaAtual = temaPorId(guardado);
+  } catch (e) { /* sem localStorage: fica o que o <head> aplicou */ }
+  raiz.setAttribute("data-tema", temaAtual.id);
+
+  function aplicarTema(id, persistir) {
+    temaAtual = temaPorId(id);
+    raiz.setAttribute("data-tema", temaAtual.id);
+    if (persistir) {
+      try {
+        if (temaAtual.id === "automatico") {
+          window.localStorage.removeItem(CHAVE_TEMA);
+        } else {
+          window.localStorage.setItem(CHAVE_TEMA, temaAtual.id);
+        }
+      } catch (e) { /* escolha vale só nesta visita */ }
+    }
+    document.querySelectorAll("[data-tema-seletor]").forEach(function (sel) {
+      sel.value = temaAtual.id;
+    });
+    aplicarMare(new Date());
+  }
 
   function doisDigitos(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -114,11 +169,34 @@
     raiz.style.setProperty("--nivel-mare", nivelMare(horaDecimal).toFixed(3));
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", faixa.tema);
+    if (meta) meta.setAttribute("content", temaAtual.tema || faixa.tema);
 
     var relogio = doisDigitos(agora.getHours()) + ":" + doisDigitos(agora.getMinutes());
+    var fixo = temaAtual.id !== "automatico";
     document.querySelectorAll("[data-mare-atual]").forEach(function (el) {
-      el.textContent = faixa.rotulo + " · " + relogio;
+      el.textContent = (fixo ? "tema " + temaAtual.rotulo : faixa.rotulo) +
+        " · " + relogio;
+    });
+    document.querySelectorAll("[data-mare-nota]").forEach(function (el) {
+      el.textContent = fixo
+        ? " · tema fixo escolhido por você"
+        : " · o visual muda com a hora do dia";
+    });
+    document.querySelectorAll(".mare-atual").forEach(function (el) {
+      el.setAttribute("data-nota", fixo
+        ? "tema fixo — Automático volta às marés do dia"
+        : "o visual muda com a hora do dia");
+      el.setAttribute("title", fixo
+        ? "Tema fixo escolhido por você; Automático volta às marés do dia"
+        : "O visual muda com a hora do dia");
+    });
+    document.querySelectorAll("[data-mare-explicacao]").forEach(function (el) {
+      el.textContent = fixo
+        ? "Tema fixo: " + temaAtual.rotulo + ". Para o visual voltar a " +
+          "acompanhar a hora do dia, escolha Automático no seletor de tema."
+        : "O visual muda com a hora do dia — volte de manhã, no " +
+          "entardecer e à noite para ver a maré virar. Prefere um visual " +
+          "fixo? Escolha um tema no topo da página.";
     });
     document.querySelectorAll("[data-saudacao]").forEach(function (el) {
       el.textContent = faixa.saudacao;
@@ -137,6 +215,13 @@
       agendarProxima();
     }, ms);
   }
+
+  document.querySelectorAll("[data-tema-seletor]").forEach(function (sel) {
+    sel.value = temaAtual.id;
+    sel.addEventListener("change", function () {
+      aplicarTema(sel.value, true);
+    });
+  });
 
   aplicarMare(new Date());
   agendarProxima();
@@ -195,13 +280,19 @@
       artigo.appendChild(ul);
     }
 
-    if (v.downloads && (v.downloads.windows || v.downloads.android)) {
+    if (v.downloads && (v.downloads.windows || v.downloads.windowsPortatil ||
+        v.downloads.android)) {
       var botoes = document.createElement("div");
       botoes.className = "versao-botoes";
       if (v.downloads.windows) {
         botoes.appendChild(botaoDownload(
           "1 · Windows (.exe) — " + v.versao + (v.atual ? " · cerca de 12 MB" : ""),
           v.downloads.windows));
+      }
+      if (v.downloads.windowsPortatil) {
+        botoes.appendChild(botaoDownload(
+          "Windows portátil (.exe, sem instalar) — " + v.versao,
+          v.downloads.windowsPortatil));
       }
       if (v.downloads.android) {
         botoes.appendChild(botaoDownload(

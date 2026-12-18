@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela inicial: logo 9-onda sobre areia quente clara (Mare baixa),
+     a mesma placa clara das telas do app, para a tinta marrom do
+     logo ler bem em qualquer hora. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="#F6E0C6" />
+    <item
+        android:width="240dp"
+        android:height="97dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/logo_omn9"
+            android:gravity="fill" />
+    </item>
+</layer-list>

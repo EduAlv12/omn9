@@ -15,7 +15,18 @@ da primeira pintura, para não piscar claro ao navegar à noite; o
 `script.js` (incluído nas 5 páginas) mantém os mesmos valores e
 atualiza a cada minuto. Sem JS, o padrão é a maré da tarde. Desde a
 v1.7 a página de versões mostra a atual em destaque ("use esta") e
-recolhe as anteriores num `<details>`. A função pura `mareDaHora`
+recolhe as anteriores num `<details>`. Desde a v1.9 há também
+**temas fixos** além das marés: o seletor no topo de cada página
+(`[data-tema-seletor]`) oferece Automático (padrão — as marés do
+dia mandam), Maré baixa, Maré da noite, Areia & vidro e Cerâmica ·
+pôr do sol. A escolha persiste em `localStorage` (`omn9-tema`,
+removido ao voltar ao Automático); o script inline do `<head>` põe
+`data-tema` e o `theme-color` do tema antes da pintura. Cada tema
+fixo (`:root[data-tema="..."]`, no fim do `style.css`) redefine a
+paleta inteira, vencendo qualquer `data-mare` com o mesmo contraste
+AA; com tema fixo, astro, nível do mar e saudação seguem a hora e
+o selo passa a dizer o tema escolhido. `TEMAS`/`temaPorId` são
+puros e testáveis como `mareDaHora`. A função pura `mareDaHora`
 (mais `posicaoAstro` e `nivelMare`) fica em `window.Omn9Mare` e em
 `module.exports`, testável com `node -e 'require("./site/script.js")'`.
 `assets/logo-omn9.png` é a logo transparente (tinta marrom), exibida
@@ -37,8 +48,12 @@ sobre uma concha clara para continuar legível nas marés escuras.
 
 ## Como lançar uma versão nova
 
-1. Compile e publique a release no GitHub (tag `vX.Y`, com `Omn9.exe`
-   e `Omn9.apk` anexados).
+1. Compile e publique a release no GitHub (tag `vX.Y`, com
+   `Omn9-Instalador.exe`, `Omn9.exe` portátil e `Omn9.apk`
+   anexados). Em `versoes.json`, `downloads.windows` é o
+   instalador, `downloads.windowsPortatil` o portátil (o
+   `script.js` monta o botão dele quando presente) e
+   `downloads.android` o APK.
 2. Adicione a entrada no topo de `site/versoes.json` (`"atual": true`
    nela, `false` nas outras), com os links de download da release.
 3. Atualize os botões de download das páginas para a nova versão.
@@ -118,15 +133,34 @@ reconhecer o mesmo lugar. Espelhem estes tokens exatos (fonte:
 - Cartão: `24px 28px 22px 30px` (alternando o espelho), sólido
   `--painel`/`--painel-2` alternados; pedrinha-marcador em
   degradê `--sol-cor → --quente` com borda `--painel`.
-- Tecla do painel (pedra/concha): raios orgânicos por posição
-  (ex. `46% 54% 52% 48% / 30% 34% 32% 36%`), fundo degradê da cor
-  do atalho misturada a areia clara (15%→36% sobre
-  `#fffaf0`/`#f3e7d3`), ícone sobre placa sólida `#fffaf0` de
-  raios `58% 42% 55% 45% / 48% 55% 45% 52%`, nome `#33261a`
-  peso 800. Cores de atalho de exemplo: verde-água `#2e6b5a`,
-  âmbar `#9a6a24`, coral `#b3502f`, areia `#7a5c2e`,
-  terracota `#a34d33`, vidro do mar `#35705f`, âmbar escuro
-  `#8a5f1d`, ardósia `#4a5d54`.
+- Tecla do painel (pedra lisa sobre areia molhada, v1.9 — a mesma
+  materialidade do programa): raios orgânicos por posição (ex.
+  `46% 54% 52% 48% / 30% 34% 32% 36%`), fundo em camadas — brilho
+  radial no topo, clarão do material embaixo e degradê da cor do
+  atalho misturada a areia clara (20%→42%→50% sobre
+  `#fffaf0`/`#f0dfc0`/`#e6cf9f`) — borda da cor escurecida, peso
+  por sombras internas (luz no topo curvo, espessura embaixo) e
+  externas (contato `0 2px 3px` + projetada `0 15px 23px -8px`),
+  lustro de pedra molhada (`::before`) e sombra de contato na
+  areia (`::after`, elipse escura sob a pedra). Materiais por
+  classe: `.pedra-vidro` (vidro do mar translúcido, lustro forte),
+  `.pedra-ambar` (clarão quente) e `.pedra-coral` (fosca, lustro
+  fraco). Respiro: grade com `gap:1.15rem .95rem`, pedra com
+  `min-height:7.4rem`. Ícone sobre placa sólida em degradê
+  `#ffffff→#fff6e3` de raios `58% 42% 55% 45% / 48% 55% 45% 52%`,
+  nome `#33261a` peso 800 com brilho claro embaixo. A prévia é
+  areia molhada: grãos sutis e faixa inferior mais escura. Cores
+  de atalho de exemplo: verde-água `#2e6b5a`, âmbar `#9a6a24`,
+  coral `#b3502f`, areia `#7a5c2e`, terracota `#a34d33`, vidro do
+  mar `#35705f`, âmbar escuro `#8a5f1d`, ardósia `#4a5d54`.
+- Temas fixos (v1.9): Maré baixa = paleta da tarde; Maré da noite
+  = paleta da noite; Areia & vidro (painel `#fbfdf6`/`#eaf3e4`,
+  tinta `#26362c`, link `#14604e`, chamada `#14453c→#1e6a58`,
+  `theme-color #eef6ec`); Cerâmica · pôr do sol (painel
+  `#fdf3e6`/`#f7e0c6`, tinta `#42281a`, link `#17594c`, quente
+  `#9c3f20`, chamada `#6e3418→#8c4a24`, `theme-color #fbe7d2`).
+  Paletas completas no fim do `style.css`; a regra de contraste
+  AA acima vale igual em tema fixo e em qualquer maré.
 - Botão primário (mar): degradê 140° `--chamada-1 → --chamada-2`,
   texto `#fdf6e7` peso 800, raios `26px 30px 24px 32px`, brilho
   interno superior. Secundário (coral): degradê 150°

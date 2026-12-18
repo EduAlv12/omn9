@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-mare="tarde">
+<html lang="pt-BR" data-mare="tarde" data-tema="automatico">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,12 @@ r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
 r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
 r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
 var m=document.querySelector('meta[name="theme-color"]');
-if(m)m.setAttribute("content",f[1]);})();
+if(m)m.setAttribute("content",f[1]);
+/* Tema fixo escolhido (v1.9): vale antes da pintura; sem escolha,
+   fica o Automático — as marés do dia mandam, como sempre. */
+try{var t=localStorage.getItem("omn9-tema"),
+tc={"mare-baixa":"#f3e7d3","mare-noite":"#1b2b33","areia-vidro":"#eef6ec","ceramica":"#fbe7d2"}[t];
+if(tc){r.setAttribute("data-tema",t);if(m)m.setAttribute("content",tc);}}catch(e){}})();
 </script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -48,7 +53,16 @@ if(m)m.setAttribute("content",f[1]);})();
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <p class="mare-atual" data-nota="o visual muda com a hora do dia" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <label class="tema-seletor"><span class="tema-rotulo">Tema</span>
+    <select data-tema-seletor aria-label="Tema do site">
+      <option value="automatico">Automático · marés do dia</option>
+      <option value="mare-baixa">Maré baixa</option>
+      <option value="mare-noite">Maré da noite</option>
+      <option value="areia-vidro">Areia &amp; vidro</option>
+      <option value="ceramica">Cerâmica · pôr do sol</option>
+    </select>
+  </label>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
@@ -57,7 +71,7 @@ if(m)m.setAttribute("content",f[1]);})();
     <div class="pagina-folha">
     <p class="estacao"><span>Estação 03</span> Poças da maré · recursos</p>
     <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
-    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
+    <p class="mare-explicacao" data-mare-explicacao>O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar. Prefere um visual fixo? Escolha um tema no topo da página.</p>
     <p class="kicker">Recursos</p>
     <h1>Tudo o que o Omn9 faz</h1>
     <p class="pagina-frase">Um painel completo, sem complicação: monte do seu jeito e toque para usar. Use o índice abaixo para pular direto ao que interessa.</p>
@@ -81,17 +95,17 @@ if(m)m.setAttribute("content",f[1]);})();
         <span class="previa-status"><span class="ponto"></span>Conectado</span>
       </div>
       <div class="previa-grade" role="img" aria-label="Ilustração do painel do Omn9: teclas como pedras lisas e conchas sobre areia, com atalhos de exemplo para editor de código, navegador, volume, documentos, captura de tela, terminal, mídia e bloquear o PC.">
-        <div class="atalho largo" style="--c:#2e6b5a"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.2 4.5l-2.4 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Editor de código</span></div>
-        <div class="atalho" style="--c:#9a6a24"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Navegador</span></div>
-        <div class="atalho" style="--c:#b3502f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Volume +</span></div>
-        <div class="atalho" style="--c:#7a5c2e"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.6 1.6 0 0 1 5 6h4l2 2.5h8A1.6 1.6 0 0 1 20.5 10v7A1.6 1.6 0 0 1 19 18.5H5A1.6 1.6 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Documentos</span></div>
-        <div class="atalho" style="--c:#a34d33"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Captura</span></div>
-        <div class="atalho" style="--c:#35705f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Terminal</span></div>
-        <div class="atalho largo" style="--c:#8a5f1d"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Mídia</span></div>
-        <div class="atalho" style="--c:#4a5d54"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Bloquear PC</span></div>
+        <div class="atalho largo pedra-vidro" style="--c:#2e6b5a"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.2 4.5l-2.4 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Editor de código</span></div>
+        <div class="atalho pedra-ambar" style="--c:#9a6a24"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Navegador</span></div>
+        <div class="atalho pedra-coral" style="--c:#b3502f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Volume +</span></div>
+        <div class="atalho pedra-ambar" style="--c:#7a5c2e"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.6 1.6 0 0 1 5 6h4l2 2.5h8A1.6 1.6 0 0 1 20.5 10v7A1.6 1.6 0 0 1 19 18.5H5A1.6 1.6 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Documentos</span></div>
+        <div class="atalho pedra-coral" style="--c:#a34d33"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Captura</span></div>
+        <div class="atalho pedra-vidro" style="--c:#35705f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Terminal</span></div>
+        <div class="atalho largo pedra-ambar" style="--c:#8a5f1d"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Mídia</span></div>
+        <div class="atalho pedra-vidro" style="--c:#4a5d54"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Bloquear PC</span></div>
       </div>
-      <p class="previa-mare"><span data-mare-atual>maré do dia</span> · o visual muda com a hora do dia</p>
-      <figcaption class="legenda-ilustracao"><strong>Ilustração do painel</strong> — teclas como pedras lisas e conchas sobre areia molhada, com atalhos de exemplo. No seu aparelho, os ícones são os de verdade, dos seus programas.</figcaption>
+      <p class="previa-mare"><span data-mare-atual>maré do dia</span><span data-mare-nota> · o visual muda com a hora do dia</span></p>
+      <figcaption class="legenda-ilustracao"><strong>Ilustração do painel</strong> — teclas como pedras lisas sobre areia molhada: vidro do mar translúcido, âmbar quente e coral fosco, cada uma com peso, brilho de pedra molhada e sombra de contato, e respiro entre elas. É a mesma materialidade do programa; no seu aparelho, os ícones são os de verdade, dos seus programas.</figcaption>
     </figure>
     <div class="cards cards-grandes">
       <article class="card" id="grade-livre">
@@ -115,8 +129,8 @@ if(m)m.setAttribute("content",f[1]);})();
         <p>Cada aparelho conectado ao PC tem seu nível: quem é da família só executa atalhos, sem editar a grade nem desligar o PC.</p>
       </article>
       <article class="card" id="mare-baixa">
-        <h3>Maré baixa, como o horário do dia</h3>
-        <p>Areia quente, vidro do mar, âmbar e coral suave, teclas como pedras lisas e o 9 como uma onda que se enrola. E o visual deste site muda com a hora do dia: céu, sol e lua, mar e luz acompanham a sua hora, da madrugada à noite.</p>
+        <h3>Maré baixa, temas e o horário do dia</h3>
+        <p>Areia quente, vidro do mar, âmbar e coral suave, teclas como pedras lisas sobre areia molhada — com peso, brilho e sombra de contato, no site e no programa, com a mesma cara — e o 9 como uma onda que se enrola. No Automático, o visual muda com a hora do dia, da madrugada à noite; se preferir, fixe um tema no seletor do topo: Maré baixa, Maré da noite, Areia &amp; vidro ou Cerâmica. A escolha fica guardada neste navegador.</p>
       </article>
       <article class="card" id="atualizacao-automatica">
         <h3>Atualização automática por cima</h3>
@@ -133,10 +147,10 @@ if(m)m.setAttribute("content",f[1]);})();
     </div>
     <div class="chamada chamada-menor">
       <h2>Quer ver funcionando?</h2>
-      <p class="secao-frase">Baixe a versão 1.8 nos dois arquivos — o .exe (o instalador do Windows) e o APK (o instalador do Android) — e monte seu primeiro painel em minutos.</p>
+      <p class="secao-frase">Baixe a versão 1.9 nos dois arquivos — o .exe (o instalador do Windows) e o APK (o instalador do Android) — e monte seu primeiro painel em minutos.</p>
       <div class="hero-botoes">
-        <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
-        <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
+        <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
+        <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
       </div>
     </div>
   </section>
@@ -151,7 +165,7 @@ if(m)m.setAttribute("content",f[1]);})();
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.8 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Omn9 1.9 — painel de atalhos para Windows e Android, na identidade Maré baixa, com as marés do dia e temas para escolher.</p>
   <p>Feito por Eduardo.</p>
   <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>

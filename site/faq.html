@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-mare="tarde">
+<html lang="pt-BR" data-mare="tarde" data-tema="automatico">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,12 @@ r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
 r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
 r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
 var m=document.querySelector('meta[name="theme-color"]');
-if(m)m.setAttribute("content",f[1]);})();
+if(m)m.setAttribute("content",f[1]);
+/* Tema fixo escolhido (v1.9): vale antes da pintura; sem escolha,
+   fica o Automático — as marés do dia mandam, como sempre. */
+try{var t=localStorage.getItem("omn9-tema"),
+tc={"mare-baixa":"#f3e7d3","mare-noite":"#1b2b33","areia-vidro":"#eef6ec","ceramica":"#fbe7d2"}[t];
+if(tc){r.setAttribute("data-tema",t);if(m)m.setAttribute("content",tc);}}catch(e){}})();
 </script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -48,7 +53,16 @@ if(m)m.setAttribute("content",f[1]);})();
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
-  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <p class="mare-atual" data-nota="o visual muda com a hora do dia" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <label class="tema-seletor"><span class="tema-rotulo">Tema</span>
+    <select data-tema-seletor aria-label="Tema do site">
+      <option value="automatico">Automático · marés do dia</option>
+      <option value="mare-baixa">Maré baixa</option>
+      <option value="mare-noite">Maré da noite</option>
+      <option value="areia-vidro">Areia &amp; vidro</option>
+      <option value="ceramica">Cerâmica · pôr do sol</option>
+    </select>
+  </label>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
@@ -57,7 +71,7 @@ if(m)m.setAttribute("content",f[1]);})();
     <div class="pagina-folha">
     <p class="estacao"><span>Estação 05</span> Farol · dúvidas frequentes</p>
     <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
-    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
+    <p class="mare-explicacao" data-mare-explicacao>O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar. Prefere um visual fixo? Escolha um tema no topo da página.</p>
     <p class="kicker">FAQ</p>
     <h1>Perguntas frequentes</h1>
     <p class="pagina-frase">As dúvidas mais comuns de quem está chegando agora, respondidas sem rodeio e sem jargão.</p>
@@ -98,8 +112,12 @@ if(m)m.setAttribute("content",f[1]);})();
         <p>Sim. Você toca no PC no aplicativo e aprova o pedido na tela do computador, conferindo um código de 4 dígitos igual nos dois lados. QR code e código de 6 dígitos também funcionam, de uso único. Depois, cada aparelho guarda sua própria credencial, e você pode revogar o acesso de qualquer um deles quando quiser.</p>
       </details>
       <details>
-        <summary>O que mudou na versão 1.8?</summary>
-        <p>A 1.7 arruma o caminho de quem está chegando: os botões de baixar aparecem logo na primeira tela, com tamanho e requisitos ao lado; a ordem ficou explícita (1º PC, 2º celular, 3º aprovar a conexão); o tutorial ganhou ilustrações dos avisos do Windows e do Android, mostrando onde clicar; o site inteiro ganhou uma cara nova — um caminho pela praia, com as páginas como estações numeradas e contraste reforçado em todas as marés do dia; e ele não pisca mais claro ao navegar à noite — a maré da sua hora já nasce aplicada. O funcionamento do painel é o mesmo de sempre: seus atalhos, aparelhos conectados e configurações continuam onde estavam.</p>
+        <summary>Posso fixar um tema no site, em vez de seguir a hora do dia?</summary>
+        <p>Pode. No seletor <strong>Tema</strong>, no topo de qualquer página, escolha <strong>Maré baixa</strong>, <strong>Maré da noite</strong>, <strong>Areia &amp; vidro</strong> ou <strong>Cerâmica · pôr do sol</strong> — a escolha fica guardada neste navegador e vale em todas as páginas. Para voltar ao visual que acompanha a sua hora (madrugada, manhã, tarde, entardecer e noite), escolha <strong>Automático · marés do dia</strong>, que é o padrão.</p>
+      </details>
+      <details>
+        <summary>O que mudou na versão 1.9?</summary>
+        <p>A 1.9 reúne doze melhorias de uso e de visual no programa, no aplicativo e neste site. No site: seletor de temas além das marés do dia (Maré baixa, Maré da noite, Areia &amp; vidro e Cerâmica, com a escolha guardada e o Automático como padrão) e a prévia do painel com a materialidade de verdade das teclas — pedras lisas sobre areia molhada, com peso, brilho de vidro do mar, âmbar e coral, sombra de contato e respiro — a mesma cara do programa. Os downloads da 1.9 são o instalador do Windows, o Omn9.exe portátil e o APK do Android. Quem já usa recebe a 1.9 pela atualização automática, por cima da atual: atalhos, aparelhos conectados e configurações continuam onde estavam. O resumo completo está na <a href="versoes.html">página de versões</a>.</p>
       </details>
       <details id="atualizacao">
         <summary>Como o Omn9 se atualiza?</summary>
@@ -127,8 +145,8 @@ if(m)m.setAttribute("content",f[1]);})();
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
-  <p>Omn9 1.8 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
-  <p>Feito por Eduardo · versão 1.8.</p>
+  <p>Omn9 1.9 — painel de atalhos para Windows e Android, na identidade Maré baixa, com as marés do dia e temas para escolher.</p>
+  <p>Feito por Eduardo · versão 1.9.</p>
   <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 

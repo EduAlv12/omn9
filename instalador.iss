@@ -1,7 +1,7 @@
 ; Instalador do Omn9 (Inno Setup) - instala por usuario, sem admin.
 ; Dados ficam em %APPDATA%\Omn9 e sobrevivem a atualizar/desinstalar.
 #define MyAppName "Omn9"
-#define MyAppVersion "1.8.0"
+#define MyAppVersion "1.9.0"
 #define MyAppPublisher "Eduardo Alves"
 #define MyAppExeName "Omn9.exe"
 

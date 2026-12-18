@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-mare="tarde">
+<html lang="pt-BR" data-mare="tarde" data-tema="automatico">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,12 @@ r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
 r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
 r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
 var m=document.querySelector('meta[name="theme-color"]');
-if(m)m.setAttribute("content",f[1]);})();
+if(m)m.setAttribute("content",f[1]);
+/* Tema fixo escolhido (v1.9): vale antes da pintura; sem escolha,
+   fica o Automático — as marés do dia mandam, como sempre. */
+try{var t=localStorage.getItem("omn9-tema"),
+tc={"mare-baixa":"#f3e7d3","mare-noite":"#1b2b33","areia-vidro":"#eef6ec","ceramica":"#fbe7d2"}[t];
+if(tc){r.setAttribute("data-tema",t);if(m)m.setAttribute("content",tc);}}catch(e){}})();
 </script>
 <link rel="icon" href="data:image/x-icon;base64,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" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAADAFBMVEX55tEoWlk6aGWxt6j/8NrJxrVOeHQAAAD66NP////s28YxYF1ujIWWpJj3xqr/9+D65tL66NMdUlIWTEz0tpdFa2difnhohX2uppX77NZzkYn61LtQgn9biISHnJGlr6G9wLDsvKD/wJ7SrZTfuJ/Y0b8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACM7IcZAAABAHRSTlP+////////ALkB////////GlX/////////3f///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUVnspgAAASJJREFUeNqFU9lywyAMBCSBLcDxGTv30fb/f7FympnO2BDvk4dd1pJYKVc61xQqgaJxQqrS1QWqJLCoXanK+rBTGewOtQiKLC+KolQNqg/ARq3qo1sE+q90SYM1AhsoYxm0n3kBJPljq3Xb+cHay/me4GHmjdxlOJ4vib/sO609I+xHYAgBeMGzF4OITDB09ka0smAtmE+Rzfy1ntAgNQD+dWP0ug+MUsNe4VuQaIPtrAAAnsfFiT4fwehWWyIxCKlBnfp+mr4qZUWQGXb1fFYqCn/9EALyRtsPGSBjvK3yEXnx36esIEqDoc8a0OiNnZI8ojzy6L2Nj37lTyTTu47GD0eoqsX1Vyp/YIrxlVXmJf2OPQrSsd9cnO3V21rerfX/BT/mDQaNaKW/AAAAAElFTkSuQmCC">
@@ -943,6 +948,218 @@ main{display:block;position:relative}
 #baixar .botao-download{flex:1 1 185px}
 @media (max-width:560px){#baixar .botao-download{flex:1 1 100%}}
 
+
+/* =====================================================================
+   v1.9 — TEMAS FIXOS + PEDRAS DE VERDADE
+   Item 10: seletor de temas além das marés do dia. O Automático
+   (padrão, sem data-tema fixo) continua sendo governado por
+   data-mare; cada tema fixo abaixo redefine a paleta INTEIRA, então
+   vence qualquer maré (mesma especificidade, vem depois no arquivo)
+   sem quebrar o contraste — folhas opacas, tinta/link/quente/âmbar
+   ≥ 4,5:1 sobre --painel e --painel-2 em todos os temas.
+   Item 12: a prévia das teclas ganha a materialidade real do
+   programa — pedra lisa sobre areia molhada, com peso, brilho de
+   vidro do mar/âmbar/coral, sombra de contato e respiro — para a
+   frase do site ser verdade e site e programa terem a mesma cara.
+   ===================================================================== */
+
+/* Maré baixa (fixa): a tarde de areia quente, a qualquer hora */
+:root[data-tema="mare-baixa"]{
+  --ceu-1:#9fd0bd; --ceu-2:#f3e7d3; --ceu-3:#f7d9a8;
+  --brilho-ceu:rgba(247,196,106,.55);
+  --mar-1:#3f8f7d; --mar-2:#256354;
+  --areia-cena:#e8d2a8; --areia-cena-2:#d9ba82;
+  --painel:#fffaf0; --painel-2:#f6ead2;
+  --tinta:#3d2f24; --tinta-suave:#4f3d2c;
+  --topo:#f9f1de; --link:#1f5747; --quente:#a84a2c; --ambar-texto:#7d5518;
+  --chamada-1:#234f43; --chamada-2:#2f6f5e;
+  --previa-1:#f8efdb; --previa-2:#e8d5b2;
+  --sol-cor:#f2b04e; --reflexo:rgba(242,176,78,.45);
+  --estrelas:0; --sol-op:1; --lua-op:0; --reflexo-op:.8;
+  --linha:rgba(61,47,36,.16);
+  --sombra:0 24px 50px rgba(62,44,22,.22);
+}
+/* Maré da noite (fixa): lua, estrelas e painéis de verde-água escuro */
+:root[data-tema="mare-noite"]{
+  --ceu-1:#0f2230; --ceu-2:#1b3542; --ceu-3:#2c4f4c;
+  --brilho-ceu:rgba(170,210,200,.22);
+  --mar-1:#1d4a4e; --mar-2:#12333d;
+  --areia-cena:#4a3b2c; --areia-cena-2:#382c20;
+  --painel:#26343a; --painel-2:#2f4046;
+  --tinta:#f3e7d3; --tinta-suave:#e6d9bf;
+  --topo:#1b2b33; --link:#9fd8c2; --quente:#f0a58a; --ambar-texto:#eec27f;
+  --chamada-1:#14343a; --chamada-2:#1d4a4e;
+  --previa-1:#31454a; --previa-2:#22363c;
+  --sol-cor:#f2b04e; --reflexo:rgba(190,220,210,.32);
+  --estrelas:1; --sol-op:0; --lua-op:1; --reflexo-op:.6;
+  --linha:rgba(243,231,211,.18);
+  --sombra:0 24px 50px rgba(0,0,0,.45);
+}
+/* Areia & vidro: vidro do mar translúcido sobre areia pálida */
+:root[data-tema="areia-vidro"]{
+  --ceu-1:#a8d8c8; --ceu-2:#eef6ec; --ceu-3:#d8ecd9;
+  --brilho-ceu:rgba(190,230,205,.55);
+  --mar-1:#4b9a86; --mar-2:#2a6b5c;
+  --areia-cena:#e9e0c2; --areia-cena-2:#d8c99e;
+  --painel:#fbfdf6; --painel-2:#eaf3e4;
+  --tinta:#26362c; --tinta-suave:#3d5044;
+  --topo:#eef6ec; --link:#14604e; --quente:#a84a2c; --ambar-texto:#7d5518;
+  --chamada-1:#14453c; --chamada-2:#1e6a58;
+  --previa-1:#f2f7e8; --previa-2:#dde8cc;
+  --sol-cor:#f2b04e; --reflexo:rgba(140,210,180,.40);
+  --estrelas:0; --sol-op:1; --lua-op:0; --reflexo-op:.65;
+  --linha:rgba(38,54,44,.16);
+  --sombra:0 24px 50px rgba(30,60,48,.20);
+}
+/* Cerâmica · pôr do sol: barro, terracota e âmbar do entardecer */
+:root[data-tema="ceramica"]{
+  --ceu-1:#8d7fae; --ceu-2:#f0a37e; --ceu-3:#f7b267;
+  --brilho-ceu:rgba(255,154,82,.60);
+  --mar-1:#2e6b6b; --mar-2:#1f4a52;
+  --areia-cena:#dda97c; --areia-cena-2:#c08554;
+  --painel:#fdf3e6; --painel-2:#f7e0c6;
+  --tinta:#42281a; --tinta-suave:#5a3822;
+  --topo:#fbe7d2; --link:#17594c; --quente:#9c3f20; --ambar-texto:#7a4d10;
+  --chamada-1:#6e3418; --chamada-2:#8c4a24;
+  --previa-1:#fbe7d0; --previa-2:#eec9a2;
+  --sol-cor:#ff9a52; --reflexo:rgba(255,140,90,.50);
+  --estrelas:.25; --sol-op:1; --lua-op:0; --reflexo-op:.9;
+  --linha:rgba(66,40,26,.16);
+  --sombra:0 24px 50px rgba(94,44,30,.28);
+}
+
+/* Seletor de tema no topo (trilho lateral no desktop, linha no celular) */
+.tema-seletor{display:inline-flex;align-items:center;gap:.45rem;flex:none}
+.tema-rotulo{
+  font-size:.8rem;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--tinta-suave);
+}
+.tema-seletor select{
+  font:inherit;font-size:.88rem;font-weight:700;color:var(--tinta);
+  background-color:var(--painel);border:1px solid var(--linha);
+  border-radius:999px 999px 999px 8px;
+  padding:.42rem 1.7rem .42rem .8rem;max-width:13.5rem;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background-image:
+    linear-gradient(45deg,transparent 49%,var(--tinta-suave) 50%),
+    linear-gradient(135deg,var(--tinta-suave) 50%,transparent 51%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;
+  background-size:5px 5px;background-repeat:no-repeat;
+}
+.tema-seletor select:hover{border-color:var(--mar-1)}
+@media (min-width:900px){
+  .tema-seletor{margin-top:.85rem;width:100%}
+  .tema-seletor select{flex:1;min-width:0;max-width:none;font-size:.85rem}
+  .mare-atual::after{content:attr(data-nota)}
+}
+@media (max-width:899px){
+  .tema-seletor select{max-width:9.5rem}
+}
+@media (max-width:560px){
+  .tema-rotulo{display:none}
+  .tema-seletor select{max-width:7.4rem;font-size:.82rem;padding:.4rem 1.35rem .4rem .65rem}
+}
+@media print{.tema-seletor{display:none}}
+
+/* ---------- Prévia: areia molhada e pedras com peso ---------- */
+.previa{
+  background:
+    radial-gradient(480px 240px at 95% -10%,var(--brilho-ceu),transparent 62%),
+    radial-gradient(2px 2px at 14% 82%,rgba(120,90,50,.16) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 32% 92%,rgba(120,90,50,.14) 50%,transparent 51%),
+    radial-gradient(2px 2px at 58% 86%,rgba(120,90,50,.15) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 79% 94%,rgba(120,90,50,.14) 50%,transparent 51%),
+    radial-gradient(2px 2px at 91% 80%,rgba(120,90,50,.13) 50%,transparent 51%),
+    linear-gradient(180deg,var(--previa-1),var(--previa-2) 78%,
+      color-mix(in srgb,var(--previa-2) 80%,#b98d5a));
+}
+.previa-grade{
+  gap:1.15rem .95rem; /* respiro: cada pedra tem seu espaço na areia */
+  padding:.4rem .15rem .85rem; /* lugar para a sombra de contato */
+}
+.atalho{
+  position:relative;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:7.4rem;padding:1.15rem .65rem 1rem;
+  --pedra-brilho:rgba(255,255,255,.55);
+  --pedra-glow:rgba(255,246,227,.35);
+  --pedra-lustro:.65;
+  background:
+    radial-gradient(120% 90% at 28% 10%,var(--pedra-brilho),transparent 46%),
+    radial-gradient(90% 72% at 80% 90%,var(--pedra-glow),transparent 56%),
+    linear-gradient(155deg,
+      color-mix(in srgb,var(--c) 20%,#fffaf0),
+      color-mix(in srgb,var(--c) 42%,#f0dfc0) 78%,
+      color-mix(in srgb,var(--c) 50%,#e6cf9f));
+  border:1px solid color-mix(in srgb,var(--c) 52%,#8a6a42);
+  box-shadow:
+    inset 0 3px 4px rgba(255,255,255,.70),          /* luz no topo curvo */
+    inset 3px 0 8px rgba(255,255,255,.22),          /* volta da pedra */
+    inset 0 -9px 13px rgba(74,50,24,.22),           /* espessura e peso */
+    0 2px 3px rgba(62,44,22,.30),                   /* contato com a areia */
+    0 15px 23px -8px rgba(62,44,22,.48);            /* sombra projetada */
+}
+.atalho::before{ /* lustro de pedra molhada */
+  content:"";position:absolute;inset:5% 12% auto 12%;height:36%;
+  border-radius:50%;pointer-events:none;opacity:var(--pedra-lustro);
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.60),transparent 70%);
+}
+.atalho::after{ /* sombra de contato: a areia escurece sob a pedra */
+  content:"";position:absolute;left:8%;right:8%;bottom:-10px;height:17px;
+  border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,
+    rgba(56,38,18,.44),rgba(56,38,18,.18) 55%,transparent 72%);
+}
+/* Materiais: vidro do mar translúcido, âmbar quente, coral fosco */
+.pedra-vidro{
+  --pedra-brilho:rgba(255,255,255,.80);
+  --pedra-glow:color-mix(in srgb,var(--c) 38%,rgba(255,255,255,.55));
+  --pedra-lustro:.95;
+}
+.pedra-ambar{
+  --pedra-brilho:rgba(255,238,200,.72);
+  --pedra-glow:rgba(255,190,90,.50);
+  --pedra-lustro:.8;
+}
+.pedra-coral{
+  --pedra-brilho:rgba(255,240,228,.42);
+  --pedra-glow:rgba(255,214,190,.32);
+  --pedra-lustro:.42;
+}
+.atalho:hover{transform:translateY(-2px) scale(1.012)} /* pesada: sobe pouco */
+.atalho-icone{
+  width:54px;height:54px;position:relative;
+  background:radial-gradient(circle at 35% 28%,#ffffff,#fff6e3 56%,
+    color-mix(in srgb,var(--c) 20%,#f3e7d3));
+  border:1px solid color-mix(in srgb,var(--c) 34%,#d9c49a);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.85),
+    inset 0 -4px 7px rgba(94,72,40,.16),
+    0 4px 9px rgba(62,44,22,.24);
+}
+.atalho-nome{
+  margin-top:.58rem;position:relative;
+  text-shadow:0 1px 0 rgba(255,250,240,.65);
+}
+/* À noite (maré automática ou tema fixo) as pedras claras se destacam
+   da areia escura, sem perder o nome legível sobre a pedra. */
+:root[data-tema="mare-noite"] .atalho,
+:root[data-tema="automatico"][data-mare="noite"] .atalho,
+:root[data-tema="automatico"][data-mare="madrugada"] .atalho{
+  box-shadow:
+    inset 0 3px 4px rgba(255,255,255,.70),
+    inset 3px 0 8px rgba(255,255,255,.22),
+    inset 0 -9px 13px rgba(74,50,24,.22),
+    0 0 0 1px rgba(255,246,227,.10),
+    0 3px 5px rgba(0,0,0,.45),
+    0 16px 26px -8px rgba(0,0,0,.60);
+}
+@media (max-width:560px){
+  .previa-grade{gap:1rem .7rem}
+  .atalho{min-height:6.6rem;padding:.95rem .5rem .85rem}
+  .atalho-icone{width:48px;height:48px}
+}
+
 </style>
 </head>
 <body>
@@ -970,7 +1187,16 @@ main{display:block;position:relative}
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <p class="mare-atual" data-nota="o visual muda com a hora do dia" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
+  <label class="tema-seletor"><span class="tema-rotulo">Tema</span>
+    <select data-tema-seletor aria-label="Tema do site">
+      <option value="automatico">Automático · marés do dia</option>
+      <option value="mare-baixa">Maré baixa</option>
+      <option value="mare-noite">Maré da noite</option>
+      <option value="areia-vidro">Areia &amp; vidro</option>
+      <option value="ceramica">Cerâmica · pôr do sol</option>
+    </select>
+  </label>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
@@ -979,7 +1205,7 @@ main{display:block;position:relative}
     <div class="pagina-folha">
     <p class="estacao"><span>Estação 02</span> Travessia · passo a passo</p>
     <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
-    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
+    <p class="mare-explicacao" data-mare-explicacao>O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar. Prefere um visual fixo? Escolha um tema no topo da página.</p>
     <p class="kicker">Tutorial</p>
     <h1>Como funciona</h1>
     <p class="pagina-frase">Do download ao primeiro toque, nesta ordem: <strong>1º instale no PC, 2º instale no celular, 3º aprove a conexão</strong> na tela do computador.</p>
@@ -993,8 +1219,8 @@ main{display:block;position:relative}
           <h2>Baixe os dois arquivos, nesta ordem</h2>
           <p>Você precisa dos dois: primeiro o <strong>arquivo .exe</strong> (o instalador do Windows), para o PC; depois o <strong>arquivo APK</strong> (o instalador do Android), para o celular ou tablet.</p>
           <div class="versao-botoes">
-            <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
-            <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
+            <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
+            <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
           </div>
           <p class="download-meta">Versão 1.7 · PC e aparelho na <strong>mesma rede Wi-Fi</strong> · <strong>grátis, sem conta</strong> · funciona em celular e tablet Android 8 ou mais novo.</p>
         </div>
@@ -1069,7 +1295,7 @@ main{display:block;position:relative}
       <ul>
         <li><strong>Não achou o PC?</strong> Confira se os dois estão na mesma rede Wi-Fi e se o Omn9 está aberto no PC (ícone 9 na bandeja, perto do relógio).</li>
         <li><strong>O visual muda com a hora do dia:</strong> este site acompanha a sua hora como uma maré — manhã, tarde, entardecer e noite têm luz e cores próprias, sem piscar ao trocar de página. No painel, o tema claro ou escuro continua em Editar → Configurações.</li>
-        <li><strong>Já usa o Omn9?</strong> Não precisa baixar de novo: a versão 1.8 chega pela atualização automática, por cima da atual, mantendo atalhos e aparelhos conectados.</li>
+        <li><strong>Já usa o Omn9?</strong> Não precisa baixar de novo: a versão 1.9 chega pela atualização automática, por cima da atual, mantendo atalhos e aparelhos conectados.</li>
         <li><strong>Backup da grade:</strong> em Editar → Backup, exporte sua grade com os ícones e importe em outro PC.</li>
         <li><strong>Sem o celular:</strong> o painel também abre no próprio PC, pelo navegador.</li>
       </ul>
@@ -1087,149 +1313,173 @@ main{display:block;position:relative}
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.8 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Omn9 1.9 — painel de atalhos para Windows e Android, na identidade Maré baixa, com as marés do dia e temas para escolher.</p>
   <p>Feito por Eduardo.</p>
   <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script>window.OMN9_VERSOES = [
-    {
-        "atual": true,
-        "data": "18/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
-            "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
-        },
-        "novidades": [
-            "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
-            "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
-            "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
-            "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
-        ],
-        "versao": "1.8"
+  {
+    "atual": true,
+    "data": "18/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe"
-        },
-        "novidades": [
-            "Primeiros passos sem atrito: os botões de baixar aparecem logo na primeira tela do site, com tamanho (cerca de 12 MB no Windows, 2 MB no Android) e requisitos ao lado, e a ordem ficou explícita — 1º instale no PC, 2º no celular, 3º aprove a conexão",
-            "Tutorial com ilustrações fiéis dos avisos de segurança: a janela azul do SmartScreen (Mais informações → Executar assim mesmo) e o aviso do Play Protect (Mais detalhes → Instalar assim mesmo), com o botão exato destacado e o porquê em uma frase",
-            "Site com cara totalmente nova: um caminho pela praia, com navegação como trilha de estações numeradas (01 Chegada a 05 Farol), folhas assimétricas como dunas e poças, e contraste total — fundos sólidos atrás de todo o conteúdo, sem texto se misturando à paisagem em nenhuma maré do dia",
-            "O site não pisca mais claro ao navegar à noite: a maré da sua hora já nasce aplicada antes da primeira pintura, com a explicação em uma linha — o visual muda com a hora do dia",
-            "FAQ completo em linguagem simples (conta, IP que muda, Play Store, atualizar, desinstalar e suporte), jargão traduzido na primeira ocorrência e página de recursos com índice clicável e ilustração do painel",
-            "Uma identidade só entre site e aplicativos: a prévia do painel no site usa a mesma linguagem visual (paisagem por hora do dia, teclas-pedra, selo de maré) para você reconhecer o mesmo lugar ao abrir o app",
-            "Quem já tem o Omn9 recebe a 1.7 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos conectados e configurações"
-        ],
-        "versao": "1.7"
+    "novidades": [
+      "Janela do Windows redimensionável e proporcional à tela, sem cortar conteúdo",
+      "No celular e no tablet, atalhos proporcionais à tela: grade dinâmica pela resolução, sem tecla enorme",
+      "\"Trocar PC\" saiu; agora é \"Sair\", nas Configurações",
+      "Em telas grandes, cards e conteúdo param de esticar",
+      "Maré muda certo pelo horário e vale para todas as telas dos dois aplicativos",
+      "Edição reorganizada, uma ação clara por vez, e nenhuma opção abaixo dos atalhos: tudo no topo",
+      "\"Começar rápido\" agora cria a aba nova com todos os atalhos do perfil",
+      "Predefinições ampliadas: 11 perfis, incluindo criador de conteúdo, reuniões, aulas online e acessibilidade",
+      "Ícones novos no espírito da Maré baixa: onda, concha, pedra, farol e mais",
+      "Teclas como pedras lisas sobre areia molhada de verdade nos dois aplicativos: vidro do mar, âmbar e coral, com peso, brilho e respiro",
+      "Temas para escolher no site, além das marés do dia: Maré baixa, Maré da noite, Areia & vidro e Cerâmica",
+      "Downloads completos: instalador do Windows, Omn9.exe portátil e APK do Android; quem já usa atualiza por cima, mantendo atalhos e pareamento"
+    ],
+    "versao": "1.9"
+  },
+  {
+    "atual": false,
+    "data": "18/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
-        },
-        "novidades": [
-            "Interface repaginada na identidade Maré baixa: nova composição, areia quente, tinta marrom, verde-água, coral e âmbar, com teclas como pedras lisas, páginas como conchas e o 9 como uma onda",
-            "Marés do dia no site: ele acompanha a hora local do visitante como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo, reflexo na areia e saudação mudando entre madrugada, manhã, tarde, entardecer e noite",
-            "Quem já tem o Omn9 recebe a 1.6 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
-            "Site reorganizado na nova composição, com os downloads da 1.6 em destaque"
-        ],
-        "versao": "1.6"
+    "novidades": [
+      "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
+      "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
+      "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
+      "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
+    ],
+    "versao": "1.8"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
-        },
-        "novidades": [
-            "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
-            "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
-            "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
-            "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
-        ],
-        "versao": "1.5"
+    "novidades": [
+      "Primeiros passos sem atrito: os botões de baixar aparecem logo na primeira tela do site, com tamanho (cerca de 12 MB no Windows, 2 MB no Android) e requisitos ao lado, e a ordem ficou explícita — 1º instale no PC, 2º no celular, 3º aprove a conexão",
+      "Tutorial com ilustrações fiéis dos avisos de segurança: a janela azul do SmartScreen (Mais informações → Executar assim mesmo) e o aviso do Play Protect (Mais detalhes → Instalar assim mesmo), com o botão exato destacado e o porquê em uma frase",
+      "Site com cara totalmente nova: um caminho pela praia, com navegação como trilha de estações numeradas (01 Chegada a 05 Farol), folhas assimétricas como dunas e poças, e contraste total — fundos sólidos atrás de todo o conteúdo, sem texto se misturando à paisagem em nenhuma maré do dia",
+      "O site não pisca mais claro ao navegar à noite: a maré da sua hora já nasce aplicada antes da primeira pintura, com a explicação em uma linha — o visual muda com a hora do dia",
+      "FAQ completo em linguagem simples (conta, IP que muda, Play Store, atualizar, desinstalar e suporte), jargão traduzido na primeira ocorrência e página de recursos com índice clicável e ilustração do painel",
+      "Uma identidade só entre site e aplicativos: a prévia do painel no site usa a mesma linguagem visual (paisagem por hora do dia, teclas-pedra, selo de maré) para você reconhecer o mesmo lugar ao abrir o app",
+      "Quem já tem o Omn9 recebe a 1.7 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos conectados e configurações"
+    ],
+    "versao": "1.7"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
-        },
-        "novidades": [
-            "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
-            "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
-            "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
-            "Site reorganizado com hierarquia e espaçamento mais profissionais"
-        ],
-        "versao": "1.4"
+    "novidades": [
+      "Interface repaginada na identidade Maré baixa: nova composição, areia quente, tinta marrom, verde-água, coral e âmbar, com teclas como pedras lisas, páginas como conchas e o 9 como uma onda",
+      "Marés do dia no site: ele acompanha a hora local do visitante como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo, reflexo na areia e saudação mudando entre madrugada, manhã, tarde, entardecer e noite",
+      "Quem já tem o Omn9 recebe a 1.6 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+      "Site reorganizado na nova composição, com os downloads da 1.6 em destaque"
+    ],
+    "versao": "1.6"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
-        },
-        "novidades": [
-            "Tela inicial limpa: só a logo, seus atalhos e um botão pequeno Editar no canto superior direito",
-            "Edição como lugar único: novo atalho, reorganizar, páginas, grades prontas, aparelhos e backup, organizados por assunto",
-            "Configurações só com configuração: tema, atualizações automáticas e ajuda",
-            "Abas de páginas discretas e elegantes na inicial, com rolagem suave no celular"
-        ],
-        "versao": "1.3"
+    "novidades": [
+      "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
+      "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
+      "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+      "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
+    ],
+    "versao": "1.5"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe"
-        },
-        "novidades": [
-            "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
-            "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
-            "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
-            "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
-        ],
-        "versao": "1.2"
+    "novidades": [
+      "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
+      "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
+      "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
+      "Site reorganizado com hierarquia e espaçamento mais profissionais"
+    ],
+    "versao": "1.4"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe"
-        },
-        "novidades": [
-            "Aplicativo Android com tela própria de conexão: escanear o QR code com a câmera, buscar o PC na rede ou digitar o código",
-            "Janela nativa do Windows com o QR code ao abrir o programa, sem depender do navegador",
-            "Botão Aparelhos no topo do painel, para parear sem procurar nos menus"
-        ],
-        "versao": "1.1"
+    "novidades": [
+      "Tela inicial limpa: só a logo, seus atalhos e um botão pequeno Editar no canto superior direito",
+      "Edição como lugar único: novo atalho, reorganizar, páginas, grades prontas, aparelhos e backup, organizados por assunto",
+      "Configurações só com configuração: tema, atualizações automáticas e ajuda",
+      "Abas de páginas discretas e elegantes na inicial, com rolagem suave no celular"
+    ],
+    "versao": "1.3"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.exe"
-        },
-        "novidades": [
-            "Primeira versão pública de teste",
-            "Painel de atalhos com grade livre: arrastar, redimensionar e páginas",
-            "Pareamento por QR code e código de 6 dígitos, com permissões por aparelho"
-        ],
-        "versao": "1.0"
-    }
+    "novidades": [
+      "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
+      "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
+      "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
+      "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
+    ],
+    "versao": "1.2"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe"
+    },
+    "novidades": [
+      "Aplicativo Android com tela própria de conexão: escanear o QR code com a câmera, buscar o PC na rede ou digitar o código",
+      "Janela nativa do Windows com o QR code ao abrir o programa, sem depender do navegador",
+      "Botão Aparelhos no topo do painel, para parear sem procurar nos menus"
+    ],
+    "versao": "1.1"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.exe"
+    },
+    "novidades": [
+      "Primeira versão pública de teste",
+      "Painel de atalhos com grade livre: arrastar, redimensionar e páginas",
+      "Pareamento por QR code e código de 6 dígitos, com permissões por aparelho"
+    ],
+    "versao": "1.0"
+  }
 ];</script>
 <script>
 // Omn9 — site de apresentação
@@ -1244,6 +1494,15 @@ main{display:block;position:relative}
 //    JS, o HTML nasce na maré da tarde (areia quente, tema padrão).
 //    A função mareDaHora é pura e fica exposta em window.Omn9Mare (e em
 //    module.exports, para teste em node: require("./script.js")).
+//
+// 1b) Temas fixos (v1.9): além das marés, o visitante pode fixar um
+//    tema no seletor do topo — Maré baixa, Maré da noite, Areia &
+//    vidro ou Cerâmica (pôr do sol). A escolha persiste em
+//    localStorage ("omn9-tema") e o script inline do <head> já a
+//    aplica antes da pintura. O padrão continua sendo o Automático:
+//    sem escolha guardada, as marés do dia mandam na paleta. Com tema
+//    fixo, só a paleta congela — astro, nível do mar e saudação
+//    seguem a hora, e o selo passa a dizer o tema escolhido.
 //
 // 2) Seção "Versões": lê versoes.json (ou window.OMN9_VERSOES, embutido
 //    pelo gerar_docs.py) e monta a lista — a atual em destaque ("use
@@ -1273,6 +1532,22 @@ main{display:block;position:relative}
       saudacao: "Boa noite — maré baixa sob a lua, PC a um toque.",
       tema: "#1b2b33" }
   ];
+
+  var TEMAS = [
+    { id: "automatico", rotulo: "Automático · marés do dia", tema: null },
+    { id: "mare-baixa", rotulo: "Maré baixa", tema: "#f3e7d3" },
+    { id: "mare-noite", rotulo: "Maré da noite", tema: "#1b2b33" },
+    { id: "areia-vidro", rotulo: "Areia & vidro", tema: "#eef6ec" },
+    { id: "ceramica", rotulo: "Cerâmica · pôr do sol", tema: "#fbe7d2" }
+  ];
+
+  // Devolve o tema do id, ou o Automático para qualquer id inválido.
+  function temaPorId(id) {
+    for (var i = 0; i < TEMAS.length; i++) {
+      if (TEMAS[i].id === id) return TEMAS[i];
+    }
+    return TEMAS[0];
+  }
 
   // Aceita uma hora (0–23, pode ser fracionária: 15.7 = 15h42) ou um Date.
   // Devolve a faixa correspondente: {id, inicio, fim, rotulo, saudacao, tema}.
@@ -1323,6 +1598,8 @@ main{display:block;position:relative}
 
   var api = {
     FAIXAS: FAIXAS,
+    TEMAS: TEMAS,
+    temaPorId: temaPorId,
     mareDaHora: mareDaHora,
     posicaoAstro: posicaoAstro,
     nivelMare: nivelMare
@@ -1334,6 +1611,34 @@ main{display:block;position:relative}
   /* ---------------- Marés do dia: aplicar na página ---------------- */
 
   var raiz = document.documentElement;
+
+  /* ---------------- Temas fixos: estado e seletor ---------------- */
+
+  var CHAVE_TEMA = "omn9-tema";
+  var temaAtual = temaPorId(raiz.getAttribute("data-tema"));
+  try {
+    var guardado = window.localStorage.getItem(CHAVE_TEMA);
+    if (guardado) temaAtual = temaPorId(guardado);
+  } catch (e) { /* sem localStorage: fica o que o <head> aplicou */ }
+  raiz.setAttribute("data-tema", temaAtual.id);
+
+  function aplicarTema(id, persistir) {
+    temaAtual = temaPorId(id);
+    raiz.setAttribute("data-tema", temaAtual.id);
+    if (persistir) {
+      try {
+        if (temaAtual.id === "automatico") {
+          window.localStorage.removeItem(CHAVE_TEMA);
+        } else {
+          window.localStorage.setItem(CHAVE_TEMA, temaAtual.id);
+        }
+      } catch (e) { /* escolha vale só nesta visita */ }
+    }
+    document.querySelectorAll("[data-tema-seletor]").forEach(function (sel) {
+      sel.value = temaAtual.id;
+    });
+    aplicarMare(new Date());
+  }
 
   function doisDigitos(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -1348,11 +1653,34 @@ main{display:block;position:relative}
     raiz.style.setProperty("--nivel-mare", nivelMare(horaDecimal).toFixed(3));
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", faixa.tema);
+    if (meta) meta.setAttribute("content", temaAtual.tema || faixa.tema);
 
     var relogio = doisDigitos(agora.getHours()) + ":" + doisDigitos(agora.getMinutes());
+    var fixo = temaAtual.id !== "automatico";
     document.querySelectorAll("[data-mare-atual]").forEach(function (el) {
-      el.textContent = faixa.rotulo + " · " + relogio;
+      el.textContent = (fixo ? "tema " + temaAtual.rotulo : faixa.rotulo) +
+        " · " + relogio;
+    });
+    document.querySelectorAll("[data-mare-nota]").forEach(function (el) {
+      el.textContent = fixo
+        ? " · tema fixo escolhido por você"
+        : " · o visual muda com a hora do dia";
+    });
+    document.querySelectorAll(".mare-atual").forEach(function (el) {
+      el.setAttribute("data-nota", fixo
+        ? "tema fixo — Automático volta às marés do dia"
+        : "o visual muda com a hora do dia");
+      el.setAttribute("title", fixo
+        ? "Tema fixo escolhido por você; Automático volta às marés do dia"
+        : "O visual muda com a hora do dia");
+    });
+    document.querySelectorAll("[data-mare-explicacao]").forEach(function (el) {
+      el.textContent = fixo
+        ? "Tema fixo: " + temaAtual.rotulo + ". Para o visual voltar a " +
+          "acompanhar a hora do dia, escolha Automático no seletor de tema."
+        : "O visual muda com a hora do dia — volte de manhã, no " +
+          "entardecer e à noite para ver a maré virar. Prefere um visual " +
+          "fixo? Escolha um tema no topo da página.";
     });
     document.querySelectorAll("[data-saudacao]").forEach(function (el) {
       el.textContent = faixa.saudacao;
@@ -1371,6 +1699,13 @@ main{display:block;position:relative}
       agendarProxima();
     }, ms);
   }
+
+  document.querySelectorAll("[data-tema-seletor]").forEach(function (sel) {
+    sel.value = temaAtual.id;
+    sel.addEventListener("change", function () {
+      aplicarTema(sel.value, true);
+    });
+  });
 
   aplicarMare(new Date());
   agendarProxima();
@@ -1429,13 +1764,19 @@ main{display:block;position:relative}
       artigo.appendChild(ul);
     }
 
-    if (v.downloads && (v.downloads.windows || v.downloads.android)) {
+    if (v.downloads && (v.downloads.windows || v.downloads.windowsPortatil ||
+        v.downloads.android)) {
       var botoes = document.createElement("div");
       botoes.className = "versao-botoes";
       if (v.downloads.windows) {
         botoes.appendChild(botaoDownload(
           "1 · Windows (.exe) — " + v.versao + (v.atual ? " · cerca de 12 MB" : ""),
           v.downloads.windows));
+      }
+      if (v.downloads.windowsPortatil) {
+        botoes.appendChild(botaoDownload(
+          "Windows portátil (.exe, sem instalar) — " + v.versao,
+          v.downloads.windowsPortatil));
       }
       if (v.downloads.android) {
         botoes.appendChild(botaoDownload(

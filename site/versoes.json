@@ -1,139 +1,163 @@
 [
-    {
-        "atual": true,
-        "data": "18/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
-            "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
-        },
-        "novidades": [
-            "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
-            "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
-            "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
-            "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
-        ],
-        "versao": "1.8"
+  {
+    "atual": true,
+    "data": "18/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe"
-        },
-        "novidades": [
-            "Primeiros passos sem atrito: os botões de baixar aparecem logo na primeira tela do site, com tamanho (cerca de 12 MB no Windows, 2 MB no Android) e requisitos ao lado, e a ordem ficou explícita — 1º instale no PC, 2º no celular, 3º aprove a conexão",
-            "Tutorial com ilustrações fiéis dos avisos de segurança: a janela azul do SmartScreen (Mais informações → Executar assim mesmo) e o aviso do Play Protect (Mais detalhes → Instalar assim mesmo), com o botão exato destacado e o porquê em uma frase",
-            "Site com cara totalmente nova: um caminho pela praia, com navegação como trilha de estações numeradas (01 Chegada a 05 Farol), folhas assimétricas como dunas e poças, e contraste total — fundos sólidos atrás de todo o conteúdo, sem texto se misturando à paisagem em nenhuma maré do dia",
-            "O site não pisca mais claro ao navegar à noite: a maré da sua hora já nasce aplicada antes da primeira pintura, com a explicação em uma linha — o visual muda com a hora do dia",
-            "FAQ completo em linguagem simples (conta, IP que muda, Play Store, atualizar, desinstalar e suporte), jargão traduzido na primeira ocorrência e página de recursos com índice clicável e ilustração do painel",
-            "Uma identidade só entre site e aplicativos: a prévia do painel no site usa a mesma linguagem visual (paisagem por hora do dia, teclas-pedra, selo de maré) para você reconhecer o mesmo lugar ao abrir o app",
-            "Quem já tem o Omn9 recebe a 1.7 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos conectados e configurações"
-        ],
-        "versao": "1.7"
+    "novidades": [
+      "Janela do Windows redimensionável e proporcional à tela, sem cortar conteúdo",
+      "No celular e no tablet, atalhos proporcionais à tela: grade dinâmica pela resolução, sem tecla enorme",
+      "\"Trocar PC\" saiu; agora é \"Sair\", nas Configurações",
+      "Em telas grandes, cards e conteúdo param de esticar",
+      "Maré muda certo pelo horário e vale para todas as telas dos dois aplicativos",
+      "Edição reorganizada, uma ação clara por vez, e nenhuma opção abaixo dos atalhos: tudo no topo",
+      "\"Começar rápido\" agora cria a aba nova com todos os atalhos do perfil",
+      "Predefinições ampliadas: 11 perfis, incluindo criador de conteúdo, reuniões, aulas online e acessibilidade",
+      "Ícones novos no espírito da Maré baixa: onda, concha, pedra, farol e mais",
+      "Teclas como pedras lisas sobre areia molhada de verdade nos dois aplicativos: vidro do mar, âmbar e coral, com peso, brilho e respiro",
+      "Temas para escolher no site, além das marés do dia: Maré baixa, Maré da noite, Areia & vidro e Cerâmica",
+      "Downloads completos: instalador do Windows, Omn9.exe portátil e APK do Android; quem já usa atualiza por cima, mantendo atalhos e pareamento"
+    ],
+    "versao": "1.9"
+  },
+  {
+    "atual": false,
+    "data": "18/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe",
+      "windowsPortatil": "https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
-        },
-        "novidades": [
-            "Interface repaginada na identidade Maré baixa: nova composição, areia quente, tinta marrom, verde-água, coral e âmbar, com teclas como pedras lisas, páginas como conchas e o 9 como uma onda",
-            "Marés do dia no site: ele acompanha a hora local do visitante como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo, reflexo na areia e saudação mudando entre madrugada, manhã, tarde, entardecer e noite",
-            "Quem já tem o Omn9 recebe a 1.6 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
-            "Site reorganizado na nova composição, com os downloads da 1.6 em destaque"
-        ],
-        "versao": "1.6"
+    "novidades": [
+      "Omn9 instalado de verdade no Windows: instalador próprio, atalho no menu Iniciar e na área de trabalho, desinstalação nas Configurações e opção de iniciar com o Windows",
+      "Painel próprio do Omn9 no PC: abrir o programa mostra a janela dele para editar atalhos, conectar aparelhos e ajustar configurações, sem abrir o navegador",
+      "Atualização que se aplica sozinha nos dois: o Windows baixa, fecha e reabre já atualizado; o Android baixa e instala por cima com a confirmação do sistema, sem perder pareamento nem atalhos",
+      "Seus dados ficam guardados separados do programa, então atualizar ou reinstalar não apaga atalhos, aparelhos conectados nem configurações"
+    ],
+    "versao": "1.8"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
-        },
-        "novidades": [
-            "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
-            "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
-            "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
-            "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
-        ],
-        "versao": "1.5"
+    "novidades": [
+      "Primeiros passos sem atrito: os botões de baixar aparecem logo na primeira tela do site, com tamanho (cerca de 12 MB no Windows, 2 MB no Android) e requisitos ao lado, e a ordem ficou explícita — 1º instale no PC, 2º no celular, 3º aprove a conexão",
+      "Tutorial com ilustrações fiéis dos avisos de segurança: a janela azul do SmartScreen (Mais informações → Executar assim mesmo) e o aviso do Play Protect (Mais detalhes → Instalar assim mesmo), com o botão exato destacado e o porquê em uma frase",
+      "Site com cara totalmente nova: um caminho pela praia, com navegação como trilha de estações numeradas (01 Chegada a 05 Farol), folhas assimétricas como dunas e poças, e contraste total — fundos sólidos atrás de todo o conteúdo, sem texto se misturando à paisagem em nenhuma maré do dia",
+      "O site não pisca mais claro ao navegar à noite: a maré da sua hora já nasce aplicada antes da primeira pintura, com a explicação em uma linha — o visual muda com a hora do dia",
+      "FAQ completo em linguagem simples (conta, IP que muda, Play Store, atualizar, desinstalar e suporte), jargão traduzido na primeira ocorrência e página de recursos com índice clicável e ilustração do painel",
+      "Uma identidade só entre site e aplicativos: a prévia do painel no site usa a mesma linguagem visual (paisagem por hora do dia, teclas-pedra, selo de maré) para você reconhecer o mesmo lugar ao abrir o app",
+      "Quem já tem o Omn9 recebe a 1.7 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos conectados e configurações"
+    ],
+    "versao": "1.7"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
-        },
-        "novidades": [
-            "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
-            "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
-            "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
-            "Site reorganizado com hierarquia e espaçamento mais profissionais"
-        ],
-        "versao": "1.4"
+    "novidades": [
+      "Interface repaginada na identidade Maré baixa: nova composição, areia quente, tinta marrom, verde-água, coral e âmbar, com teclas como pedras lisas, páginas como conchas e o 9 como uma onda",
+      "Marés do dia no site: ele acompanha a hora local do visitante como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo, reflexo na areia e saudação mudando entre madrugada, manhã, tarde, entardecer e noite",
+      "Quem já tem o Omn9 recebe a 1.6 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+      "Site reorganizado na nova composição, com os downloads da 1.6 em destaque"
+    ],
+    "versao": "1.6"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
-        },
-        "novidades": [
-            "Tela inicial limpa: só a logo, seus atalhos e um botão pequeno Editar no canto superior direito",
-            "Edição como lugar único: novo atalho, reorganizar, páginas, grades prontas, aparelhos e backup, organizados por assunto",
-            "Configurações só com configuração: tema, atualizações automáticas e ajuda",
-            "Abas de páginas discretas e elegantes na inicial, com rolagem suave no celular"
-        ],
-        "versao": "1.3"
+    "novidades": [
+      "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
+      "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
+      "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+      "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
+    ],
+    "versao": "1.5"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe"
-        },
-        "novidades": [
-            "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
-            "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
-            "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
-            "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
-        ],
-        "versao": "1.2"
+    "novidades": [
+      "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
+      "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
+      "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
+      "Site reorganizado com hierarquia e espaçamento mais profissionais"
+    ],
+    "versao": "1.4"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe"
-        },
-        "novidades": [
-            "Aplicativo Android com tela própria de conexão: escanear o QR code com a câmera, buscar o PC na rede ou digitar o código",
-            "Janela nativa do Windows com o QR code ao abrir o programa, sem depender do navegador",
-            "Botão Aparelhos no topo do painel, para parear sem procurar nos menus"
-        ],
-        "versao": "1.1"
+    "novidades": [
+      "Tela inicial limpa: só a logo, seus atalhos e um botão pequeno Editar no canto superior direito",
+      "Edição como lugar único: novo atalho, reorganizar, páginas, grades prontas, aparelhos e backup, organizados por assunto",
+      "Configurações só com configuração: tema, atualizações automáticas e ajuda",
+      "Abas de páginas discretas e elegantes na inicial, com rolagem suave no celular"
+    ],
+    "versao": "1.3"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe"
     },
-    {
-        "atual": false,
-        "data": "17/12/2026",
-        "downloads": {
-            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",
-            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.exe"
-        },
-        "novidades": [
-            "Primeira versão pública de teste",
-            "Painel de atalhos com grade livre: arrastar, redimensionar e páginas",
-            "Pareamento por QR code e código de 6 dígitos, com permissões por aparelho"
-        ],
-        "versao": "1.0"
-    }
+    "novidades": [
+      "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
+      "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
+      "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
+      "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
+    ],
+    "versao": "1.2"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe"
+    },
+    "novidades": [
+      "Aplicativo Android com tela própria de conexão: escanear o QR code com a câmera, buscar o PC na rede ou digitar o código",
+      "Janela nativa do Windows com o QR code ao abrir o programa, sem depender do navegador",
+      "Botão Aparelhos no topo do painel, para parear sem procurar nos menus"
+    ],
+    "versao": "1.1"
+  },
+  {
+    "atual": false,
+    "data": "17/12/2026",
+    "downloads": {
+      "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",
+      "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.exe"
+    },
+    "novidades": [
+      "Primeira versão pública de teste",
+      "Painel de atalhos com grade livre: arrastar, redimensionar e páginas",
+      "Pareamento por QR code e código de 6 dígitos, com permissões por aparelho"
+    ],
+    "versao": "1.0"
+  }
 ]

@@ -2,7 +2,7 @@
 <resources>
     <!-- Maré baixa: areia quente clara, barras claras -->
     <style name="Theme.Omn9" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#F6E0C6</item>
+        <item name="android:windowBackground">@drawable/splash_omn9</item>
         <item name="android:statusBarColor">#F6E0C6</item>
         <item name="android:navigationBarColor">#F6E0C6</item>
         <item name="android:windowLightStatusBar">true</item>

@@ -11,11 +11,12 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.8-234f43?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.9-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9-Instalador.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.8/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9-Instalador.exe)** ·
+**[Windows portátil, sem instalar](https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.9/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -32,7 +33,34 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
 
-## Novidade na 1.7 — melhorias de uso do teste com novo usuário 🌱
+## Novidade na 1.9 — temas e pedras de verdade 🌊
+
+A versão **1.9** reúne **doze melhorias** de uso e de visual no
+programa, no aplicativo e no site. No site de apresentação, agora
+dá para **escolher um tema** além das marés do dia — **Maré baixa**,
+**Maré da noite**, **Areia & vidro** e **Cerâmica · pôr do sol** —
+no seletor do topo de qualquer página, com a escolha guardada no
+navegador; o **Automático**, que acompanha a hora do dia, continua
+sendo o padrão. E site e programa ficaram com a **mesma cara**: a
+prévia do painel mostra as teclas como **pedras lisas sobre areia
+molhada** de verdade — vidro do mar translúcido, âmbar quente e
+coral fosco, com peso, brilho de pedra molhada, sombra de contato
+e respiro entre elas. Os downloads da 1.9 são o **instalador do
+Windows**, o **Omn9.exe portátil** (sem instalar) e o **APK do
+Android**. Quem já usa recebe a 1.9 pela atualização automática,
+por cima da versão atual — atalhos, aparelhos pareados e
+configurações ficam.
+
+## Na 1.8 — instalado de verdade no Windows 🪟
+
+A versão **1.8** fez o Omn9 um programa instalado de verdade:
+instalador próprio, atalho no menu Iniciar e na área de trabalho,
+desinstalação nas Configurações, janela própria para editar
+atalhos e conectar aparelhos (sem abrir o navegador) e atualização
+que se aplica sozinha nos dois lados, com os dados guardados
+separados do programa.
+
+## Na 1.7 — melhorias de uso do teste com novo usuário 🌱
 
 A versão **1.7** nasceu de um teste ao vivo com quem nunca tinha
 usado o Omn9: o primeiro uso agora é guiado em três passos
@@ -62,7 +90,7 @@ aparelhos pareados e configurações intactos.
 
 | Passo | O que acontece |
 | :---: | --- |
-| **1. Instale no PC** | Abra o `Omn9.exe` no Windows. Ele fica no ícone perto do relógio (a bandeja do Windows), com uma janelinha própria para aprovar conexões. |
+| **1. Instale no PC** | Abra o `Omn9-Instalador.exe` no Windows (ou o `Omn9.exe` portátil, sem instalar). Ele fica no ícone perto do relógio (a bandeja do Windows), com uma janelinha própria para aprovar conexões. |
 | **2. Abra o Omn9 no celular** | No celular ou tablet, no mesmo Wi-Fi, abra o aplicativo Omn9: ele encontra o computador sozinho na rede. Toque nele. |
 | **3. Aprove a conexão no PC** | **Aprove o pedido na tela do PC**, conferindo se o número é o mesmo nos dois. Sem digitar nada — e a conexão fica salva. |
 | **3. Monte sua grade** | Escolha os atalhos, arraste para onde quiser e deixe o painel com a sua cara. Depois é só tocar. |
@@ -80,7 +108,11 @@ aparelhos pareados e configurações intactos.
 - 👨‍👩‍👧 **Permissões por aparelho** — cada aparelho pareado tem seu nível:
   quem é da família só executa atalhos, sem editar a grade nem desligar o PC.
 - 🌊 **Identidade Maré baixa** — areia, vidro do mar, âmbar e coral,
-  com teclas-pedra orgânicas de dia e a maré da noite em tema escuro.
+  com teclas como pedras lisas sobre areia molhada (peso, brilho e
+  sombra de contato) e a mesma cara no site e no programa.
+- 🎨 **Temas e marés do dia** — no Automático, o visual acompanha a
+  hora do dia; no site, dá para fixar Maré baixa, Maré da noite,
+  Areia & vidro ou Cerâmica, com a escolha guardada.
 - ↩️ **Desfazer e backup** — exporte e importe sua grade com os ícones junto.
 - 🔄 **Atualização automática por cima** — Windows e Android avisam
   quando sai versão nova e, com o seu toque, atualizam por cima da
@@ -96,9 +128,12 @@ aparelhos pareados e configurações intactos.
 Você precisa dos dois: o programa no PC e o aplicativo no aparelho, ambos
 na **mesma rede Wi-Fi**.
 
-**Windows** — baixe e abra o `Omn9.exe` (não precisa instalar). Ele abre a
-janelinha de conexão e fica no ícone perto do relógio (a bandeja do
-Windows); se quiser, ative "Iniciar com o Windows" no menu desse ícone.
+**Windows** — baixe e abra o `Omn9-Instalador.exe`: ele instala o Omn9
+(menu Iniciar, área de trabalho e desinstalação nas Configurações, sem
+precisar de administrador). Prefere sem instalar? Baixe o `Omn9.exe`
+portátil. Nos dois casos, ele abre a janelinha de conexão e fica no
+ícone perto do relógio (a bandeja do Windows); se quiser, ative
+"Iniciar com o Windows" no menu desse ícone.
 
 > O Windows pode mostrar um aviso azul do SmartScreen, porque o Omn9 ainda
 > não tem assinatura paga de editor. Se acontecer, clique em
@@ -127,8 +162,8 @@ guardada no seu próprio computador.
 ## Estado do projeto
 
 O Omn9 está em desenvolvimento ativo e já pode ser usado no dia a dia.
-A versão atual é a **1.7**, com a identidade Maré baixa e as marés
-do dia; as versões
+A versão atual é a **1.9**, com a identidade Maré baixa, as marés
+do dia e temas para escolher no site; as versões
 anteriores continuam disponíveis na
 [página de versões](https://github.com/EduAlv12/omn9/releases), para baixar
 a que você preferir.

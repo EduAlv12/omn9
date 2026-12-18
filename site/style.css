@@ -918,3 +918,215 @@ main{display:block;position:relative}
 }
 #baixar .botao-download{flex:1 1 185px}
 @media (max-width:560px){#baixar .botao-download{flex:1 1 100%}}
+
+
+/* =====================================================================
+   v1.9 — TEMAS FIXOS + PEDRAS DE VERDADE
+   Item 10: seletor de temas além das marés do dia. O Automático
+   (padrão, sem data-tema fixo) continua sendo governado por
+   data-mare; cada tema fixo abaixo redefine a paleta INTEIRA, então
+   vence qualquer maré (mesma especificidade, vem depois no arquivo)
+   sem quebrar o contraste — folhas opacas, tinta/link/quente/âmbar
+   ≥ 4,5:1 sobre --painel e --painel-2 em todos os temas.
+   Item 12: a prévia das teclas ganha a materialidade real do
+   programa — pedra lisa sobre areia molhada, com peso, brilho de
+   vidro do mar/âmbar/coral, sombra de contato e respiro — para a
+   frase do site ser verdade e site e programa terem a mesma cara.
+   ===================================================================== */
+
+/* Maré baixa (fixa): a tarde de areia quente, a qualquer hora */
+:root[data-tema="mare-baixa"]{
+  --ceu-1:#9fd0bd; --ceu-2:#f3e7d3; --ceu-3:#f7d9a8;
+  --brilho-ceu:rgba(247,196,106,.55);
+  --mar-1:#3f8f7d; --mar-2:#256354;
+  --areia-cena:#e8d2a8; --areia-cena-2:#d9ba82;
+  --painel:#fffaf0; --painel-2:#f6ead2;
+  --tinta:#3d2f24; --tinta-suave:#4f3d2c;
+  --topo:#f9f1de; --link:#1f5747; --quente:#a84a2c; --ambar-texto:#7d5518;
+  --chamada-1:#234f43; --chamada-2:#2f6f5e;
+  --previa-1:#f8efdb; --previa-2:#e8d5b2;
+  --sol-cor:#f2b04e; --reflexo:rgba(242,176,78,.45);
+  --estrelas:0; --sol-op:1; --lua-op:0; --reflexo-op:.8;
+  --linha:rgba(61,47,36,.16);
+  --sombra:0 24px 50px rgba(62,44,22,.22);
+}
+/* Maré da noite (fixa): lua, estrelas e painéis de verde-água escuro */
+:root[data-tema="mare-noite"]{
+  --ceu-1:#0f2230; --ceu-2:#1b3542; --ceu-3:#2c4f4c;
+  --brilho-ceu:rgba(170,210,200,.22);
+  --mar-1:#1d4a4e; --mar-2:#12333d;
+  --areia-cena:#4a3b2c; --areia-cena-2:#382c20;
+  --painel:#26343a; --painel-2:#2f4046;
+  --tinta:#f3e7d3; --tinta-suave:#e6d9bf;
+  --topo:#1b2b33; --link:#9fd8c2; --quente:#f0a58a; --ambar-texto:#eec27f;
+  --chamada-1:#14343a; --chamada-2:#1d4a4e;
+  --previa-1:#31454a; --previa-2:#22363c;
+  --sol-cor:#f2b04e; --reflexo:rgba(190,220,210,.32);
+  --estrelas:1; --sol-op:0; --lua-op:1; --reflexo-op:.6;
+  --linha:rgba(243,231,211,.18);
+  --sombra:0 24px 50px rgba(0,0,0,.45);
+}
+/* Areia & vidro: vidro do mar translúcido sobre areia pálida */
+:root[data-tema="areia-vidro"]{
+  --ceu-1:#a8d8c8; --ceu-2:#eef6ec; --ceu-3:#d8ecd9;
+  --brilho-ceu:rgba(190,230,205,.55);
+  --mar-1:#4b9a86; --mar-2:#2a6b5c;
+  --areia-cena:#e9e0c2; --areia-cena-2:#d8c99e;
+  --painel:#fbfdf6; --painel-2:#eaf3e4;
+  --tinta:#26362c; --tinta-suave:#3d5044;
+  --topo:#eef6ec; --link:#14604e; --quente:#a84a2c; --ambar-texto:#7d5518;
+  --chamada-1:#14453c; --chamada-2:#1e6a58;
+  --previa-1:#f2f7e8; --previa-2:#dde8cc;
+  --sol-cor:#f2b04e; --reflexo:rgba(140,210,180,.40);
+  --estrelas:0; --sol-op:1; --lua-op:0; --reflexo-op:.65;
+  --linha:rgba(38,54,44,.16);
+  --sombra:0 24px 50px rgba(30,60,48,.20);
+}
+/* Cerâmica · pôr do sol: barro, terracota e âmbar do entardecer */
+:root[data-tema="ceramica"]{
+  --ceu-1:#8d7fae; --ceu-2:#f0a37e; --ceu-3:#f7b267;
+  --brilho-ceu:rgba(255,154,82,.60);
+  --mar-1:#2e6b6b; --mar-2:#1f4a52;
+  --areia-cena:#dda97c; --areia-cena-2:#c08554;
+  --painel:#fdf3e6; --painel-2:#f7e0c6;
+  --tinta:#42281a; --tinta-suave:#5a3822;
+  --topo:#fbe7d2; --link:#17594c; --quente:#9c3f20; --ambar-texto:#7a4d10;
+  --chamada-1:#6e3418; --chamada-2:#8c4a24;
+  --previa-1:#fbe7d0; --previa-2:#eec9a2;
+  --sol-cor:#ff9a52; --reflexo:rgba(255,140,90,.50);
+  --estrelas:.25; --sol-op:1; --lua-op:0; --reflexo-op:.9;
+  --linha:rgba(66,40,26,.16);
+  --sombra:0 24px 50px rgba(94,44,30,.28);
+}
+
+/* Seletor de tema no topo (trilho lateral no desktop, linha no celular) */
+.tema-seletor{display:inline-flex;align-items:center;gap:.45rem;flex:none}
+.tema-rotulo{
+  font-size:.8rem;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--tinta-suave);
+}
+.tema-seletor select{
+  font:inherit;font-size:.88rem;font-weight:700;color:var(--tinta);
+  background-color:var(--painel);border:1px solid var(--linha);
+  border-radius:999px 999px 999px 8px;
+  padding:.42rem 1.7rem .42rem .8rem;max-width:13.5rem;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background-image:
+    linear-gradient(45deg,transparent 49%,var(--tinta-suave) 50%),
+    linear-gradient(135deg,var(--tinta-suave) 50%,transparent 51%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;
+  background-size:5px 5px;background-repeat:no-repeat;
+}
+.tema-seletor select:hover{border-color:var(--mar-1)}
+@media (min-width:900px){
+  .tema-seletor{margin-top:.85rem;width:100%}
+  .tema-seletor select{flex:1;min-width:0;max-width:none;font-size:.85rem}
+  .mare-atual::after{content:attr(data-nota)}
+}
+@media (max-width:899px){
+  .tema-seletor select{max-width:9.5rem}
+}
+@media (max-width:560px){
+  .tema-rotulo{display:none}
+  .tema-seletor select{max-width:7.4rem;font-size:.82rem;padding:.4rem 1.35rem .4rem .65rem}
+}
+@media print{.tema-seletor{display:none}}
+
+/* ---------- Prévia: areia molhada e pedras com peso ---------- */
+.previa{
+  background:
+    radial-gradient(480px 240px at 95% -10%,var(--brilho-ceu),transparent 62%),
+    radial-gradient(2px 2px at 14% 82%,rgba(120,90,50,.16) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 32% 92%,rgba(120,90,50,.14) 50%,transparent 51%),
+    radial-gradient(2px 2px at 58% 86%,rgba(120,90,50,.15) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 79% 94%,rgba(120,90,50,.14) 50%,transparent 51%),
+    radial-gradient(2px 2px at 91% 80%,rgba(120,90,50,.13) 50%,transparent 51%),
+    linear-gradient(180deg,var(--previa-1),var(--previa-2) 78%,
+      color-mix(in srgb,var(--previa-2) 80%,#b98d5a));
+}
+.previa-grade{
+  gap:1.15rem .95rem; /* respiro: cada pedra tem seu espaço na areia */
+  padding:.4rem .15rem .85rem; /* lugar para a sombra de contato */
+}
+.atalho{
+  position:relative;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:7.4rem;padding:1.15rem .65rem 1rem;
+  --pedra-brilho:rgba(255,255,255,.55);
+  --pedra-glow:rgba(255,246,227,.35);
+  --pedra-lustro:.65;
+  background:
+    radial-gradient(120% 90% at 28% 10%,var(--pedra-brilho),transparent 46%),
+    radial-gradient(90% 72% at 80% 90%,var(--pedra-glow),transparent 56%),
+    linear-gradient(155deg,
+      color-mix(in srgb,var(--c) 20%,#fffaf0),
+      color-mix(in srgb,var(--c) 42%,#f0dfc0) 78%,
+      color-mix(in srgb,var(--c) 50%,#e6cf9f));
+  border:1px solid color-mix(in srgb,var(--c) 52%,#8a6a42);
+  box-shadow:
+    inset 0 3px 4px rgba(255,255,255,.70),          /* luz no topo curvo */
+    inset 3px 0 8px rgba(255,255,255,.22),          /* volta da pedra */
+    inset 0 -9px 13px rgba(74,50,24,.22),           /* espessura e peso */
+    0 2px 3px rgba(62,44,22,.30),                   /* contato com a areia */
+    0 15px 23px -8px rgba(62,44,22,.48);            /* sombra projetada */
+}
+.atalho::before{ /* lustro de pedra molhada */
+  content:"";position:absolute;inset:5% 12% auto 12%;height:36%;
+  border-radius:50%;pointer-events:none;opacity:var(--pedra-lustro);
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.60),transparent 70%);
+}
+.atalho::after{ /* sombra de contato: a areia escurece sob a pedra */
+  content:"";position:absolute;left:8%;right:8%;bottom:-10px;height:17px;
+  border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,
+    rgba(56,38,18,.44),rgba(56,38,18,.18) 55%,transparent 72%);
+}
+/* Materiais: vidro do mar translúcido, âmbar quente, coral fosco */
+.pedra-vidro{
+  --pedra-brilho:rgba(255,255,255,.80);
+  --pedra-glow:color-mix(in srgb,var(--c) 38%,rgba(255,255,255,.55));
+  --pedra-lustro:.95;
+}
+.pedra-ambar{
+  --pedra-brilho:rgba(255,238,200,.72);
+  --pedra-glow:rgba(255,190,90,.50);
+  --pedra-lustro:.8;
+}
+.pedra-coral{
+  --pedra-brilho:rgba(255,240,228,.42);
+  --pedra-glow:rgba(255,214,190,.32);
+  --pedra-lustro:.42;
+}
+.atalho:hover{transform:translateY(-2px) scale(1.012)} /* pesada: sobe pouco */
+.atalho-icone{
+  width:54px;height:54px;position:relative;
+  background:radial-gradient(circle at 35% 28%,#ffffff,#fff6e3 56%,
+    color-mix(in srgb,var(--c) 20%,#f3e7d3));
+  border:1px solid color-mix(in srgb,var(--c) 34%,#d9c49a);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.85),
+    inset 0 -4px 7px rgba(94,72,40,.16),
+    0 4px 9px rgba(62,44,22,.24);
+}
+.atalho-nome{
+  margin-top:.58rem;position:relative;
+  text-shadow:0 1px 0 rgba(255,250,240,.65);
+}
+/* À noite (maré automática ou tema fixo) as pedras claras se destacam
+   da areia escura, sem perder o nome legível sobre a pedra. */
+:root[data-tema="mare-noite"] .atalho,
+:root[data-tema="automatico"][data-mare="noite"] .atalho,
+:root[data-tema="automatico"][data-mare="madrugada"] .atalho{
+  box-shadow:
+    inset 0 3px 4px rgba(255,255,255,.70),
+    inset 3px 0 8px rgba(255,255,255,.22),
+    inset 0 -9px 13px rgba(74,50,24,.22),
+    0 0 0 1px rgba(255,246,227,.10),
+    0 3px 5px rgba(0,0,0,.45),
+    0 16px 26px -8px rgba(0,0,0,.60);
+}
+@media (max-width:560px){
+  .previa-grade{gap:1rem .7rem}
+  .atalho{min-height:6.6rem;padding:.95rem .5rem .85rem}
+  .atalho-icone{width:48px;height:48px}
+}

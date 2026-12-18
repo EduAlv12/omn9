@@ -41,7 +41,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.8.0"
+VERSAO = "1.9.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -1453,7 +1453,7 @@ _FUNCAO_ROTULO = {
     "play_pause": ("Play/Pausar", "play", "#4da38c"),
     "faixa_seguinte": ("Próxima faixa", "next", "#4da38c"),
     "faixa_anterior": ("Faixa anterior", "prev", "#4da38c"),
-    "captura": ("Captura", "camera", "#d99a45"),
+    "captura": ("Captura", "tesoura", "#d99a45"),
     "bloquear": ("Bloquear PC", "lock", "#d96f52"),
     "explorador": ("Explorador", "folder", "#d99a45"),
     "downloads": ("Downloads", "download", "#3f8f7d"),
@@ -1461,9 +1461,9 @@ _FUNCAO_ROTULO = {
     "configuracoes": ("Configurações", "gear", "#8a7762"),
     "gerenciador_tarefas": ("Tarefas", "gauge", "#d99a45"),
     "terminal": ("Terminal", "terminal", "#4da38c"),
-    "area_trabalho": ("Área de trabalho", "desktop", "#3f8f7d"),
-    "alternar_janela": ("Alternar janela", "window", "#3f8f7d"),
-    "novo_desktop": ("Nova área de trabalho", "desktop", "#d99a45"),
+    "area_trabalho": ("Área de trabalho", "onda", "#3f8f7d"),
+    "alternar_janela": ("Alternar janela", "swap", "#3f8f7d"),
+    "novo_desktop": ("Nova área de trabalho", "concha", "#d99a45"),
     "calculadora": ("Calculadora", "calc", "#d99a45"),
     "bloco_notas": ("Bloco de Notas", "note", "#a98a63"),
     "relogio": ("Relógio", "clock", "#3f8f7d"),
@@ -1805,7 +1805,7 @@ _raiz.style.setProperty('--nivel-mare',
 document.documentElement.dataset.modoTema=_modo;
 document.documentElement.dataset.fase=_fase;
 document.documentElement.dataset.tema=
-_modo==='escuro'||(_modo==='auto'&&(_h<6||_h>=19))?'escuro':'claro';
+_modo==='escuro'||(_modo==='auto'&&(_h<5||_h>=20))?'escuro':'claro';
 /* fundo certo ja na primeira pintura, sem flash da mare errada */
 var _fundo={madrugada:'#16242f',manha:'#f6e3c2',tarde:'#f3e7d3',
 entardecer:'#f2c49b',noite:'#1b2b33'}[_fase];
@@ -1817,7 +1817,7 @@ document.documentElement.dataset.modoTema='auto';
 document.documentElement.dataset.fase='tarde'}
 </script><style>
 /* ================================================================
-   Omn9 1.7 — Maré baixa: o painel mora na mesma paisagem viva do
+   Omn9 1.9 — Maré baixa: o painel mora na mesma paisagem viva do
    site de apresentação. Atrás, a cena das marés do dia (céu, sol/
    lua em arco, mar com crista e nível, espuma, reflexo e areia,
    nas cinco faixas do site: madrugada/manhã/tarde/entardecer/
@@ -2677,6 +2677,186 @@ max-height:calc(100vh - 24px)}
 .modal-botoes button{flex:1}
 .boas-vindas{border-radius:10px 30px 12px 26px}
 #toast{bottom:18px;width:max-content}}
+
+/* ================================================================
+   v1.9 — janela que cabe em qualquer tela, controles sempre no
+   topo e teclas como pedras lisas sobre areia molhada.
+   ================================================================ */
+:root{--largura-max:1220px;--altura-topo:92px}
+header{position:sticky;top:0;z-index:55;align-items:center;
+max-width:var(--largura-max);padding:14px 30px 10px}
+body.modo-edicao header{position:static}
+.brand{padding:10px 18px 9px;min-width:0}
+header img.logo-img{height:42px}
+.onda-logo{width:132px;margin-top:5px}
+.mare-explicacao{font-size:12.5px;margin-top:4px}
+#modo-titulo{margin-top:4px}#modo-nome{font-size:24px}
+main{max-width:var(--largura-max);padding-top:10px}
+img{max-width:100%}button{min-width:0}
+/* abas do painel grudadas sob o topo: trocar de pagina sem rolar */
+#ferramentas-painel{position:sticky;top:var(--altura-topo);z-index:45;
+margin:4px 0 14px;padding:6px 10px;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:26px 26px 14px 14px;
+box-shadow:var(--sombra-pedra)}
+#ferramentas-painel .abas{padding:2px 2px 4px}
+/* editor: TODOS os controles numa barra grudada no topo, nada
+   abaixo dos atalhos. Uma acao principal (Novo), o resto em chips. */
+.editor-topo{position:sticky;top:8px;z-index:45;margin:6px 0 16px;
+padding:12px 14px;background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:28px 22px 30px 20px;
+box-shadow:var(--sombra)}
+.editor-topo .linha-topo{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.editor-topo .acoes-primarias{flex:0 1 380px;margin:0;gap:10px}
+.editor-topo .acoes-primarias button{padding:12px 16px;font-size:15px;min-height:46px}
+.editor-topo .busca-wrap{flex:1 1 220px;margin:0}
+.editor-topo .busca-wrap input{min-height:46px;padding-top:10px;padding-bottom:10px}
+.editor-topo .linha-topo2{display:flex;gap:10px;flex-wrap:wrap;
+align-items:center;margin-top:10px}
+.editor-topo .abas{flex:0 1 auto;max-width:100%;padding:2px}
+.editor-topo .aba{min-height:40px;padding:8px 15px 9px}
+.menu-editor{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 320px}
+.menu-editor button{flex:1 1 128px;display:inline-flex;align-items:center;
+justify-content:center;gap:8px;min-height:42px;padding:9px 12px;
+font-size:13.5px;font-weight:760;background:var(--sup);
+border-radius:999px 999px 999px 8px}
+.menu-editor button svg{width:17px;height:17px;flex:none;color:var(--link)}
+.menu-editor button:hover{border-color:var(--link);color:var(--link)}
+.editor-topo .dica-topo{flex:1 1 220px;margin:0;color:var(--sec);
+font-size:13px;font-weight:650;line-height:1.4}
+/* passos de formulario: voltar + titulo grudados */
+.ed{overflow:visible;max-width:1020px;margin-left:auto;margin-right:auto}
+.passos{position:sticky;top:8px;z-index:30;padding:8px 10px;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:20px 20px 20px 8px;
+box-shadow:var(--sombra-pedra)}
+/* largura maxima: cards e folhas nao esticam em tela grande */
+.perfis{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.perfil{max-width:580px;width:100%}
+.tipos{grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr))}
+.tipo{max-width:340px}
+.boas-vindas{max-width:900px}
+.secao-linha .grow,.linha-pagina .grow,.aparelho-linha .grow{min-width:0}
+/* ---- pedras lisas sobre areia molhada ----
+   A grade mora numa folha de areia molhada; cada tecla e uma pedra
+   polida: brilho no topo, peso embaixo, sombra de contato curta e
+   respiro entre pedras. Tinta vidro do mar / ambar / coral pela cor
+   do atalho, nome e icone sempre sobre a pedra solida (contraste). */
+.grade-wrap{--respiro:clamp(10px,1.8vw,20px);padding:var(--respiro);
+border:1px solid var(--linha);
+border-radius:38px 30px 42px 28px/30px 38px 28px 36px;
+background:
+radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.28),transparent 60%),
+linear-gradient(180deg,
+color-mix(in srgb,var(--areia-cena) 58%,var(--sup)),
+color-mix(in srgb,var(--areia-cena-2) 62%,var(--sup2)));
+box-shadow:inset 0 2px 0 rgba(255,255,255,.35),
+inset 0 -18px 30px rgba(94,72,40,.20),var(--sombra-pedra)}
+.grade-linhas{inset:var(--respiro);gap:18px;
+grid-auto-rows:clamp(124px,19vh,152px)}
+.grid{gap:18px;grid-auto-rows:clamp(124px,19vh,152px)}
+.card,.edit-card{
+border:1.5px solid color-mix(in srgb,var(--c,#3f8f7d) 38%,var(--linha-forte));
+background:
+radial-gradient(120% 90% at 18% 6%,rgba(255,255,255,.55),transparent 48%),
+linear-gradient(155deg,
+color-mix(in srgb,var(--c,#3f8f7d) 13%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 30%,var(--sup2)) 82%);
+box-shadow:inset 0 3px 4px rgba(255,255,255,.65),
+inset 0 -10px 16px color-mix(in srgb,var(--c,#3f8f7d) 18%,transparent),
+inset 0 -2px 0 rgba(94,72,40,.14),
+0 3px 0 rgba(94,72,40,.16),0 16px 24px rgba(62,44,22,.20)}
+.card::before,.edit-card::before{content:"";position:absolute;
+left:9%;right:24%;top:7px;height:26%;pointer-events:none;
+border-radius:50%;transform:rotate(-4deg);
+background:linear-gradient(180deg,rgba(255,255,255,.34),transparent)}
+.card::after,.edit-card::after{content:"";position:absolute;
+left:11%;right:11%;bottom:5px;height:15px;pointer-events:none;
+border-radius:50%;
+background:radial-gradient(50% 100% at 50% 50%,
+rgba(62,44,22,.20),transparent 70%)}
+.card:hover{transform:translateY(-3px) rotate(-.3deg);
+box-shadow:inset 0 3px 4px rgba(255,255,255,.65),
+inset 0 -10px 16px color-mix(in srgb,var(--c,#3f8f7d) 18%,transparent),
+0 6px 0 rgba(94,72,40,.13),0 22px 30px rgba(62,44,22,.24)}
+.card:active,.card.executando{transform:translateY(2px) scale(.985);
+box-shadow:inset 0 2px 3px rgba(255,255,255,.5),
+inset 0 -6px 10px color-mix(in srgb,var(--c,#3f8f7d) 20%,transparent),
+0 1px 0 rgba(94,72,40,.18),0 7px 14px rgba(62,44,22,.20)}
+.card .ic,.edit-card .ic{
+background:radial-gradient(110% 90% at 30% 18%,rgba(255,255,255,.75),
+transparent 55%),
+color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--concha));
+border:1px solid color-mix(in srgb,var(--c,#3f8f7d) 32%,var(--linha));
+box-shadow:inset 0 2px 3px rgba(255,255,255,.8),
+inset 0 -4px 6px color-mix(in srgb,var(--c,#3f8f7d) 22%,transparent),
+0 4px 8px rgba(62,44,22,.16)}
+html[data-tema="escuro"] .card,html[data-tema="escuro"] .edit-card{
+background:radial-gradient(120% 90% at 18% 6%,rgba(255,246,231,.16),
+transparent 48%),
+linear-gradient(155deg,
+color-mix(in srgb,var(--c,#3f8f7d) 15%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 24%,var(--sup2)) 82%);
+box-shadow:inset 0 3px 4px rgba(255,255,255,.12),
+inset 0 -10px 16px rgba(0,0,0,.30),
+0 3px 0 rgba(0,0,0,.30),0 16px 24px rgba(0,0,0,.38)}
+html[data-tema="escuro"] .card::before,
+html[data-tema="escuro"] .edit-card::before{
+background:linear-gradient(180deg,rgba(255,246,231,.12),transparent)}
+html[data-tema="escuro"] .grade-wrap{
+box-shadow:inset 0 2px 0 rgba(255,255,255,.08),
+inset 0 -18px 30px rgba(0,0,0,.35),var(--sombra-pedra)}
+/* painel: a grade tambem mora na folha de areia molhada */
+#painel .grid{--respiro:clamp(10px,1.8vw,20px);padding:var(--respiro);
+border:1px solid var(--linha);
+border-radius:38px 30px 42px 28px/30px 38px 28px 36px;
+background:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.28),transparent 60%),
+linear-gradient(180deg,color-mix(in srgb,var(--areia-cena) 58%,var(--sup)),
+color-mix(in srgb,var(--areia-cena-2) 62%,var(--sup2)));
+box-shadow:inset 0 2px 0 rgba(255,255,255,.35),
+inset 0 -18px 30px rgba(94,72,40,.20),var(--sombra-pedra)}
+#painel .grid:has(>.vazio){background:none;border:none;box-shadow:none;padding:0}
+/* telas grandes: conteudo para de crescer, so ganha respiro */
+@media(min-width:1700px){:root{--largura-max:1280px}
+.grid,.grade-linhas{grid-auto-rows:158px}}
+/* 1366x768 e janelas baixas: topo compacto, grade respira */
+@media(max-height:760px){
+.mare-explicacao{display:none}
+header{padding-top:10px;padding-bottom:8px}
+header img.logo-img{height:38px}
+.brand{padding:8px 15px 7px}
+main{padding-bottom:36px}
+.grid,.grade-linhas{grid-auto-rows:clamp(112px,18.5vh,140px)}}
+@media(max-width:900px){
+header{padding:12px 18px 8px}
+main{padding:8px 18px 44px}
+.grid,.grade-linhas{grid-auto-rows:clamp(110px,17vh,132px);gap:13px}
+.editor-topo .acoes-primarias{flex-basis:320px}
+.menu-editor{flex-basis:260px}
+.menu-editor button{flex:1 1 92px;font-size:12.5px;padding:8px 6px}}
+@media(max-width:640px){
+header{padding:10px 14px 8px;gap:10px}
+main{padding:8px 14px 40px}
+header img.logo-img{height:36px;max-width:52vw}
+.onda-logo{width:104px}
+.brand{padding:8px 12px 7px}
+.topo-acoes{gap:7px;padding-top:0}
+#btnEdit{padding:9px 13px}
+.conexao{padding:8px 11px}
+.editor-topo{top:6px;padding:10px;border-radius:24px 18px 26px 16px}
+.editor-topo .acoes-primarias{flex:1 1 100%}
+.editor-topo .busca-wrap{flex:1 1 100%}
+.menu-editor button{flex-basis:30%;font-size:12.5px;padding:8px 8px}
+.grid,.grade-linhas{grid-auto-rows:112px;gap:11px}
+.grade-wrap{--respiro:10px}
+.previa .card{width:min(176px,100%)}
+.perfil{padding:18px}
+.mini-grade{grid-auto-rows:52px}}
+@media(max-width:420px){
+.acoes-primarias{grid-template-columns:1.5fr 1fr}
+.menu-editor button{flex-basis:46%}
+.fase-rotulo{display:none}
+#modo-nome{font-size:21px}}
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{transition:none!important;animation:none!important}
 html{scroll-behavior:auto}}
@@ -2742,6 +2922,23 @@ layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
 swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>',
 search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+onda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 16c3-5 7-8 11-8a5 5 0 1 1-5 5"/><path d="M2 20c3-2.4 6-2.4 9 0s6 2.4 9 0"/></svg>',
+concha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 4 13a8.5 8.5 0 0 1 16 0z"/><path d="M12 21V6M12 21 7 8M12 21l5-13M8.5 20 5.5 11M15.5 20l3-9"/></svg>',
+pedra:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 15c1-4.5 5-7 9.5-7S20 11 21 14c.6 2-1.5 4-5 4.6-4.6.8-9.4.2-11.4-1C3.2 16.7 2.7 16 3 15z"/><path d="M7 12.5c1.6-1.6 4-2.4 6.5-2.2"/></svg>',
+farol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21l1-9h2l1 9z"/><path d="M9.5 12h5M10.5 8h3l.5 4h-4z"/><circle cx="12" cy="5.5" r="1.6" fill="currentColor"/><path d="M5 4 2.5 2.5M19 4l2.5-1.5M4 8H1.5M22.5 8H20"/></svg>',
+gota:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 14a2.8 2.8 0 0 0 2 3" stroke-linecap="round"/></svg>',
+bussola:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z" fill="currentColor" stroke="none"/></svg>',
+tesoura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg>',
+recorte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>',
+cast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M5 15a4 4 0 0 1 4 4M5 11.5A7.5 7.5 0 0 1 12.5 19"/><circle cx="5.5" cy="18.5" r="1.1" fill="currentColor"/></svg>',
+calendario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+email:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
+livro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2z"/><path d="M12 6v14"/></svg>',
+carteira:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M16 15h.01" stroke-linecap="round" stroke-width="2.6"/></svg>',
+fone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/></svg>',
+mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>',
+acessivel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/><path d="M4 9.5h16M12 9.5V15l-3 6M12 15l3 6"/></svg>',
 update:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'};
 const TIPOS={programa:'Programa do PC',site:'Site',tecla:'Tecla / combinação',volume_mais:'Volume +',
 volume_menos:'Volume -',mudo:'Mudo',captura:'Captura de tela',bloquear:'Bloquear PC',pasta:'Pasta/arquivo',
@@ -2757,12 +2954,12 @@ const FUNCOES=[
 ['parar_midia','Parar mídia','stop','#d97f57']]],
 ['Tela',[
 ['brilho_mais','Brilho +','sun','#d99a45'],['brilho_menos','Brilho -','sun','#8a7762'],
-['captura','Captura de tela','camera','#d99a45'],
-['ferramenta_captura','Ferramenta de Captura','camera','#d99a45'],
-['game_bar','Barra de Jogos','game','#4da38c'],['projetar','Projetar / segunda tela','monitor','#3f8f7d'],
+['captura','Captura de tela','tesoura','#d99a45'],
+['ferramenta_captura','Ferramenta de Captura','recorte','#d99a45'],
+['game_bar','Barra de Jogos','game','#4da38c'],['projetar','Projetar / segunda tela','cast','#3f8f7d'],
 ['lupa','Lupa','search','#3f8f7d'],['teclado_virtual','Teclado virtual','key','#d99a45']]],
 ['Janelas',[
-['area_trabalho','Mostrar área de trabalho','desktop','#3f8f7d'],
+['area_trabalho','Mostrar área de trabalho','onda','#3f8f7d'],
 ['visao_tarefas','Visão de tarefas','layers','#d99a45'],
 ['alternar_janela','Alternar janela','swap','#3f8f7d'],
 ['fechar_janela','Fechar janela','x','#d96f52'],
@@ -2772,7 +2969,7 @@ const FUNCOES=[
 ['encaixar_direita','Encaixar à direita','grid','#3f8f7d'],
 ['maximizar','Maximizar janela','monitor','#4da38c'],
 ['minimizar','Minimizar janela','monitor','#8a7762'],
-['novo_desktop','Nova área de trabalho','desktop','#d99a45'],
+['novo_desktop','Nova área de trabalho','concha','#d99a45'],
 ['desktop_anterior','Área anterior','prev','#3f8f7d'],
 ['desktop_seguinte','Próxima área','next','#3f8f7d']]],
 ['Arquivos e pastas',[
@@ -2838,8 +3035,9 @@ function modoTema(){const m=document.documentElement.dataset.modoTema;
 return['claro','escuro','auto'].includes(m)?m:'auto'}
 function temaEfetivo(modo,data=new Date()){if(modo==='escuro')return'escuro';
 if(modo==='claro')return'claro';
-const h=data.getHours();return(h<6||h>=19)?'escuro':'claro'}
-function aplicarTema(modo){const m=['claro','escuro','auto'].includes(modo)
+const h=data.getHours();return(h<5||h>=20)?'escuro':'claro'}
+var secaoAtual=null;
+function aplicarTema(modo){const _faseAntes=document.documentElement.dataset.fase;const m=['claro','escuro','auto'].includes(modo)
 ?modo:modoTema();const agora=new Date();
 const raiz=document.documentElement;
 raiz.dataset.modoTema=m;raiz.dataset.fase=faseDoDia(agora);
@@ -2858,16 +3056,38 @@ if(rot)rot.textContent='maré da '+faixa[1]+' · '+
 String(agora.getHours()).padStart(2,'0')+':'+
 String(agora.getMinutes()).padStart(2,'0');
 const exp=$('#mare-explicacao');
-if(exp)exp.textContent=faixa[2]}
+if(exp)exp.textContent=faixa[2];
+/* virou a faixa com Configuracoes aberta: rotulo acompanha sem recarregar */
+if(_faseAntes&&_faseAntes!==raiz.dataset.fase&&secaoAtual==='configuracoes'&&!$('#editor').hidden)secaoConfiguracoes()}
 function definirTema(modo){aplicarTema(modo);
 toast(modo==='auto'?'Tema automático: a luz segue a hora do dia':
 modo==='escuro'?'Maré da noite':'Maré baixa')}
 function alternarTema(){definirTema(
 document.documentElement.dataset.tema==='claro'?'escuro':'claro')}
 aplicarTema(modoTema());
-setInterval(()=>aplicarTema(modoTema()),60000);
+/* altura real do cabecalho: a barra de abas gruda logo abaixo dele */
+function medirTopo(){const h=document.querySelector('header');
+if(h)document.documentElement.style.setProperty(
+'--altura-topo',(h.offsetHeight+2)+'px')}
+medirTopo();addEventListener('resize',medirTopo);
+if(window.ResizeObserver)new ResizeObserver(medirTopo)
+.observe(document.querySelector('header'));
+/* vira a mare na hora exata da faixa (5/12/17/20/0), sem recarregar;
+   o intervalo de 30s e rede de seguranca (relogio do aparelho mudou,
+   aba dormiu). Tudo so troca atributos/variaveis: custo minimo. */
+let _timerMare=null;
+function agendarViradaMare(){clearTimeout(_timerMare);
+const agora=new Date(),prox=new Date(agora);
+prox.setMinutes(0,0,0);prox.setHours(agora.getHours()+1);
+_timerMare=setTimeout(()=>{aplicarTema(modoTema());agendarViradaMare()},
+Math.max(1000,prox-agora+300))}
+agendarViradaMare();
+setInterval(()=>aplicarTema(modoTema()),30000);
 document.addEventListener('visibilitychange',()=>{
-if(document.visibilityState==='visible')aplicarTema(modoTema())});
+if(document.visibilityState==='visible'){aplicarTema(modoTema());
+agendarViradaMare()}});
+addEventListener('focus',()=>aplicarTema(modoTema()));
+addEventListener('pageshow',()=>aplicarTema(modoTema()));
 /* Atualizacao automatica: o servidor consulta as Releases e avisa
    aqui; "Atualizar agora" aplica por cima, preservando tudo. */
 const partesVersao=v=>String(v||'0').split('.').map(n=>parseInt(n)||0);
@@ -3081,6 +3301,9 @@ return pos}
 function desenharAbas(){
 const caixa=$('#abas-painel');if(!caixa)return;garantirPaginaAtual();
 caixa.style.display=paginas().length>1?'':'none';
+const ferr=$('#ferramentas-painel');
+if(ferr&&$('#editor').hidden&&!cfg.primeiroUso)
+ferr.hidden=paginas().length<=1;
 caixa.innerHTML=paginas().map(pg=>
 `<button class="aba${pg.id===paginaAtual?' sel':''}" role="tab"
 aria-label="Página ${esc(pg.nome)}" aria-selected="${pg.id===paginaAtual}"
@@ -3313,7 +3536,9 @@ if(await salvar(backup))toast('Atalho movido para '+
 (paginas().find(p=>p.id===destino)||{}).nome)}
 /* Edicao como lugar unico: Novo/Reorganizar + grade + secoes agrupadas
    (Organizar / Aplicativo). Configuracoes so com configuracao. */
-let secaoAtual=null;
+/* secaoAtual declarada junto de aplicarTema (mare) */
+function chipSecao(icone,titulo,acao){
+return `<button onclick="${acao}">${ICONES[icone]||ICONES.grid}${titulo}</button>`}
 function linhaSecao(icone,titulo,desc,acao){
 return `<button class="secao-linha glass" onclick="${acao}">
 <span class="ic">${ICONES[icone]||ICONES.grid}</span>
@@ -3334,29 +3559,26 @@ atalhosPagina().map(a=>`<div class="edit-card glass${classeTam(a)}" style="${est
 <span class="borda borda-baixo" data-borda="baixo"></span>
 <span class="borda borda-canto" data-borda="canto"></span>`:'')+
 `</div>`).join('')+`</div></div>`;
-e.innerHTML=`<div id="editor-home">`+(reorganizando
-?`<div class="acoes-primarias">
-<button class="prim" onclick="alternarReorganizar(false)">Concluir</button></div>
-<p class="dica-curta" style="margin:0 0 14px">Arraste para mover · puxe a borda para mudar o tamanho</p>`
-:`<div class="acoes-primarias">
+e.innerHTML=`<div id="editor-home"><div class="editor-topo">`+(reorganizando
+?`<div class="linha-topo"><div class="acoes-primarias">
+<button class="prim" onclick="alternarReorganizar(false)">Concluir</button>
+<button onclick="fecharEditor()">← Painel</button></div>
+<p class="dica-topo">Arraste para mover · puxe a borda para mudar o tamanho</p></div>`
+:`<div class="linha-topo"><div class="acoes-primarias">
 <button class="prim" onclick="novo()">+ Novo atalho</button>
 <button onclick="alternarReorganizar(true)">Reorganizar</button></div>
 <div class="busca-wrap"><input id="busca" type="search" autocomplete="off"
 aria-label="Buscar atalho pelo nome"
-placeholder="Buscar atalho pelo nome…" oninput="buscarAtalhos(this.value)">
-<div id="busca-resultados" hidden></div></div>`+
-abasEditorHTML())+grade+(reorganizando?''
-:`<p class="dica-curta">Segure um atalho para editar, mudar o tamanho ou apagar. Arraste em Reorganizar.</p>
-<div class="secoes-grade"><div><h3 class="grupo-titulo">Organizar</h3>
-<div class="menu-secoes">`+
-linhaSecao('layers','Páginas','Criar, renomear e ordenar as abas','secaoPaginas()')+
-linhaSecao('star','Começar rápido','Grades prontas e grade ideal','secaoComecar()')+
-linhaSecao('wifi','Aparelhos','Pareamento e permissões','passoAparelhos()')+
-linhaSecao('download','Backup','Desfazer, exportar e importar','secaoBackup()')+
-`</div></div><div><h3 class="grupo-titulo">Aplicativo</h3>
-<div class="menu-secoes">`+
-linhaSecao('gear','Configurações','Luz do painel, atualizações e ajuda','secaoConfiguracoes()')+
-`</div></div></div>`)+
+placeholder="Buscar atalho…" oninput="buscarAtalhos(this.value)">
+<div id="busca-resultados" hidden></div></div></div>
+<div class="linha-topo2">`+abasEditorHTML()+
+`<nav class="menu-editor" aria-label="Opções do editor">`+
+chipSecao('layers','Páginas','secaoPaginas()')+
+chipSecao('star','Começar rápido','secaoComecar()')+
+chipSecao('wifi','Aparelhos','passoAparelhos()')+
+chipSecao('download','Backup','secaoBackup()')+
+chipSecao('gear','Configurações','secaoConfiguracoes()')+
+`</nav></div>`)+`</div>`+grade+
 `</div><div id="form"></div>`;
 if(reorganizando)desenharLinhas()
 if(reorganizando)ligarReorganizar()}
@@ -3369,7 +3591,7 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <h3 class="grupo-titulo" style="margin-top:6px">Aparência</h3>
 <div class="tema-caixa glass">
 <div class="tema-topo"><span class="ic">${ICONES.sun}</span>
-<span class="grow"><b>Luz do painel</b><small>Agora é maré da ${fase}. A paisagem atrás do painel muda com a hora do dia, como uma maré — a mesma do site: céu, sol ou lua, mar e areia. Aqui você escolhe a luz das folhas sobre ela; no automático, a noite vira maré da noite.</small></span></div>
+<span class="grow"><b>Luz do painel</b><small>Agora é maré da ${fase}. No automático, a luz segue a hora do dia.</small></span></div>
 <div class="tema-opcoes" role="group" aria-label="Tema do painel">
 <button class="${modo==='claro'?'sel':''}" aria-pressed="${modo==='claro'}" onclick="definirTema('claro');secaoConfiguracoes()">Maré baixa<small>folhas claras</small></button>
 <button class="${modo==='auto'?'sel':''}" aria-pressed="${modo==='auto'}" onclick="definirTema('auto');secaoConfiguracoes()">Automático<small>a luz segue a hora</small></button>
@@ -3379,7 +3601,7 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <div class="menu-secoes">
 <button class="secao-linha glass" onclick="alternarAtualizacaoAutomatica(${auto?'false':'true'})">
 <span class="ic">${ICONES.update||ICONES.refresh}</span>
-<span class="grow"><b>Buscar automaticamente</b><small>Avisa quando sair versão nova; com seu toque, atualiza por cima, sem desinstalar — atalhos e pareamento ficam</small></span>
+<span class="grow"><b>Buscar automaticamente</b><small>Avisa quando sair versão nova e atualiza por cima, sem desinstalar</small></span>
 <span class="estado">${auto?'Ligado':'Desligado'}</span></button>
 <button class="secao-linha glass" onclick="verificarAtualizacaoManual(this)">
 <span class="ic">${ICONES.refresh}</span>
@@ -3388,8 +3610,24 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <h3 class="grupo-titulo">Sobre</h3>
 <div class="menu-secoes">`+
 linhaSecao('smile','Ajuda','Tour rápido dos gestos','mostrarAjuda()')+
+(estadoServidor.local?'':linhaSecao('logout','Sair',
+'Desconectar este aparelho deste PC','sairDoPC()'))+
 `</div>
-<p class="dica-curta">Omn9 ${esc(atu.versaoAtual||'')} · “Iniciar com o Windows” fica no menu do ícone do Omn9 perto do relógio do PC (a bandeja do Windows).</p>`)}
+<p class="dica-curta">Omn9 ${esc(atu.versaoAtual||'')} · “Iniciar com o Windows” fica no menu do ícone do Omn9 perto do relógio do PC.</p>`)}
+/* Sair (antes "Trocar PC" no app): esquece o pareamento NESTE
+   aparelho e volta a tela de conectar. No PC nao aparece: la,
+   sair e pelo menu do icone perto do relogio. */
+async function sairDoPC(){
+if(!await modalConfirmar('Sair',
+'Desconectar este aparelho deste PC? Para voltar, é só parear de novo. Seus atalhos ficam no PC.','Sair',true))return;
+try{localStorage.removeItem('omn9-aparelho');
+localStorage.removeItem('omn9-token');
+localStorage.removeItem('omn9-pagina')}catch(_){}
+try{if(window.Omn9Android&&Omn9Android.sair)Omn9Android.sair()}catch(_){}
+toast('Você saiu deste PC');
+$('#editor').hidden=true;$('#painel').hidden=false;
+document.body.classList.remove('modo-edicao');
+mostrarPareamento()}
 async function alternarAtualizacaoAutomatica(ligar){
 try{const r=await fetch('/api/atualizacao/preferencia',{method:'POST',
 headers:{'Content-Type':'application/json',...cabecalhos()},
@@ -3557,7 +3795,10 @@ if(!alvo||!grade)return;
 const m=metricaGrade(grade),[w,h]=tam.split('x').map(Number);
 const antes=alvo.getBoundingClientRect(),visivel=alvo.style.opacity==='1';
 alvo.className='alvo-celula '+classe;
-alvo.style.left=(col*m.passoX)+'px';alvo.style.top=(lin*m.passoY)+'px';
+const _wrap=grade.parentElement;
+const _pad=_wrap?parseFloat(getComputedStyle(_wrap).paddingLeft)||0:0;
+alvo.style.left=(_pad+col*m.passoX)+'px';
+alvo.style.top=(_pad+lin*m.passoY)+'px';
 alvo.style.width=(w*m.celW+(w-1)*m.gap)+'px';
 alvo.style.height=(h*m.celH+(h-1)*m.gap)+'px';
 alvo.style.opacity=1;
@@ -3797,7 +4038,6 @@ function passoTipo(){const cats=[
 ['tecla','Tecla','Copiar, colar, captura…','key','#d99a45'],
 ['funcao','Função pronta','Som, tela, energia…','star','#d99a45']];
 mostrar(`${cabecalho(editando<0?'Novo atalho':'Editar atalho','desenharEditor()')}
-<p class="dica-curta" style="margin-top:0">O que esta pedra vai fazer quando você tocar nela?</p>
 <div class="tipos">`+
 cats.map(c=>`<button class="tipo glass" style="--c:${c[4]}" onclick="escolherCategoria('${c[0]}')">
 <div class="ic" style="color:${c[4]}">${ICONES[c[3]]}</div><b>${c[1]}</b><small>${c[2]}</small></button>`).join('')+`</div>`)}
@@ -4042,7 +4282,57 @@ const PERFIS=[
 {funcao:'captura',coluna:0,linha:2},{funcao:'projetar',coluna:1,linha:2},
 {programa:['Epic Games Launcher','Epic Games'],nome:'Epic Games',icone:'game',cor:'#a98a63',coluna:2,linha:2},
 {funcao:'gerenciador_tarefas',coluna:3,linha:2},
-{funcao:'faixa_anterior',coluna:4,linha:2},{funcao:'faixa_seguinte',coluna:5,linha:2}]}];
+{funcao:'faixa_anterior',coluna:4,linha:2},{funcao:'faixa_seguinte',coluna:5,linha:2}]},
+{id:'criador',nome:'Criador de conteúdo',descricao:'Gravar, recortar e publicar: captura, edição e os sites de vídeo.',itens:[
+{programa:['OBS Studio'],nome:'OBS Studio',site:'https://obsproject.com',icone:'video',cor:'#35705f',coluna:0,linha:0,tamanho:'2x2'},
+{funcao:'ferramenta_captura',coluna:2,linha:0},{funcao:'captura',coluna:3,linha:0},
+{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#d96f52',coluna:4,linha:0,tamanho:'2x1'},
+{funcao:'paint',coluna:2,linha:1},{funcao:'imagens',coluna:3,linha:1},
+{site:'https://www.canva.com',nome:'Canva',icone:'brush',cor:'#4da38c',coluna:4,linha:1,tamanho:'2x1'},
+{funcao:'videos',coluna:0,linha:2},{funcao:'downloads',coluna:1,linha:2},
+{funcao:'volume_menos',coluna:2,linha:2},{funcao:'mudo',coluna:3,linha:2},
+{funcao:'volume_mais',coluna:4,linha:2},{funcao:'game_bar',coluna:5,linha:2}]},
+{id:'reunioes',nome:'Reuniões e chamadas',descricao:'Entrar na chamada e cuidar de som, tela e conexão sem caçar botão.',itens:[
+{programa:['Microsoft Teams','Teams'],nome:'Teams',site:'https://teams.microsoft.com',icone:'video',cor:'#35705f',coluna:0,linha:0,tamanho:'2x1'},
+{programa:['Zoom'],nome:'Zoom',site:'https://zoom.us/join',icone:'video',cor:'#4da38c',coluna:2,linha:0,tamanho:'2x1'},
+{site:'https://meet.google.com',nome:'Google Meet',icone:'mic',cor:'#3f8f7d',coluna:4,linha:0,tamanho:'2x1'},
+{funcao:'mudo',coluna:0,linha:1},{funcao:'volume_menos',coluna:1,linha:1},
+{funcao:'volume_mais',coluna:2,linha:1},{funcao:'projetar',coluna:3,linha:1},
+{funcao:'captura',coluna:4,linha:1},{funcao:'relogio',coluna:5,linha:1},
+{funcao:'wifi',coluna:0,linha:2},{funcao:'bluetooth',coluna:1,linha:2},
+{funcao:'som_config',coluna:2,linha:2},{funcao:'area_transferencia',coluna:3,linha:2},
+{funcao:'documentos',coluna:4,linha:2},{funcao:'bloquear',coluna:5,linha:2}]},
+{id:'aulas',nome:'Aulas online',descricao:'Sala de aula, arquivos e anotações para acompanhar a aula.',itens:[
+{site:'https://classroom.google.com',nome:'Google Classroom',icone:'livro',cor:'#3f8f7d',coluna:0,linha:0,tamanho:'2x1'},
+{site:'https://meet.google.com',nome:'Google Meet',icone:'mic',cor:'#35705f',coluna:2,linha:0,tamanho:'2x1'},
+{site:'https://drive.google.com',nome:'Google Drive',icone:'folder',cor:'#d99a45',coluna:4,linha:0,tamanho:'2x1'},
+{funcao:'bloco_notas',coluna:0,linha:1},{funcao:'calculadora',coluna:1,linha:1},
+{funcao:'captura',coluna:2,linha:1},{funcao:'documentos',coluna:3,linha:1},
+{funcao:'downloads',coluna:4,linha:1},{funcao:'relogio',coluna:5,linha:1},
+{site:'https://www.youtube.com',nome:'YouTube',icone:'play',cor:'#d96f52',coluna:0,linha:2,tamanho:'2x1'},
+{tecla:'ctrl+c',nome:'Copiar',icone:'clipboard',cor:'#3f8f7d',coluna:2,linha:2},
+{tecla:'ctrl+v',nome:'Colar',icone:'clipboard',cor:'#4da38c',coluna:3,linha:2},
+{funcao:'volume_mais',coluna:4,linha:2},{funcao:'mudo',coluna:5,linha:2}]},
+{id:'organizacao',nome:'Organização pessoal',descricao:'E-mail, agenda, arquivos e contas do dia a dia num lugar só.',itens:[
+{site:'https://mail.google.com',nome:'Gmail',icone:'email',cor:'#d96f52',coluna:0,linha:0,tamanho:'2x1'},
+{site:'https://calendar.google.com',nome:'Agenda',icone:'calendario',cor:'#3f8f7d',coluna:2,linha:0,tamanho:'2x1'},
+{site:'https://drive.google.com',nome:'Google Drive',icone:'folder',cor:'#d99a45',coluna:4,linha:0,tamanho:'2x1'},
+{funcao:'documentos',coluna:0,linha:1},{funcao:'downloads',coluna:1,linha:1},
+{funcao:'calculadora',coluna:2,linha:1},{funcao:'bloco_notas',coluna:3,linha:1},
+{funcao:'explorador',coluna:4,linha:1},{funcao:'lixeira',coluna:5,linha:1},
+{programa:['WhatsApp'],nome:'WhatsApp',site:'https://web.whatsapp.com',icone:'chat',cor:'#4da38c',coluna:0,linha:2,tamanho:'2x1'},
+{funcao:'relogio',coluna:2,linha:2},{funcao:'area_transferencia',coluna:3,linha:2},
+{funcao:'configuracoes',coluna:4,linha:2},{funcao:'bloquear',coluna:5,linha:2}]},
+{id:'acessibilidade',nome:'Uso fácil e acessibilidade',descricao:'Botões grandes do que ajuda a enxergar, ouvir e escrever.',itens:[
+{funcao:'lupa',nome:'Lupa',coluna:0,linha:0,tamanho:'2x1'},
+{funcao:'teclado_virtual',nome:'Teclado virtual',coluna:2,linha:0,tamanho:'2x1'},
+{funcao:'brilho_mais',nome:'Brilho +',coluna:4,linha:0,tamanho:'2x1'},
+{funcao:'volume_mais',nome:'Volume +',coluna:0,linha:1,tamanho:'2x1'},
+{funcao:'volume_menos',nome:'Volume -',coluna:2,linha:1,tamanho:'2x1'},
+{funcao:'mudo',coluna:4,linha:1,tamanho:'2x1'},
+{funcao:'configuracoes',coluna:0,linha:2},{funcao:'wifi',coluna:1,linha:2},
+{funcao:'emoji',coluna:2,linha:2},{funcao:'area_transferencia',coluna:3,linha:2},
+{funcao:'area_trabalho',coluna:4,linha:2},{funcao:'bloquear',coluna:5,linha:2}]}];
 function acharPrograma(candidatos){
 const progs=programasCache?programasCache.programas:[];
 let melhor=null,melhorNota=0;
@@ -4072,8 +4362,8 @@ motivo:programasCache?'programa não encontrado neste PC':'não deu para verific
 return{entra:true,atalho:{nome:spec.nome,tipo:'site',alvo:spec.site,
 icone:spec.icone||'globe',cor:spec.cor||'#3f8f7d',...pos}}})}
 async function passoPredefinicoes(){
-mostrar(`${cabecalho('Predefinições','desenharEditor()')}
-<p class="sub">Grade pronta pelo seu perfil.</p>
+mostrar(`${cabecalho('Predefinições','secaoComecar()')}
+<p class="sub">Escolha um perfil: ele vira uma aba nova, sem mexer nas suas. Programa só entra se for encontrado neste PC; sem ele, entra a versão web quando houver.</p>
 <div id="f-perfis"><p class="sub">Verificando os programas do PC…</p></div>`);
 if(!programasCache)programasCache=await buscarProgramas();
 const caixa=$('#f-perfis');if(!caixa)return;
@@ -4090,44 +4380,46 @@ return `<div class="perfil glass"><h4>${esc(perfil.nome)}</h4>
 <div class="entra">${entram.map(r=>esc(r.atalho.nome)
 +(r.nota?' ('+esc(r.nota)+')':'')).join(', ')}</div>
 ${fora.length?`<div class="fora-txt">Fora: ${fora.map(r=>esc(r.nome)).join(', ')}</div>`:''}</details>
-<div class="bar"><button class="prim" onclick="aplicarPerfil('${perfil.id}','adicionar')">Adicionar aos meus</button>
-<button onclick="aplicarPerfil('${perfil.id}','substituir')">Substituir tudo</button></div></div>`}).join('')+'</div>'}
+<div class="bar"><button class="prim" onclick="aplicarPerfil('${perfil.id}','nova-aba')">Criar aba nova</button>
+<button onclick="aplicarPerfil('${perfil.id}','substituir')">Substituir esta aba</button></div></div>`}).join('')+'</div>'}
 async function aplicarPerfil(id,modo){
 const perfil=PERFIS.find(p=>p.id===id);if(!perfil)return;
 const resolvidos=resolverPerfil(perfil).filter(r=>r.entra);
 if(!resolvidos.length){toast('Nenhum atalho deste perfil entra neste PC');return}
-const chave=a=>a.tipo+'|'+String(a.alvo).toLowerCase()+'|'+semAcento(a.nome);
 let novos=resolvidos.map((r,i)=>({...r.atalho,progId:r.progId,
-pagina:paginaAtual,id:'p'+Date.now().toString(36)+i}));
-let pulados=0;
-if(modo==='adicionar'){
-const existentes=new Set(cfg.atalhos.map(chave));
-const antes=novos.length;
-novos=novos.filter(a=>!existentes.has(chave(a)));pulados=antes-novos.length;
-if(!novos.length){toast('Esses atalhos já estão na sua grade');return}
-const ok=await modalConfirmar('Adicionar predefinição',
-`Adicionar ${novos.length} atalhos do perfil ${perfil.nome} abaixo dos seus atuais?`
-+(pulados?` ${pulados} já existiam e serão pulados.`:''),'Adicionar',false);
+id:'p'+Date.now().toString(36)+i}));
+let abaNova=null;
+if(modo==='nova-aba'){
+if(paginas().length>=12){toast('Máximo de 12 páginas; apague uma antes');return}
+const nomes=new Set(paginas().map(p=>semAcento(p.nome)));
+let nome=perfil.nome,n=2;
+while(nomes.has(semAcento(nome)))nome=perfil.nome+' '+(n++);
+abaNova={id:'pg'+Date.now().toString(36),nome};
+const ok=await modalConfirmar('Criar aba nova',
+`Criar a aba “${nome}” com os ${novos.length} atalhos do perfil ${perfil.nome}? Suas abas atuais não mudam.`,'Criar aba',false);
 if(!ok)return;
-const daPagina=atalhosPagina();
-const base=daPagina.length
-?daPagina.reduce((m,a)=>Math.max(m,(a.linha||0)+dims(a)[1]),0)+1:0;
-novos.forEach(a=>a.linha+=base)}
+novos.forEach(a=>a.pagina=abaNova.id)}
 else{
-const ok=await modalConfirmar('Substituir tudo',
-`Substituir os atalhos desta página (${atalhosPagina().length}) pelos `
+const ok=await modalConfirmar('Substituir esta aba',
+`Substituir os atalhos desta aba (${atalhosPagina().length}) pelos `
 +`${novos.length} atalhos do perfil ${perfil.nome}? Os atalhos atuais serão apagados.`,
-'Substituir página',true);
-if(!ok)return}
+'Substituir aba',true);
+if(!ok)return;
+novos.forEach(a=>a.pagina=paginaAtual)}
 /* garante os icones reais dos programas antes de salvar */
 await Promise.allSettled(novos.filter(a=>a.progId).map(a=>
 fetch('/api/programas/icone?id='+a.progId,{headers:cabecalhos()})));
 novos.forEach(a=>delete a.progId);
 const backup=copiaCfg();
-cfg.atalhos=modo==='adicionar'?cfg.atalhos.concat(novos):
+if(abaNova)cfg.paginas.push(abaNova);
+cfg.atalhos=abaNova?cfg.atalhos.concat(novos):
 cfg.atalhos.filter(a=>(a.pagina||paginas()[0].id)!==paginaAtual).concat(novos);
-if(await salvar(backup,false,true)){desenharEditor();
-toast('Predefinição '+perfil.nome+' aplicada')}}
+if(abaNova){paginaAtual=abaNova.id;
+localStorage.setItem('omn9-pagina',paginaAtual)}
+if(await salvar(backup,false,true)){desenhar();desenharEditor();
+toast(abaNova?'Aba “'+abaNova.nome+'” criada com a predefinição'
+:'Predefinição '+perfil.nome+' aplicada')}
+else if(abaNova){paginaAtual=backup.paginas[0].id}}
 
 /* ---- conexao: indicador, heartbeat e reconexao com backoff ---- */
 let conexaoEstado='ok',falhasConexao=0,timerHeartbeat=null;
@@ -4549,7 +4841,7 @@ function mostrarAjuda(){mostrarTour(false)}
 /* ---- grade ideal por questionario (regras locais, previa editavel) ---- */
 let propostaIdeal=null;
 function passoQuestionario(){
-mostrar(`${cabecalho('Grade ideal ✨','desenharEditor()')}
+mostrar(`${cabecalho('Grade ideal ✨','secaoComecar()')}
 <p class="sub">4 perguntas. Você confere antes de aplicar.</p>
 <label>1. Uso principal</label>
 <div class="quest-opcoes" id="q-uso">
@@ -4609,7 +4901,7 @@ await Promise.allSettled(escolhidos.filter(a=>
 fetch('/icons/'+a.icone.slice(4),{headers:cabecalhos()})));
 const backup=copiaCfg();
 cfg.paginas.push(propostaIdeal.pagina);
-escolhidos.forEach(a=>{const{ motivo,...limpo}=a;cfg.atalhos.push(limpo)});
+escolhidos.forEach(a=>{const{ motivo,...limpo}=a;limpo.pagina=propostaIdeal.pagina.id;cfg.atalhos.push(limpo)});
 paginaAtual=propostaIdeal.pagina.id;
 localStorage.setItem('omn9-pagina',paginaAtual);
 propostaIdeal=null;
@@ -4675,7 +4967,7 @@ MANIFESTO = {
 # abrir rapido e em tela cheia ao adicionar a tela inicial. A grade e as
 # acoes (/api/) vao sempre a rede -- nunca executa de cache.
 SERVICE_WORKER = """
-const CASCA='omn9-casca-v17';
+const CASCA='omn9-casca-v19';
 self.addEventListener('install',e=>{e.waitUntil(
 caches.open(CASCA).then(c=>c.addAll(['/','/logo.png',
 '/icons/icon-192.png','/icons/icon-512.png'])).then(()=>self.skipWaiting()))});
@@ -5447,6 +5739,43 @@ _painel_lock = threading.Lock()
 _painel_janela = None
 _painel_thread = None
 
+def _tamanho_janela_painel():
+    """Tamanho inicial proporcional a area util da tela (nunca maior
+    que ela): ate 1100x760, no maximo 92% da largura/altura uteis,
+    centrado. Minimo razoavel para redimensionar sem cortar o painel,
+    tambem limitado pela tela. Fora do Windows/sem leitura, 1100x720."""
+    largura_util = altura_util = None
+    esquerda = topo = 0
+    if IS_WINDOWS:
+        try:
+            class _RECT(ctypes.Structure):
+                _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
+                            ("right", ctypes.c_long),
+                            ("bottom", ctypes.c_long)]
+            rect = _RECT()
+            # SPI_GETWORKAREA = 0x0030: tela sem a barra de tarefas.
+            if ctypes.windll.user32.SystemParametersInfoW(
+                    0x0030, 0, ctypes.byref(rect), 0):
+                esquerda, topo = rect.left, rect.top
+                largura_util = rect.right - rect.left
+                altura_util = rect.bottom - rect.top
+        except Exception:
+            largura_util = altura_util = None
+        if not largura_util or not altura_util:
+            try:
+                largura_util = ctypes.windll.user32.GetSystemMetrics(0)
+                altura_util = ctypes.windll.user32.GetSystemMetrics(1)
+            except Exception:
+                largura_util = altura_util = None
+    if not largura_util or not altura_util:
+        return 1100, 720, (640, 440), None, None
+    largura = max(320, min(1100, int(largura_util * 0.92)))
+    altura = max(320, min(760, int(altura_util * 0.92)))
+    minimo = (min(640, largura), min(440, altura))
+    x = esquerda + max(0, (largura_util - largura) // 2)
+    y = topo + max(0, (altura_util - altura) // 2)
+    return largura, altura, minimo, x, y
+
 def mostrar_janela_painel(sufixo=""):
     global _painel_janela, _painel_thread
     url = f"http://127.0.0.1:{PORT}/{sufixo}"
@@ -5466,9 +5795,10 @@ def mostrar_janela_painel(sufixo=""):
             global _painel_janela
             try:
                 import webview
+                largura, altura, minimo, x, y = _tamanho_janela_painel()
                 janela = webview.create_window(
-                    "Omn9", url, width=1180, height=760,
-                    min_size=(860, 560))
+                    "Omn9", url, width=largura, height=altura,
+                    min_size=minimo, resizable=True, x=x, y=y)
                 with _painel_lock:
                     _painel_janela = janela
                 resultado["ok"] = True

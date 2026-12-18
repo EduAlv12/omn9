@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
@@ -61,6 +62,7 @@ import java.util.Calendar
 import java.util.UUID
 import kotlin.concurrent.thread
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -73,15 +75,19 @@ import kotlin.math.sin
  * ZXing) e codigo de 6 digitos ficam em "Outras formas de conectar".
  * A credencial fica no SharedPreferences.
  * Pareado, abre o painel em tela cheia; nas proximas aberturas vai
- * direto ao painel, com botao discreto "Trocar PC" e volta automatica
- * para a tela de conexao se o PC nao responder (sem erro feio de
- * WebView).
+ * direto ao painel e volta automatica para a tela de conexao se o PC
+ * nao responder (sem erro feio de WebView). Trocar de PC e o "Sair"
+ * dentro de Configuracoes do painel (injetado pelo app); nada fica
+ * flutuando abaixo dos atalhos -- opcoes sempre no topo. A grade do
+ * painel e recalculada aqui pela largura/altura em dp do aparelho
+ * (celular retrato/paisagem e tablet) e aplicada via injecao de
+ * CSS/JS no WebView, sem tocar no servidor do PC.
  */
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var raiz: FrameLayout
     private lateinit var telaConexao: ScrollView
-    private lateinit var btnTrocarPc: Button
+    private lateinit var btnSair: Button
     private lateinit var status: TextView
     private lateinit var listaPcs: LinearLayout
     private lateinit var campoEndereco: EditText
@@ -109,6 +115,23 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
+    /** Largura/altura uteis em dp (janela do app, nao so a tela:
+     *  vale tambem em tela dividida). */
+    private fun larguraDp(): Float {
+        val config = resources.configuration
+        return if (config.screenWidthDp > 0) config.screenWidthDp.toFloat()
+        else resources.displayMetrics.widthPixels /
+            resources.displayMetrics.density
+    }
+
+    private fun alturaDp(): Float {
+        val config = resources.configuration
+        return if (config.screenHeightDp > 0)
+            config.screenHeightDp.toFloat()
+        else resources.displayMetrics.heightPixels /
+            resources.displayMetrics.density
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,12 +139,18 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         web = WebView(this)
+        web.setBackgroundColor(mare.areia)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.addJavascriptInterface(Ponte(this), "Omn9Android")
         web.webChromeClient = WebChromeClient()
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (mostrandoPainel) injetarAjustesPainel()
+            }
+
             override fun onReceivedError(
                 view: WebView?, request: android.webkit.WebResourceRequest?,
                 error: android.webkit.WebResourceError?
@@ -141,8 +170,10 @@ class MainActivity : Activity() {
         telaConexao = montarTelaConexao()
         telaAguardando = montarTelaAguardando()
         fundoMare = FundoMareView(this)
-        btnTrocarPc = Button(this).apply {
-            text = "⇄  Trocar PC"
+        // Reserva: so aparece (no topo) se a injecao do "Sair" nas
+        // Configuracoes do painel nao encontrar o painel esperado.
+        btnSair = Button(this).apply {
+            text = "Sair"
             textSize = 12.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             isAllCaps = false
@@ -157,8 +188,9 @@ class MainActivity : Activity() {
                 }
                 setTextColor(mare.tinta)
             }
+            elevation = dp(4).toFloat()
             toque(this)
-            setOnClickListener { mostrarConexao("Seu pareamento continua guardado. Toque no seu PC para reconectar, ou em outro para trocar."); buscarNaRede() }
+            setOnClickListener { sairDoPainel() }
         }
         raiz = FrameLayout(this)
         raiz.addView(fundoMare, FrameLayout.LayoutParams(
@@ -174,15 +206,17 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT))
         telaAguardando.visibility = View.GONE
-        val paramsTrocar = FrameLayout.LayoutParams(
+        val paramsSair = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.END)
-        paramsTrocar.setMargins(0, 0, dp(10), dp(10))
-        raiz.addView(btnTrocarPc, paramsTrocar)
+            Gravity.TOP or Gravity.END)
+        paramsSair.setMargins(0, dp(10), dp(10), 0)
+        btnSair.visibility = View.GONE
+        raiz.addView(btnSair, paramsSair)
         setContentView(raiz)
         aplicarMare()
         telaCheia()
+        agendarViradaDaMare()
 
         verificarAtualizacao(manual = false)
         val endereco = prefs.getString("endereco", null)
@@ -256,7 +290,7 @@ class MainActivity : Activity() {
                 ambar = cor("#E9B44C"), cartao = cor("#1E3D3A"),
                 cartaoSuave = cor("#274843"), borda = cor("#3E6B62"),
                 luz = cor("#F7E7C3"), escuro = true)
-            in 5..10 -> Mare(
+            in 5..11 -> Mare(
                 nome = "manhã",
                 ceuTopo = cor("#FDEBD2"), ceuMeio = cor("#F9E0BE"), mar = cor("#6FAFA2"),
                 marFundo = cor("#2E625B"), espuma = cor("#FFF6E6"),
@@ -269,7 +303,7 @@ class MainActivity : Activity() {
                 ambar = cor("#D99A2B"), cartao = cor("#FFF8EC"),
                 cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
                 luz = cor("#FFD98A"), escuro = false)
-            in 11..16 -> Mare(
+            in 12..16 -> Mare(
                 nome = "tarde",
                 ceuTopo = cor("#FFF0D6"), ceuMeio = cor("#F8DCB4"), mar = cor("#5FA79B"),
                 marFundo = cor("#245A54"), espuma = cor("#FFFBEE"),
@@ -282,7 +316,7 @@ class MainActivity : Activity() {
                 ambar = cor("#C98A1F"), cartao = cor("#FFFAF0"),
                 cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
                 luz = cor("#FFC65C"), escuro = false)
-            in 17..18 -> Mare(
+            in 17..19 -> Mare(
                 nome = "entardecer",
                 ceuTopo = cor("#FBD9B8"), ceuMeio = cor("#F6C39A"), mar = cor("#6E9484"),
                 marFundo = cor("#2A5F5B"), espuma = cor("#FFE3C2"),
@@ -324,13 +358,55 @@ class MainActivity : Activity() {
         }
         for (pintar in recolorir) pintar()
         if (::fundoMare.isInitialized) fundoMare.invalidate()
+        if (::web.isInitialized) web.setBackgroundColor(mare.areia)
         window.statusBarColor = mare.ceuTopo
         window.navigationBarColor = mare.areia
         window.setBackgroundDrawable(ColorDrawable(mare.areia))
+        // Icones claros/escuros das barras conforme a fase.
+        if (::raiz.isInitialized) telaCheia()
+        // Painel (WebView) na mesma fase, sem mexer na escolha de
+        // luz claro/escuro/auto guardada nele.
+        if (::web.isInitialized && mostrandoPainel) {
+            web.evaluateJavascript(
+                "(function(){try{if(typeof aplicarTema==='function')" +
+                    "aplicarTema(modoTema());}catch(e){}})()", null)
+        }
     }
 
     private fun aplicarMareSeMudou() {
         if (mareDoDia().nome != mare.nome) aplicarMare()
+    }
+
+    private val relogioMare = object : Runnable {
+        override fun run() {
+            aplicarMareSeMudou()
+            agendarViradaDaMare()
+        }
+    }
+
+    /** Acorda na virada da fase (5h, 12h, 17h, 20h, 0h) mesmo com o
+     *  app aberto o tempo todo: a mare muda sozinha, em todas as
+     *  telas, sem precisar fechar e abrir. */
+    private fun agendarViradaDaMare() {
+        handler.removeCallbacks(relogioMare)
+        val agora = Calendar.getInstance()
+        val proxima = Calendar.getInstance().apply {
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 1)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val fronteiras = listOf(5, 12, 17, 20, 24)
+        val hora = agora.get(Calendar.HOUR_OF_DAY)
+        val alvo = fronteiras.first { it > hora }
+        if (alvo == 24) {
+            proxima.add(Calendar.DAY_OF_YEAR, 1)
+            proxima.set(Calendar.HOUR_OF_DAY, 0)
+        } else {
+            proxima.set(Calendar.HOUR_OF_DAY, alvo)
+        }
+        val espera = (proxima.timeInMillis - agora.timeInMillis)
+            .coerceAtLeast(1000L)
+        handler.postDelayed(relogioMare, espera)
     }
 
     /** Fundo vivo, espelhando o site: céu em degradê, sol/lua com
@@ -547,6 +623,7 @@ class MainActivity : Activity() {
         raio: Int = 26,
         espessuraBorda: Int = 1
     ) {
+        v.elevation = dp(3).toFloat()
         aoRecolorir {
             v.background = formaSeixo(raio).apply {
                 setColor(preenchimento(mare))
@@ -647,6 +724,7 @@ class MainActivity : Activity() {
             setColor(cor("#FFF3DF"))
             setStroke(dp(1), cor("#E8C39A"))
         }
+        placa.elevation = dp(4).toFloat()
         placa.setPadding(dp(20), dp(14), dp(20), dp(10))
         val logo = ImageView(this).apply {
             setImageResource(R.drawable.logo_omn9)
@@ -674,15 +752,19 @@ class MainActivity : Activity() {
             isAllCaps = false
             letterSpacing = 0.01f
             minHeight = dp(if (estilo == "fantasma") 48 else 58)
+            elevation = dp(4).toFloat()
             setPadding(dp(20), dp(13), dp(20), dp(13))
             aoRecolorir {
                 // Primário sempre profundo (verdeProfundo -> fundo
                 // do mar): texto claro lê >= 5.4:1 até de madrugada,
                 // quando o verde claro derrubava para 1.83:1.
                 val cores = when (estilo) {
+                    // Sem o verde claro no meio: de madrugada ele
+                    // derrubaria o texto claro para ~1.8:1.
                     "primario" -> intArrayOf(mare.verdeProfundo,
                         mare.marFundo)
-                    "coral" -> intArrayOf(mare.coral, mare.ambar)
+                    "coral" -> intArrayOf(mare.ambar, mare.coral,
+                        mare.ambar)
                     // Fantasma vira cápsula sólida com borda: texto
                     // verde sobre a areia ficava em ~3.7:1.
                     "fantasma" -> intArrayOf(mare.cartao, mare.cartao)
@@ -693,9 +775,9 @@ class MainActivity : Activity() {
                     val r = dp(24).toFloat()
                     val r2 = dp(11).toFloat()
                     cornerRadii = floatArrayOf(r, r, r2, r2, r, r, r2, r2)
-                    if (estilo == "secundario" || estilo == "fantasma") {
-                        setStroke(dp(1), mare.borda)
-                    }
+                    setStroke(dp(1),
+                        if (estilo == "primario") mare.verde
+                        else mare.borda)
                 }
                 setTextColor(when (estilo) {
                     "primario" -> cor("#FFF8EE")
@@ -768,9 +850,7 @@ class MainActivity : Activity() {
 
     /** Coluna estreita e centrada no tablet; respiro generoso no celular. */
     private fun margemLateral(): Int {
-        val larguraDp = resources.displayMetrics.widthPixels /
-            resources.displayMetrics.density
-        return maxOf(26, ((larguraDp - 560f) / 2f).toInt())
+        return maxOf(26, ((larguraDp() - 560f) / 2f).toInt())
     }
 
     private fun colunaBase(): LinearLayout {
@@ -1301,7 +1381,7 @@ class MainActivity : Activity() {
         telaConexao.visibility = View.VISIBLE
         telaAguardando.visibility = View.GONE
         web.visibility = View.GONE
-        btnTrocarPc.visibility = View.GONE
+        btnSair.visibility = View.GONE
         if (mensagem != null) status.text = mensagem
         animarEntrada(colunaConexao)
     }
@@ -1319,13 +1399,299 @@ class MainActivity : Activity() {
         telaAguardando.visibility = View.GONE
         fundoMare.visibility = View.GONE
         web.visibility = View.VISIBLE
-        btnTrocarPc.visibility = View.VISIBLE
-        btnTrocarPc.alpha = 0f
-        btnTrocarPc.translationY = dp(14).toFloat()
-        btnTrocarPc.animate().alpha(1f).translationY(0f)
-            .setStartDelay(250).setDuration(420)
-            .setInterpolator(DecelerateInterpolator()).start()
+        // "Sair" mora nas Configuracoes do painel (injecao); o botao
+        // nativo de reserva so surge se a injecao nao achar o painel.
+        btnSair.visibility = View.GONE
         web.loadUrl(endereco)
+    }
+
+
+    /** Sair do painel: volta para a tela de conexao (trocar de PC)
+     *  sem apagar o pareamento guardado. */
+    private fun sairDoPainel() {
+        mostrarConexao("Seu pareamento continua guardado. Toque no " +
+            "seu PC para reconectar, ou em outro para trocar.")
+        buscarNaRede()
+    }
+
+    // ---------- grade dinamica do painel (pela resolucao/densidade) ----------
+    // O painel e a pagina servida pelo PC; a grade dele tinha tamanhos
+    // fixos (tecla de 118px no celular, 3 colunas sempre), enormes no
+    // celular e esticadas no tablet/paisagem. Aqui o app calcula a
+    // grade pela largura/altura disponiveis em dp e injeta CSS/JS no
+    // WebView: colunas e tamanho de tecla proporcionais, com minimo e
+    // maximo, cabendo em celular retrato/paisagem e tablet. O teto de
+    // 6 colunas e o da grade logica guardada no PC (posicoes salvas
+    // nao mudam); em telas largas a grade para de crescer e centra,
+    // com respiro dos lados, em vez de tecla gigante.
+    // Exemplos: celular 411dp -> 4 colunas, tecla ~87dp;
+    // celular 360dp -> 4 colunas, tecla ~75dp; celular deitado
+    // 891x411dp -> 6 colunas, tecla 94dp, linhas de 86dp;
+    // tablet 800dp -> 6 colunas, tecla ~113dp;
+    // tablet deitado 1280dp -> 6 colunas, tecla no teto de 132dp.
+
+    private data class GradePainel(
+        val colunas: Int,
+        val larguraGrade: Int,
+        val larguraConteudo: Int,
+        val alturaTecla: Int,
+        val gap: Int,
+        val margem: Int,
+        val icone: Int,
+        val fonteNome: Float,
+        val respiroTecla: Int,
+        val alturaLogo: Int,
+        val mostrarExplicacao: Boolean,
+        val mostrarFase: Boolean
+    )
+
+    private fun calcularGradePainel(): GradePainel {
+        val larguraDp = larguraDp()
+        val alturaDp = alturaDp()
+        val paisagemBaixa = alturaDp < 480f
+        val tablet = minOf(larguraDp, alturaDp) >= 600f
+        val margem = when {
+            larguraDp < 600f -> 16
+            larguraDp < 900f -> 24
+            else -> 32
+        }
+        val gap = (larguraDp / 52f).roundToInt().coerceIn(10, 16)
+        val alvoTecla = when {
+            paisagemBaixa -> 80f
+            larguraDp < 600f -> 86f
+            tablet -> 108f
+            else -> 98f
+        }
+        val disponivel = larguraDp - 2f * margem
+        var colunas = ((disponivel + gap) / (alvoTecla + gap))
+            .roundToInt().coerceIn(3, 6)
+        // Minimo de tecla: nunca abaixo de 72dp (toque e nome legiveis);
+        // se apertar, cai uma coluna em vez de espremer.
+        while (colunas > 3 &&
+            (disponivel - (colunas - 1) * gap) / colunas < 72f) {
+            colunas--
+        }
+        val maxTecla = when {
+            paisagemBaixa -> 94f
+            tablet && alturaDp >= 700f -> 132f
+            tablet -> 124f
+            larguraDp < 600f -> 104f
+            else -> 116f
+        }
+        val tecla = minOf(
+            (disponivel - (colunas - 1) * gap) / colunas, maxTecla)
+        val alturaTecla = (tecla *
+            (if (paisagemBaixa) 0.92f else 1.02f))
+            .roundToInt().coerceIn(76, maxTecla.roundToInt())
+        val larguraGrade =
+            (colunas * tecla + (colunas - 1) * gap).roundToInt()
+        return GradePainel(
+            colunas = colunas,
+            larguraGrade = larguraGrade,
+            larguraConteudo = larguraGrade + 2 * margem,
+            alturaTecla = alturaTecla,
+            gap = gap,
+            margem = margem,
+            icone = (tecla * 0.52f).roundToInt().coerceIn(40, 58),
+            fonteNome = (tecla * 0.155f).coerceIn(12f, 15.5f),
+            respiroTecla = (tecla * 0.15f).roundToInt().coerceIn(10, 16),
+            alturaLogo = when {
+                paisagemBaixa -> 34
+                larguraDp < 600f -> 40
+                else -> 48
+            },
+            mostrarExplicacao = larguraDp >= 900f && alturaDp >= 560f,
+            mostrarFase = larguraDp >= 700f
+        )
+    }
+
+    /** Aplica no painel: grade dinamica, opcoes sempre no topo
+     *  (cabecalho fixo, nada abaixo dos atalhos), teclas-pedra da
+     *  Mare baixa e o "Sair" dentro de Configuracoes. Defensivo:
+     *  se o painel servido mudar de estrutura, nada quebra -- o
+     *  botao nativo "Sair" de reserva aparece no topo. */
+    private fun injetarAjustesPainel() {
+        if (!::web.isInitialized || !mostrandoPainel) return
+        val g = calcularGradePainel()
+        val fonte = String.format(java.util.Locale.US, "%.1f",
+            g.fonteNome)
+        val iconeSvg = (g.icone * 0.58f).roundToInt()
+        val iconeImg = (g.icone * 0.72f).roundToInt()
+        val iconeGrande = (g.icone * 1.4f).roundToInt().coerceAtMost(78)
+        val css = """
+            :root{--cols:${g.colunas}!important}
+            header{position:sticky;top:0;z-index:50;
+            max-width:${g.larguraConteudo}px;margin:0 auto;
+            padding:10px ${g.margem}px 8px;
+            background:linear-gradient(180deg,
+            color-mix(in srgb,var(--ceu-2) 95%,transparent),
+            color-mix(in srgb,var(--ceu-2) 90%,transparent));
+            border-bottom:1px solid var(--linha);
+            border-radius:0 0 24px 24px;
+            box-shadow:0 12px 28px rgba(62,44,22,.14)}
+            .brand{padding:9px 15px 7px;
+            border-radius:26px 32px 24px 34px}
+            header img.logo-img{height:${g.alturaLogo}px;
+            padding:4px 10px}
+            .onda-logo{width:120px;margin-top:5px}
+            .mare-explicacao{display:${
+                if (g.mostrarExplicacao) "block" else "none"}}
+            .fase-rotulo{display:${
+                if (g.mostrarFase) "inline-flex" else "none"}}
+            .topo-acoes{padding-top:0;gap:8px}
+            main{max-width:${g.larguraConteudo}px;margin:0 auto;
+            padding:12px ${g.margem}px 40px}
+            #ferramentas-painel{margin:2px 0 12px}
+            .aba{min-height:42px;padding:9px 16px 10px}
+            .grade-wrap{max-width:${g.larguraGrade}px;
+            margin-inline:auto}
+            .grid,.grade-linhas{
+            grid-template-columns:repeat(${g.colunas},1fr);
+            grid-auto-rows:${g.alturaTecla}px;gap:${g.gap}px}
+            .grid{max-width:${g.larguraGrade}px;margin-inline:auto}
+            .card,.edit-card{padding:${g.respiroTecla}px;
+            border-radius:30px 20px 32px 18px/24px 30px 18px 28px;
+            background:radial-gradient(120% 90% at 18% 0%,
+            color-mix(in srgb,var(--sup) 72%,transparent),
+            transparent 55%),
+            linear-gradient(150deg,
+            color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--sup)),
+            color-mix(in srgb,var(--c,#3f8f7d) 34%,var(--sup2)));
+            border:1.5px solid
+            color-mix(in srgb,var(--c,#3f8f7d) 38%,var(--linha-forte));
+            box-shadow:inset 0 3px 5px
+            color-mix(in srgb,var(--sup) 70%,transparent),
+            inset 0 -8px 14px rgba(94,72,40,.14),
+            0 5px 0 rgba(94,72,40,.10),
+            0 14px 24px rgba(62,44,22,.20)}
+            html[data-tema="escuro"] .card,
+            html[data-tema="escuro"] .edit-card{
+            background:radial-gradient(120% 90% at 18% 0%,
+            rgba(255,255,255,.14),transparent 55%),
+            linear-gradient(150deg,
+            color-mix(in srgb,var(--c,#3f8f7d) 16%,var(--sup)),
+            color-mix(in srgb,var(--c,#3f8f7d) 26%,var(--sup2)));
+            box-shadow:inset 0 3px 5px rgba(255,255,255,.10),
+            inset 0 -8px 14px rgba(0,0,0,.28),
+            0 5px 0 rgba(0,0,0,.22),0 14px 24px rgba(0,0,0,.35)}
+            .grid .card:nth-child(3n+1) .ic,
+            .grid .edit-card:nth-child(3n+1) .ic{
+            background:color-mix(in srgb,#7fc4ae 34%,var(--concha))}
+            .grid .card:nth-child(3n+2) .ic,
+            .grid .edit-card:nth-child(3n+2) .ic{
+            background:color-mix(in srgb,#e0a458 34%,var(--concha))}
+            .grid .card:nth-child(3n) .ic,
+            .grid .edit-card:nth-child(3n) .ic{
+            background:color-mix(in srgb,#e58a6e 34%,var(--concha))}
+            html[data-tema="escuro"] .grid .card:nth-child(3n+1) .ic,
+            html[data-tema="escuro"] .grid .edit-card:nth-child(3n+1) .ic{
+            background:color-mix(in srgb,#35705f 45%,var(--concha))}
+            html[data-tema="escuro"] .grid .card:nth-child(3n+2) .ic,
+            html[data-tema="escuro"] .grid .edit-card:nth-child(3n+2) .ic{
+            background:color-mix(in srgb,#8a5a1d 45%,var(--concha))}
+            html[data-tema="escuro"] .grid .card:nth-child(3n) .ic,
+            html[data-tema="escuro"] .grid .edit-card:nth-child(3n) .ic{
+            background:color-mix(in srgb,#9c4a32 45%,var(--concha))}
+            .card .ic,.edit-card .ic{
+            width:${g.icone}px;height:${g.icone}px}
+            .card svg,.edit-card svg{
+            width:${iconeSvg}px;height:${iconeSvg}px}
+            .card img,.edit-card img{
+            width:${iconeImg}px;height:${iconeImg}px}
+            .card .nm,.edit-card .nm{font-size:${fonte}px;
+            padding-top:8px}
+            .tam-2x2 .ic{width:${iconeGrande}px;
+            height:${iconeGrande}px}
+            .tam-2x2 svg{width:${(iconeSvg * 1.4f).roundToInt()}px;
+            height:${(iconeSvg * 1.4f).roundToInt()}px}
+            .tam-2x2 img{width:${(iconeImg * 1.4f).roundToInt()}px;
+            height:${(iconeImg * 1.4f).roundToInt()}px}
+            #toast{top:${g.alturaLogo + 44}px;bottom:auto;
+            transform:translate(-50%,-18px)}
+            #toast.mostra{transform:translate(-50%,0)}
+            .vazio{margin-top:4vh}
+            #editor,#form{scroll-margin-top:${g.alturaLogo + 52}px}
+        """.trimIndent()
+        val script = """
+            (function(){
+            try{
+            window.__omn9Cols=${g.colunas};
+            var estilo=document.getElementById('omn9-android-ajustes');
+            if(!estilo){estilo=document.createElement('style');
+            estilo.id='omn9-android-ajustes';
+            document.head.appendChild(estilo);}
+            estilo.textContent=${JSONObject.quote(css)};
+            try{if(typeof colunasTela==='function'&&
+            !window.__omn9ColunasAdaptada){
+            window.__omn9ColunasAdaptada=true;
+            colunasTela=function(){return window.__omn9Cols||6;};}}
+            catch(e){}
+            var mudou=window.__omn9ColsAplicadas!==window.__omn9Cols;
+            window.__omn9ColsAplicadas=window.__omn9Cols;
+            try{if(typeof aplicarColunas==='function')aplicarColunas();}
+            catch(e){}
+            if(mudou){
+            try{if(typeof desenhar==='function')desenhar();}catch(e){}
+            try{var ed=document.getElementById('editor');
+            if(ed&&!ed.hidden&&typeof desenharEditor==='function'&&
+            (typeof fluxo==='undefined'||!fluxo))desenharEditor();}
+            catch(e){}}
+            try{if(typeof aplicarTema==='function')
+            aplicarTema(modoTema());}catch(e){}
+            function garantirSair(){
+            try{
+            var caixa=document.querySelector('#form .ed');
+            if(!caixa)return;
+            var titulo=caixa.querySelector('.passos h3');
+            if(!titulo||titulo.textContent.trim()!=='Configurações')
+            return;
+            if(document.getElementById('omn9-sair-config'))return;
+            var h=document.createElement('h3');
+            h.className='grupo-titulo';h.textContent='Este aparelho';
+            var lista=document.createElement('div');
+            lista.className='menu-secoes';
+            var b=document.createElement('button');
+            b.className='secao-linha glass';b.id='omn9-sair-config';
+            b.setAttribute('aria-label','Sair e trocar de PC');
+            var ic=document.createElement('span');ic.className='ic';
+            try{ic.innerHTML=ICONES.logout;}
+            catch(e){ic.textContent='↩';}
+            var grow=document.createElement('span');
+            grow.className='grow';
+            var forte=document.createElement('b');
+            forte.textContent='Sair';
+            var pequeno=document.createElement('small');
+            pequeno.textContent='Voltar à tela de conexão para '+
+            'trocar de PC. O pareamento continua guardado.';
+            grow.appendChild(forte);grow.appendChild(pequeno);
+            var seta=document.createElement('span');
+            seta.className='seta';seta.textContent='›';
+            b.appendChild(ic);b.appendChild(grow);
+            b.appendChild(seta);
+            b.addEventListener('click',function(){
+            try{Omn9Android.sair();}catch(e){}});
+            lista.appendChild(b);
+            caixa.appendChild(h);caixa.appendChild(lista);
+            }catch(e){}}
+            if(!window.__omn9ObservadorSair){
+            var alvo=document.getElementById('editor')||document.body;
+            window.__omn9ObservadorSair=new MutationObserver(
+            function(){garantirSair();});
+            window.__omn9ObservadorSair.observe(alvo,
+            {childList:true,subtree:true});}
+            garantirSair();
+            return document.querySelector('header')?
+            'ok':'sem-painel';
+            }catch(e){return 'erro';}
+            })()
+        """.trimIndent()
+        web.evaluateJavascript(script) { resultado ->
+            if (!mostrandoPainel) return@evaluateJavascript
+            // Sem painel reconhecido, o "Sair" nativo de reserva
+            // aparece no topo (nunca abaixo dos atalhos).
+            btnSair.visibility =
+                if (resultado == "\"ok\"") View.GONE else View.VISIBLE
+        }
     }
 
     /** Diálogo na mesma identidade: seixo de cartão, título serifado
@@ -2055,10 +2421,30 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         aplicarMareSeMudou()
+        agendarViradaDaMare()
         val ultima = prefs.getLong("ultimaVerificacaoAtualizacao", 0)
         if (System.currentTimeMillis() - ultima > 6 * 60 * 60 * 1000L) {
             verificarAtualizacao(manual = false)
         }
+    }
+
+    /** Girar o aparelho nao recria a tela (configChanges): a grade
+     *  do painel e as margens das telas nativas sao recalculadas
+     *  para a nova proporcao, sem perder pareamento nem posicao. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        aplicarMareSeMudou()
+        agendarViradaDaMare()
+        if (::colunaConexao.isInitialized) {
+            colunaConexao.setPadding(dp(margemLateral()), dp(38),
+                dp(margemLateral()), dp(52))
+        }
+        if (::colunaAguardando.isInitialized) {
+            colunaAguardando.setPadding(dp(margemLateral()), dp(38),
+                dp(margemLateral()), dp(52))
+        }
+        if (mostrandoPainel) injetarAjustesPainel()
+        telaCheia()
     }
 
     override fun onDestroy() {
@@ -2096,12 +2482,16 @@ class MainActivity : Activity() {
                 VibrationEffect.DEFAULT_AMPLITUDE))
         }
 
+        /** "Sair" das Configuracoes do painel: volta para a tela
+         *  de conexao para trocar de PC, pareamento guardado. */
+        @JavascriptInterface
+        fun sair() {
+            activity.runOnUiThread { activity.sairDoPainel() }
+        }
+
         @JavascriptInterface
         fun redescobrir() {
-            activity.runOnUiThread {
-                activity.mostrarConexao(null)
-                activity.buscarNaRede()
-            }
+            activity.runOnUiThread { activity.sairDoPainel() }
         }
 
         @JavascriptInterface
