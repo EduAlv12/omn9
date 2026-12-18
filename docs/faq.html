@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-mare="tarde">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,202 +10,401 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAADAFBMVEX55tEoWlk6aGWxt6j/8NrJxrVOeHQAAAD66NP////s28YxYF1ujIWWpJj3xqr/9+D65tL66NMdUlIWTEz0tpdFa2difnhohX2uppX77NZzkYn61LtQgn9biISHnJGlr6G9wLDsvKD/wJ7SrZTfuJ/Y0b8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACM7IcZAAABAHRSTlP+////////ALkB////////GlX/////////3f///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUVnspgAAASJJREFUeNqFU9lywyAMBCSBLcDxGTv30fb/f7FympnO2BDvk4dd1pJYKVc61xQqgaJxQqrS1QWqJLCoXanK+rBTGewOtQiKLC+KolQNqg/ARq3qo1sE+q90SYM1AhsoYxm0n3kBJPljq3Xb+cHay/me4GHmjdxlOJ4vib/sO609I+xHYAgBeMGzF4OITDB09ka0smAtmE+Rzfy1ntAgNQD+dWP0ug+MUsNe4VuQaIPtrAAAnsfFiT4fwehWWyIxCKlBnfp+mr4qZUWQGXb1fFYqCn/9EALyRtsPGSBjvK3yEXnx36esIEqDoc8a0OiNnZI8ojzy6L2Nj37lTyTTu47GD0eoqsX1Vyp/YIrxlVXmJf2OPQrSsd9cnO3V21rerfX/BT/mDQaNaKW/AAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
-/* Omn9 — identidade "Maré baixa" (v1.5)
-   Areia quente clara, tinta marrom, verde-água profundo, coral suave,
-   âmbar e vidro do mar. Teclas como pedras lisas: contornos orgânicos
-   levemente diferentes, brilho de água por cima e sombra macia. */
+/* Omn9 — identidade "Maré baixa" + "marés do dia" (v1.6)
+   O site é uma paisagem viva: céu, sol/lua em arco, mar que sobe e desce,
+   espuma, reflexo na areia e paleta acompanham a hora local do visitante
+   (data-mare no <html>, posto pelo script.js):
+     madrugada 0–5 · manhã 5–12 · tarde 12–17 (padrão sem JS)
+     entardecer 17–20 · noite 20–24
+   O conteúdo flutua em folhas de areia/concha sobre a paisagem, para a
+   leitura ficar boa em qualquer luz. Só transform/opacity animados,
+   sem backdrop-filter; prefers-reduced-motion desliga o movimento. */
+
+/* Variáveis registradas: é o que permite a paleta inteira transicionar
+   suavemente quando a faixa do dia vira (sem suporte, troca de uma vez). */
+@property --ceu-1{syntax:"<color>";inherits:true;initial-value:#9fd0bd}
+@property --ceu-2{syntax:"<color>";inherits:true;initial-value:#f3e7d3}
+@property --ceu-3{syntax:"<color>";inherits:true;initial-value:#f7d9a8}
+@property --brilho-ceu{syntax:"<color>";inherits:true;initial-value:rgba(247,196,106,.55)}
+@property --mar-1{syntax:"<color>";inherits:true;initial-value:#3f8f7d}
+@property --mar-2{syntax:"<color>";inherits:true;initial-value:#256354}
+@property --areia-cena{syntax:"<color>";inherits:true;initial-value:#e8d2a8}
+@property --areia-cena-2{syntax:"<color>";inherits:true;initial-value:#d9ba82}
+@property --painel{syntax:"<color>";inherits:true;initial-value:#fffaf0}
+@property --painel-2{syntax:"<color>";inherits:true;initial-value:#f6ead2}
+@property --tinta{syntax:"<color>";inherits:true;initial-value:#3d2f24}
+@property --tinta-suave{syntax:"<color>";inherits:true;initial-value:#5f4c3a}
+@property --topo{syntax:"<color>";inherits:true;initial-value:#f9f1de}
+@property --link{syntax:"<color>";inherits:true;initial-value:#1f5747}
+@property --quente{syntax:"<color>";inherits:true;initial-value:#a84a2c}
+@property --ambar-texto{syntax:"<color>";inherits:true;initial-value:#7d5518}
+@property --chamada-1{syntax:"<color>";inherits:true;initial-value:#234f43}
+@property --chamada-2{syntax:"<color>";inherits:true;initial-value:#2f6f5e}
+@property --previa-1{syntax:"<color>";inherits:true;initial-value:#f8efdb}
+@property --previa-2{syntax:"<color>";inherits:true;initial-value:#e8d5b2}
+@property --sol-cor{syntax:"<color>";inherits:true;initial-value:#f2b04e}
+@property --reflexo{syntax:"<color>";inherits:true;initial-value:rgba(242,176,78,.45)}
+@property --estrelas{syntax:"<number>";inherits:true;initial-value:0}
+@property --sol-op{syntax:"<number>";inherits:true;initial-value:1}
+@property --lua-op{syntax:"<number>";inherits:true;initial-value:0}
+@property --reflexo-op{syntax:"<number>";inherits:true;initial-value:.8}
+@property --nivel-mare{syntax:"<number>";inherits:true;initial-value:.5}
+@property --astro-x{syntax:"<percentage>";inherits:true;initial-value:62%}
+@property --astro-y{syntax:"<percentage>";inherits:true;initial-value:16%}
+
 :root{
-  --areia:#f3e7d3;
-  --areia-clara:#f9f1de;
-  --areia-molhada:#e7d3ae;
-  --concha:#fffaf0;
-  --tinta:#3d2f24;
-  --tinta-suave:#655444;
-  --mar:#2f6f5e;
-  --mar-profundo:#234f43;
-  --mar-claro:#7fc4ae;
-  --vidro:#bfe0d2;
-  --coral:#e58a6e;
-  --coral-escuro:#b3502f;
-  --ambar:#e0a458;
-  --ambar-escuro:#8a5f1d;
+  /* Maré da tarde (12–17) — também o padrão sem JavaScript */
+  --ceu-1:#9fd0bd; --ceu-2:#f3e7d3; --ceu-3:#f7d9a8;
+  --brilho-ceu:rgba(247,196,106,.55);
+  --mar-1:#3f8f7d; --mar-2:#256354;
+  --areia-cena:#e8d2a8; --areia-cena-2:#d9ba82;
+  --painel:#fffaf0; --painel-2:#f6ead2;
+  --tinta:#3d2f24; --tinta-suave:#5f4c3a;
+  --topo:#f9f1de; --link:#1f5747; --quente:#a84a2c; --ambar-texto:#7d5518;
+  --chamada-1:#234f43; --chamada-2:#2f6f5e;
+  --previa-1:#f8efdb; --previa-2:#e8d5b2;
+  --sol-cor:#f2b04e; --reflexo:rgba(242,176,78,.45);
+  --estrelas:0; --sol-op:1; --lua-op:0; --reflexo-op:.8;
+  --nivel-mare:.5; --astro-x:62%; --astro-y:16%;
   --linha:rgba(61,47,36,.16);
-  --sombra:0 18px 40px rgba(94,72,40,.18);
-  --sombra-pedra:inset 0 3px 4px rgba(255,255,255,.65),
-                 inset 0 -6px 10px rgba(94,72,40,.12),
-                 0 10px 18px rgba(94,72,40,.16);
-  --largura:1040px;
-  --respiro:clamp(3rem,7vw,4.6rem);
+  --sombra:0 24px 50px rgba(62,44,22,.22);
+  --largura:1120px;
+  transition:
+    --ceu-1 1.8s ease,--ceu-2 1.8s ease,--ceu-3 1.8s ease,
+    --brilho-ceu 1.8s ease,--mar-1 1.8s ease,--mar-2 1.8s ease,
+    --areia-cena 1.8s ease,--areia-cena-2 1.8s ease,
+    --painel 1.8s ease,--painel-2 1.8s ease,
+    --tinta 1.8s ease,--tinta-suave 1.8s ease,--topo 1.8s ease,
+    --link 1.8s ease,--quente 1.8s ease,--ambar-texto 1.8s ease,
+    --chamada-1 1.8s ease,--chamada-2 1.8s ease,
+    --previa-1 1.8s ease,--previa-2 1.8s ease,
+    --sol-cor 1.8s ease,--reflexo 1.8s ease,
+    --estrelas 1.8s ease,--sol-op 1.8s ease,--lua-op 1.8s ease,
+    --reflexo-op 1.8s ease,--nivel-mare 1.8s ease,
+    --astro-x 1.4s ease,--astro-y 1.4s ease;
 }
+/* Madrugada (0–5): céu fundo, lua alta, mar quase preto-esverdeado */
+:root[data-mare="madrugada"]{
+  --ceu-1:#0d1a26; --ceu-2:#1a2f3d; --ceu-3:#33565a;
+  --brilho-ceu:rgba(160,200,195,.20);
+  --mar-1:#173f47; --mar-2:#0f2c36;
+  --areia-cena:#41342a; --areia-cena-2:#2f261e;
+  --painel:#1f2e36; --painel-2:#273943;
+  --tinta:#eee3cf; --tinta-suave:#c9bba2;
+  --topo:#16242f; --link:#9fd8c2; --quente:#f0a58a; --ambar-texto:#eec27f;
+  --chamada-1:#102e33; --chamada-2:#173f47;
+  --previa-1:#2a3d42; --previa-2:#1d2f33;
+  --reflexo:rgba(180,215,205,.30);
+  --estrelas:.9; --sol-op:0; --lua-op:1; --reflexo-op:.55;
+  --linha:rgba(238,227,207,.18);
+  --sombra:0 24px 50px rgba(0,0,0,.45);
+}
+/* Manhã (5–12): luz fresca, céu de vidro do mar e pêssego */
+:root[data-mare="manha"]{
+  --ceu-1:#bfe3d4; --ceu-2:#fdf0d8; --ceu-3:#ffd9ae;
+  --brilho-ceu:rgba(255,205,140,.60);
+  --mar-1:#57a68d; --mar-2:#2f7a66;
+  --areia-cena:#f0dcb4; --areia-cena-2:#e2c48e;
+  --painel:#fffcf4; --painel-2:#f9efdb;
+  --topo:#fdf3df;
+  --sol-cor:#f7c46a; --reflexo:rgba(247,196,106,.40);
+  --reflexo-op:.7;
+}
+/* Entardecer (17–20): violeta, coral e âmbar; sol baixo e grande */
+:root[data-mare="entardecer"]{
+  --ceu-1:#7d7fa8; --ceu-2:#e58a6e; --ceu-3:#f7b267;
+  --brilho-ceu:rgba(255,154,82,.65);
+  --mar-1:#2e6b6b; --mar-2:#1f4a52;
+  --areia-cena:#d9a877; --areia-cena-2:#b97f52;
+  --painel:#fff3e2; --painel-2:#fbe3c8;
+  --tinta:#402a1e; --tinta-suave:#6b4630;
+  --topo:#fbe8d2; --link:#17594c; --quente:#9c3f20; --ambar-texto:#7a4d10;
+  --chamada-1:#1d4a52; --chamada-2:#2e6b6b;
+  --previa-1:#fbe3c8; --previa-2:#eec39a;
+  --sol-cor:#ff9a52; --reflexo:rgba(255,140,90,.55);
+  --reflexo-op:1;
+  --sombra:0 24px 50px rgba(94,44,30,.30);
+}
+/* Noite (20–24): maré baixa sob a lua, painéis de verde-água escuro */
+:root[data-mare="noite"]{
+  --ceu-1:#0f2230; --ceu-2:#1b3542; --ceu-3:#2c4f4c;
+  --brilho-ceu:rgba(170,210,200,.22);
+  --mar-1:#1d4a4e; --mar-2:#12333d;
+  --areia-cena:#4a3b2c; --areia-cena-2:#382c20;
+  --painel:#26343a; --painel-2:#2f4046;
+  --tinta:#f3e7d3; --tinta-suave:#d3c4ab;
+  --topo:#1b2b33; --link:#9fd8c2; --quente:#f0a58a; --ambar-texto:#eec27f;
+  --chamada-1:#14343a; --chamada-2:#1d4a4e;
+  --previa-1:#31454a; --previa-2:#22363c;
+  --reflexo:rgba(190,220,210,.32);
+  --estrelas:1; --sol-op:0; --lua-op:1; --reflexo-op:.6;
+  --linha:rgba(243,231,211,.18);
+  --sombra:0 24px 50px rgba(0,0,0,.45);
+}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;
-  background:
-    radial-gradient(1100px 520px at 85% -10%, rgba(224,164,88,.35), transparent 60%),
-    radial-gradient(900px 600px at -10% 30%, rgba(127,196,174,.35), transparent 60%),
-    linear-gradient(180deg,#f7ecd8 0%, var(--areia) 45%, #ecdcc0 100%);
-  background-color:var(--areia);
-  color:var(--tinta);
+  margin:0;color:var(--tinta);
+  background:var(--ceu-2);
   font-family:"Segoe UI Rounded","Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:16.5px;
-  line-height:1.55;
+  font-size:16.5px;line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
 img{max-width:100%;height:auto}
-a{color:var(--mar-profundo);text-decoration-color:var(--coral);text-underline-offset:3px}
-a:hover{color:var(--coral-escuro)}
-:focus-visible{outline:3px solid var(--mar);outline-offset:3px;border-radius:8px}
+a{color:var(--link);text-decoration-color:var(--quente);text-underline-offset:3px}
+a:hover{color:var(--quente)}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:8px}
 .pular{
-  position:absolute;left:-9999px;top:0;z-index:20;
-  background:var(--concha);color:var(--tinta);
+  position:absolute;left:-9999px;top:0;z-index:30;
+  background:var(--painel);color:var(--tinta);
   padding:.7rem 1rem;border-radius:0 0 14px 0;
 }
 .pular:focus{left:0}
 
-/* Logo Maré baixa (tinta marrom, 9-onda verde-água, onda coral)
-   sobre fundo transparente: vai direto sobre a areia. */
+/* ---------- A paisagem viva (fixa, atrás de tudo) ---------- */
+.paisagem{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  --agua:calc(6vh + var(--nivel-mare)*7vh); /* linha d'água: sobe e desce */
+  background:linear-gradient(180deg,var(--ceu-1) 0%,var(--ceu-2) 52%,var(--ceu-3) 70%,var(--mar-1) 71%,var(--mar-2) 100%);
+}
+.ceu{
+  position:absolute;inset:0;
+  background:radial-gradient(62vmax 62vmax at var(--astro-x) var(--astro-y),var(--brilho-ceu),transparent 62%);
+}
+.estrelas{
+  position:absolute;inset:0 0 34% 0;opacity:var(--estrelas);
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 28% 9%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.8px 1.8px at 43% 30%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 58% 14%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 71% 26%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 84% 10%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 93% 34%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 6% 44%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.3px 1.3px at 36% 48%,#fdf6e7 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 66% 44%,#fdf6e7 50%,transparent 51%);
+}
+.astro{
+  position:absolute;left:var(--astro-x);top:var(--astro-y);
+  translate:-50% -50%;border-radius:50%;
+}
+.astro-sol{
+  width:96px;height:96px;opacity:var(--sol-op);
+  background:radial-gradient(circle at 42% 40%,#fff3d6 0%,var(--sol-cor) 58%,transparent 72%);
+  box-shadow:0 0 70px 26px var(--brilho-ceu);
+}
+.astro-lua{
+  width:58px;height:58px;opacity:var(--lua-op);
+  /* crescente: um círculo transparente cuja sombra é a lua */
+  box-shadow:17px 5px 0 0 #f3e7d3;
+  rotate:-18deg;
+}
+.mar{
+  position:absolute;left:0;right:0;bottom:var(--agua);height:27vh;
+  background:linear-gradient(180deg,var(--mar-1),var(--mar-2));
+}
+.mar::before{ /* crista ondulada do mar, deslizando devagar */
+  content:"";position:absolute;left:-80px;right:-80px;top:-19px;height:20px;
+  background-image:radial-gradient(circle at 20px 21px,var(--mar-1) 19px,transparent 20px);
+  background-size:44px 20px;background-repeat:repeat-x;
+  animation:onda 9s ease-in-out infinite alternate;
+}
+.mar::after{ /* brilho do astro tremulando na água */
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(178deg,transparent 0 13px,var(--reflexo) 13px 15px,transparent 15px 30px);
+  opacity:calc(var(--reflexo-op)*.35);
+  -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--astro-x) - 130px),#000 var(--astro-x),transparent calc(var(--astro-x) + 130px));
+          mask-image:linear-gradient(90deg,transparent calc(var(--astro-x) - 130px),#000 var(--astro-x),transparent calc(var(--astro-x) + 130px));
+}
+.areia-cena{
+  position:absolute;left:0;right:0;bottom:0;
+  height:calc(var(--agua) + 1.6vh);
+  background:linear-gradient(180deg,var(--areia-cena),var(--areia-cena-2));
+  border-radius:50% 50% 0 0/2.2vh 2.2vh 0 0;
+}
+.espuma{ /* linha de espuma onde a maré encontra a areia */
+  position:absolute;left:-80px;right:-80px;
+  bottom:calc(var(--agua) + .7vh);height:13px;opacity:.85;
+  background-image:radial-gradient(circle at 16px 14px,rgba(255,250,240,.9) 12px,transparent 13px);
+  background-size:38px 13px;background-repeat:repeat-x;
+  animation:onda 13s ease-in-out infinite alternate-reverse;
+}
+.reflexo{ /* coluna de luz do astro sobre o mar e a areia molhada */
+  position:absolute;top:var(--astro-y);bottom:0;left:var(--astro-x);
+  width:190px;translate:-50% 0;opacity:var(--reflexo-op);
+  background:linear-gradient(180deg,transparent 18%,var(--reflexo) 62%,transparent 98%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 50%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 50%,transparent);
+}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(44px)}}
 
-/* Topo */
+/* ---------- Topo ---------- */
 .topo{
   position:sticky;top:0;z-index:10;
-  display:flex;align-items:center;gap:1.4rem;
-  padding:.6rem clamp(1rem,4vw,2.4rem);
-  background:rgba(249,241,222,.96);
+  display:flex;align-items:center;gap:1.1rem;
+  padding:.55rem clamp(1rem,4vw,2.2rem);
+  background:color-mix(in srgb,var(--topo) 96%,transparent);
   border-bottom:1px solid var(--linha);
 }
-.marca{display:flex;align-items:center}
-.marca img{width:118px}
-.menu{display:flex;gap:1.5rem;margin-left:auto}
+.marca{display:flex;align-items:center;flex:none}
+/* A logo (tinta marrom) mora sempre numa concha clara: legível em toda maré */
+.marca img,.rodape img,.previa-topo img{
+  background:#f9f1de;border-radius:16px 20px 14px 22px;
+  padding:5px 10px;box-shadow:0 4px 12px rgba(62,44,22,.16);
+}
+.marca img{width:124px}
+.menu{display:flex;gap:1.45rem;margin-left:auto}
 .menu a{
-  position:relative;padding:.35rem 0;
+  position:relative;padding:.35rem 0;white-space:nowrap;
   color:var(--tinta-suave);text-decoration:none;font-weight:600;font-size:.95rem;
   transition:color .18s ease;
 }
 .menu a::after{
-  content:"";position:absolute;left:0;right:100%;bottom:0;height:3px;
-  border-radius:3px;background:linear-gradient(90deg,var(--mar-claro),var(--coral));
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--mar-1),var(--quente));
   transition:right .22s ease;
 }
 .menu a:hover{color:var(--tinta)}
 .menu a:hover::after,.menu a.ativo::after{right:0}
 .menu a.ativo{color:var(--tinta)}
-.topo .botao{margin-left:.4rem}
+.mare-atual{ /* marcação discreta da maré atual, com o relógio local */
+  flex:none;margin:0;padding:.3rem .75rem;
+  display:inline-flex;align-items:center;gap:.45rem;
+  font-size:.8rem;font-weight:700;color:var(--tinta-suave);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  border:1px solid var(--linha);border-radius:999px 999px 999px 8px;
+  background:color-mix(in srgb,var(--painel) 82%,transparent);
+}
+.mare-atual::before{
+  content:"";width:9px;height:9px;border-radius:50%;flex:none;
+  background:var(--sol-cor);box-shadow:0 0 0 3px var(--brilho-ceu);
+}
+:root[data-mare="noite"] .mare-atual::before,
+:root[data-mare="madrugada"] .mare-atual::before{background:#f3e7d3}
 
-/* Botões: pedras grandes, uma de mar e uma de concha */
+/* Botões: pedras grandes, uma de mar e uma de coral */
 .botao{
   display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
   padding:.85rem 1.5rem;border-radius:26px 30px 24px 32px;
-  background:linear-gradient(140deg,var(--mar-profundo),var(--mar));
-  color:#fdf6e7;
-  font-weight:800;text-decoration:none;font-size:1rem;
+  background:linear-gradient(140deg,var(--chamada-1),var(--chamada-2));
+  color:#fdf6e7;font-weight:800;text-decoration:none;font-size:1rem;
   border:1px solid transparent;
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.35),0 12px 24px rgba(47,111,94,.30);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.30),0 12px 24px rgba(23,63,71,.32);
   transition:transform .3s cubic-bezier(.34,1.4,.5,1);
 }
 .botao svg{width:20px;height:20px;fill:currentColor;flex:none}
 .botao:hover{transform:translateY(-2px);color:#fdf6e7}
 .botao:active{transform:translateY(1px) scale(.98)}
 .botao-secundario{
-  background:linear-gradient(150deg,#f6cdbb,#eda184);
-  color:#5c2c18;
+  background:linear-gradient(150deg,#f6cdbb,#eda184);color:#5c2c18;
   border-radius:30px 24px 32px 26px;
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 12px 24px rgba(180,100,60,.28);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 12px 24px rgba(150,80,45,.30);
 }
 .botao-secundario:hover{color:#5c2c18}
-.botao-pequeno{padding:.5rem 1.05rem;font-size:.92rem;border-radius:999px 999px 999px 8px}
+.botao-pequeno{padding:.5rem 1.05rem;font-size:.92rem;border-radius:999px 999px 999px 8px;flex:none}
 
-/* Onda divisora (mar + âmbar), como na proposta Maré baixa */
-.hero::after,.pagina-topo::after{
-  content:"";display:block;height:34px;max-width:880px;margin:2.6rem auto 0;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 34' preserveAspectRatio='none'%3E%3Cpath d='M0 18 Q 90 4 180 18 T 360 18 T 540 18 T 720 18 T 900 18 T 1080 18' fill='none' stroke='%237fc4ae' stroke-width='3' stroke-linecap='round' opacity='.75'/%3E%3Cpath d='M0 27 Q 90 15 180 27 T 360 27 T 540 27 T 720 27 T 900 27 T 1080 27' fill='none' stroke='%23e0a458' stroke-width='3' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+/* ---------- Folhas de areia sobre a paisagem ---------- */
+main{display:block;position:relative}
+.hero,.pagina-topo,.secao,.rodape{
+  max-width:var(--largura);margin-left:auto;margin-right:auto;
 }
-
-/* Hero */
-.hero{
-  max-width:var(--largura);margin:0 auto;
-  padding:clamp(3rem,8vw,5.2rem) 1.25rem 1rem;
-  text-align:center;
+.secao,.rodape{
+  background:linear-gradient(165deg,var(--painel),var(--painel-2));
+  border:1px solid var(--linha);
+  border-radius:40px 48px 36px 52px;
+  box-shadow:var(--sombra);
+  padding:clamp(1.7rem,4.5vw,2.9rem);
+  margin-top:2.4rem;margin-bottom:0;
+  width:calc(100% - 2rem);
 }
-.hero-logo{width:min(380px,82vw)}
-.hero h1{
-  margin:1.6rem auto .7rem;max-width:16ch;
-  font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.08;letter-spacing:-.02em;font-weight:800;
-}
-.hero h1 em{font-style:normal;color:var(--mar)}
-.hero h1 .quente{color:var(--coral-escuro)}
-.hero-frase{margin:0 auto;max-width:56ch;color:var(--tinta-suave);font-size:clamp(1.02rem,2.6vw,1.18rem)}
-.hero-botoes{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:1.9rem}
-.hero-botoes .botao{min-width:230px}
-.nota{margin:1.1rem auto 0;max-width:62ch;color:var(--tinta-suave);font-size:.92rem}
-.nota-suave{opacity:.9}
-.selo-versao{
-  display:inline-block;margin:1.2rem 0 0;padding:.35rem 1rem;
-  background:rgba(255,250,240,.8);border:1px solid var(--linha);
-  border-radius:999px 999px 999px 8px;
-  font-size:.85rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--mar-profundo);
-}
-.selo-versao b{color:var(--coral-escuro)}
-
-/* Seções */
-main{display:block}
-.secao{max-width:var(--largura);margin:0 auto;padding:var(--respiro) 1.25rem 0}
-.secao:last-of-type{padding-bottom:var(--respiro)}
+.secao:nth-of-type(even){border-radius:48px 38px 52px 36px}
 .secao h2{font-size:clamp(1.55rem,4.4vw,2.1rem);margin:0 0 .55rem;letter-spacing:-.01em;line-height:1.15}
-.secao h2::before{
-  content:"";display:block;width:34px;height:16px;margin-bottom:.7rem;
+.secao h2::before{ /* pedrinha de vidro do mar marcando a seção */
+  content:"";display:block;width:36px;height:17px;margin-bottom:.75rem;
   border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
-  background:linear-gradient(120deg,var(--mar),var(--mar-claro));
-  box-shadow:0 4px 10px rgba(63,143,125,.35);
+  background:linear-gradient(120deg,var(--mar-1),var(--sol-cor));
+  box-shadow:0 4px 10px rgba(62,44,22,.25);
 }
 .secao-frase{color:var(--tinta-suave);margin:0 0 2rem;max-width:62ch}
-
-/* Passos */
-.passos{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:1fr}
-.passos li{
-  background:rgba(255,250,240,.78);border:1px solid var(--linha);
-  border-radius:22px 26px 20px 28px;padding:1.4rem;
+.saudacao{
+  margin:0 0 1rem;font-weight:700;color:var(--ambar-texto);
+  display:flex;align-items:center;gap:.6rem;
 }
-.passo-numero{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:38px;height:38px;border-radius:58% 42% 55% 45%/48% 55% 45% 52%;
-  background:linear-gradient(145deg,var(--ambar),var(--coral));
-  color:#4a2c14;font-weight:800;font-size:1.05rem;
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 6px 14px rgba(180,110,60,.30);
+.saudacao::before{
+  content:"";flex:none;width:26px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--mar-1),var(--quente));
 }
-.passos h3{margin:.9rem 0 .35rem;font-size:1.12rem}
-.passos p{margin:0;color:var(--tinta-suave)}
 
-/* Prévia do painel: pedras lisas sobre areia molhada */
-.previa-secao{text-align:left}
+/* Hero dividido: folha de texto à esquerda, painel-pedra à direita */
+.hero{
+  width:calc(100% - 2rem);
+  display:grid;gap:2rem;align-items:center;
+  padding:clamp(2.2rem,6vw,3.6rem) 0 .4rem;
+}
+.hero-texto{
+  background:linear-gradient(165deg,var(--painel),var(--painel-2));
+  border:1px solid var(--linha);box-shadow:var(--sombra);
+  border-radius:44px 52px 40px 56px;
+  padding:clamp(1.7rem,4vw,2.7rem);
+  rotate:-.5deg;
+}
+.hero-logo{
+  width:min(300px,72vw);background:#f9f1de;
+  border-radius:24px 30px 22px 34px;padding:10px 16px;
+  box-shadow:0 6px 16px rgba(62,44,22,.16);
+}
+.selo-versao{
+  display:inline-block;margin:1.15rem 0 0;padding:.32rem .95rem;
+  border:1px solid var(--linha);border-radius:999px 999px 999px 8px;
+  background:color-mix(in srgb,var(--painel) 70%,transparent);
+  font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--link);
+}
+.selo-versao b{color:var(--quente)}
+.hero h1{
+  margin:1.1rem 0 .7rem;max-width:15ch;
+  font-size:clamp(2.15rem,6vw,3.5rem);line-height:1.07;letter-spacing:-.02em;font-weight:800;
+}
+.hero h1 em{font-style:normal;color:var(--link)}
+.hero h1 .quente{color:var(--quente)}
+.hero-frase{margin:0;max-width:52ch;color:var(--tinta-suave);font-size:clamp(1.02rem,2.6vw,1.16rem)}
+.hero-botoes{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+.nota{margin:1.05rem 0 0;max-width:60ch;color:var(--tinta-suave);font-size:.92rem}
+.nota-suave{opacity:.92}
+.chamada .hero-botoes,.chamada .nota{justify-content:center}
+.chamada .nota{margin-left:auto;margin-right:auto}
+
+/* Prévia do painel: pedras lisas sobre areia molhada (claras em toda maré) */
 .previa{
-  margin:0 auto;max-width:760px;padding:1.4rem;
+  rotate:1.1deg;padding:1.35rem;
   background:
-    radial-gradient(520px 260px at 95% -10%, rgba(224,164,88,.45), transparent 60%),
-    radial-gradient(460px 340px at -5% 85%, rgba(127,196,174,.45), transparent 62%),
-    linear-gradient(180deg,#f8efdb,#f0e0c4 70%,#e8d5b2);
-  border:1px solid var(--linha);border-radius:34px 40px 32px 44px;
+    radial-gradient(480px 240px at 95% -10%,var(--brilho-ceu),transparent 62%),
+    linear-gradient(180deg,var(--previa-1),var(--previa-2));
+  border:1px solid var(--linha);border-radius:36px 44px 34px 48px;
   box-shadow:var(--sombra);
 }
-.previa-topo{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
-.previa-topo img{width:132px}
+.previa-topo{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.05rem}
+.previa-topo img{width:138px}
 .previa-status{
   display:inline-flex;align-items:center;gap:.45rem;
   color:var(--tinta-suave);font-size:.86rem;font-weight:700;
   border:1px solid var(--linha);border-radius:999px;padding:.32rem .8rem;
-  background:rgba(255,250,240,.75);
+  background:color-mix(in srgb,var(--painel) 82%,transparent);
 }
-.ponto{width:9px;height:9px;border-radius:50%;background:var(--mar);box-shadow:0 0 0 4px rgba(63,143,125,.18)}
-.previa-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--mar-1);box-shadow:0 0 0 4px var(--brilho-ceu)}
+.previa-titulo{margin:0 0 .35rem;font-size:clamp(1.3rem,3.6vw,1.65rem);letter-spacing:-.01em;line-height:1.15}
+.previa-frase{margin:0 0 1.1rem;color:var(--tinta-suave);font-size:.97rem;max-width:52ch}
+.previa-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
 .atalho{
-  --c:var(--mar);
+  --c:#2f6f5e;
   background:linear-gradient(150deg,
-    color-mix(in srgb,var(--c) 16%,#fffaf0),
-    color-mix(in srgb,var(--c) 38%,#f3e7d3));
-  border:0;border-radius:46% 54% 52% 48%/30% 34% 32% 36%;
-  padding:1.05rem .7rem .9rem;text-align:center;
-  box-shadow:var(--sombra-pedra);
+    color-mix(in srgb,var(--c) 15%,#fffaf0),
+    color-mix(in srgb,var(--c) 36%,#f3e7d3));
+  border-radius:46% 54% 52% 48%/30% 34% 32% 36%;
+  padding:1rem .65rem .85rem;text-align:center;
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.65),inset 0 -6px 10px rgba(94,72,40,.12),0 10px 18px rgba(62,44,22,.18);
   transition:transform .35s cubic-bezier(.34,1.4,.5,1);
 }
 .atalho:nth-child(2){border-radius:54% 46% 44% 56%/34% 30% 38% 32%}
@@ -216,119 +415,110 @@ main{display:block}
 .atalho:nth-child(7){border-radius:50% 50% 56% 44%/32% 34% 36% 30%}
 .atalho:nth-child(8){border-radius:58% 42% 46% 54%/36% 30% 34% 36%}
 .atalho:hover{transform:translateY(-3px)}
-.atalho:active{transform:translateY(1px) scale(.98)}
 .atalho.largo{grid-column:span 2}
 .atalho-icone{
   display:inline-flex;align-items:center;justify-content:center;
-  width:52px;height:52px;border-radius:58% 42% 55% 45%/48% 55% 45% 52%;
-  color:var(--c);
-  background:rgba(255,250,240,.65);
+  width:50px;height:50px;border-radius:58% 42% 55% 45%/48% 55% 45% 52%;
+  color:var(--c);background:rgba(255,250,240,.68);
   box-shadow:inset 0 2px 3px rgba(255,255,255,.7);
 }
-.atalho-icone svg{width:28px;height:28px}
-.atalho-nome{display:block;margin-top:.55rem;font-size:.9rem;font-weight:700;color:var(--tinta)}
+.atalho-icone svg{width:27px;height:27px}
+.atalho-nome{display:block;margin-top:.5rem;font-size:.9rem;font-weight:700;color:#3d2f24}
 
-/* Recursos e destaques: conchas sobre a areia */
-.cards,.destaques{display:grid;gap:1.1rem;grid-template-columns:1fr;align-items:stretch}
+/* Cartões-concha */
+.cards,.destaques{display:grid;gap:1.05rem;grid-template-columns:1fr;align-items:stretch}
 .card{
   display:flex;flex-direction:column;height:100%;
-  background:rgba(255,250,240,.78);border:1px solid var(--linha);
-  border-radius:22px 26px 20px 28px;padding:1.35rem;
-  box-shadow:0 10px 22px rgba(94,72,40,.10);
+  background:color-mix(in srgb,var(--painel) 62%,transparent);
+  border:1px solid var(--linha);
+  border-radius:24px 28px 22px 30px;padding:1.35rem;
   transition:transform .3s cubic-bezier(.34,1.4,.5,1);
 }
-.card:nth-child(even){border-radius:26px 20px 28px 22px}
+.card:nth-child(even){border-radius:28px 22px 30px 24px}
 .card:hover{transform:translateY(-3px)}
 .card h3{margin:0 0 .4rem;font-size:1.08rem}
 .card h3::before{
   content:"";display:inline-block;width:14px;height:14px;margin-right:.55rem;
   border-radius:58% 42% 55% 45%/48% 55% 45% 52%;
-  background:linear-gradient(145deg,var(--mar-claro),var(--vidro));
+  background:linear-gradient(145deg,var(--mar-1),var(--sol-cor));
   vertical-align:-2px;
 }
-.card:nth-child(3n+2) h3::before{background:linear-gradient(145deg,var(--ambar),#f6ddae)}
-.card:nth-child(3n) h3::before{background:linear-gradient(145deg,var(--coral),#f6cdbb)}
+.card:nth-child(3n+2) h3::before{background:linear-gradient(145deg,var(--sol-cor),#f6ddae)}
+.card:nth-child(3n) h3::before{background:linear-gradient(145deg,var(--quente),#f6cdbb)}
 .card p{margin:0;color:var(--tinta-suave)}
-.destaque{padding:1.7rem}
+.destaque{padding:1.6rem}
 .destaque h3{font-size:1.18rem}
 .card-link{display:inline-block;margin-top:auto;padding-top:1rem;font-weight:800;text-decoration:none}
 .card-link:hover{text-decoration:underline}
-.cards-grandes{gap:1.2rem}
-.cards-grandes .card{padding:1.7rem}
+.cards-grandes{gap:1.15rem}
+.cards-grandes .card{padding:1.6rem}
 
-/* Downloads */
-.downloads{display:grid;gap:1rem;grid-template-columns:1fr}
-.download{
-  background:rgba(255,250,240,.78);border:1px solid var(--linha);
-  border-radius:26px 30px 24px 32px;padding:1.6rem 1.4rem;
-  box-shadow:0 10px 22px rgba(94,72,40,.10);
-}
-.download-icone{width:64px;height:64px;border-radius:18px}
-.download h3{margin:.8rem 0 .2rem;font-size:1.3rem}
-.download-meta{margin:0 0 1.1rem;color:var(--tinta-suave);font-size:.94rem}
-.download .botao{width:100%}
-.instalacao{margin:1.2rem 0 0;padding-left:1.25rem;color:var(--tinta-suave)}
-.instalacao li{margin:.35rem 0}
-.instalacao strong{color:var(--tinta)}
-.aviso{
-  margin:1.2rem 0 0;padding:.9rem 1rem;
-  background:rgba(224,164,88,.16);
-  border:1px solid var(--linha);border-left:5px solid var(--ambar);
-  border-radius:14px 18px 14px 20px;color:var(--tinta-suave);font-size:.94rem;
-}
-.aviso strong{color:var(--tinta)}
-
-/* Chamada final: mar profundo ao entardecer */
-.chamada{
-  text-align:center;max-width:820px;
-  margin-top:var(--respiro);margin-bottom:var(--respiro);
-  padding:3rem 1.6rem;
-  color:#fdf6e7;
+/* Chamada final: mergulho no mar profundo */
+.secao.chamada{
+  text-align:center;color:#fdf6e7;max-width:880px;
   background:
-    radial-gradient(600px 300px at 90% -20%, rgba(224,164,88,.55), transparent 60%),
-    linear-gradient(140deg,var(--mar-profundo),var(--mar) 60%,#3f8f7d);
-  border-radius:32px 38px 30px 42px;
-  box-shadow:var(--sombra);
+    radial-gradient(560px 280px at 88% -20%,var(--brilho-ceu),transparent 62%),
+    linear-gradient(145deg,var(--chamada-1),var(--chamada-2) 65%,var(--mar-1));
+  border-radius:44px 52px 40px 56px;
+  padding:clamp(2.2rem,5vw,3.2rem) clamp(1.4rem,4vw,2.6rem);
 }
 .chamada h2{color:#fdf6e7}
-.chamada h2::before{margin-left:auto;margin-right:auto;background:linear-gradient(120deg,var(--ambar),var(--coral))}
-.chamada .secao-frase{margin-left:auto;margin-right:auto;color:rgba(253,246,231,.92)}
-.chamada .nota{color:rgba(253,246,231,.92)}
+.chamada h2::before{margin-left:auto;margin-right:auto;background:linear-gradient(120deg,var(--sol-cor),var(--quente))}
+.chamada .secao-frase{margin-left:auto;margin-right:auto;color:rgba(253,246,231,.94)}
+.chamada .nota{color:rgba(253,246,231,.94)}
 .chamada .nota a{color:#fdf6e7}
-.chamada-menor{margin-top:3rem}
+.chamada-menor{margin-top:2.2rem;width:100%;max-width:none}
 
-/* Cabeçalho das páginas internas */
-.pagina-topo{
-  max-width:var(--largura);margin:0 auto;
-  padding:clamp(3rem,8vw,4.6rem) 1.25rem .4rem;text-align:center;
+/* Cabeçalho das páginas internas: folha editorial à esquerda */
+.pagina-topo{width:calc(100% - 2rem);padding-top:clamp(2.2rem,6vw,3.4rem)}
+.pagina-folha{
+  max-width:780px;rotate:-.4deg;
+  background:linear-gradient(165deg,var(--painel),var(--painel-2));
+  border:1px solid var(--linha);box-shadow:var(--sombra);
+  border-radius:40px 48px 36px 52px;
+  padding:clamp(1.7rem,4vw,2.6rem);
 }
 .kicker{
-  margin:0 0 .8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
-  font-size:.8rem;color:var(--mar);
+  margin:0 0 .7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  font-size:.8rem;color:var(--link);
 }
-.pagina-topo h1{margin:0 auto .8rem;max-width:20ch;font-size:clamp(2rem,6vw,3.1rem);line-height:1.12;letter-spacing:-.015em;font-weight:800}
-.pagina-frase{margin:0 auto;max-width:58ch;color:var(--tinta-suave);font-size:clamp(1.02rem,2.6vw,1.16rem)}
+.pagina-topo h1{margin:0 0 .8rem;max-width:20ch;font-size:clamp(2rem,6vw,3.1rem);line-height:1.12;letter-spacing:-.015em;font-weight:800}
+.pagina-frase{margin:0;max-width:58ch;color:var(--tinta-suave);font-size:clamp(1.02rem,2.6vw,1.16rem)}
 
 /* Tutorial */
-.tutorial{max-width:860px;padding-top:2.2rem}
-.tutorial-passos{list-style:none;margin:0;padding:0;display:grid;gap:1.2rem}
+.tutorial-passos{list-style:none;margin:0;padding:0;display:grid;gap:1.05rem}
 .tutorial-passo{
-  display:flex;gap:1.2rem;align-items:flex-start;
-  background:rgba(255,250,240,.8);border:1px solid var(--linha);
-  border-radius:24px 28px 22px 30px;padding:1.7rem;
-  box-shadow:0 10px 22px rgba(94,72,40,.10);
+  display:flex;gap:1.1rem;align-items:flex-start;
+  background:color-mix(in srgb,var(--painel) 62%,transparent);
+  border:1px solid var(--linha);
+  border-radius:26px 30px 24px 32px;padding:1.55rem;
 }
-.tutorial-passo:nth-child(even){border-radius:28px 22px 30px 24px}
-.tutorial-passo .passo-numero{flex:none;margin-top:.15rem}
+.tutorial-passo:nth-child(even){border-radius:30px 24px 32px 26px}
+.passo-numero{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;margin-top:.1rem;
+  border-radius:58% 42% 55% 45%/48% 55% 45% 52%;
+  background:linear-gradient(145deg,var(--sol-cor),#e58a6e);
+  color:#4a2c14;font-weight:800;font-size:1.05rem;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 6px 14px rgba(150,80,45,.30);
+}
 .tutorial-passo>div{min-width:0}
-.tutorial-passo h2{margin:0 0 .5rem;font-size:1.28rem}
+.tutorial-passo h2{margin:0 0 .5rem;font-size:1.26rem}
 .tutorial-passo h2::before{display:none}
 .tutorial-passo p{margin:.45rem 0;max-width:66ch;color:var(--tinta-suave)}
 .tutorial-passo strong{color:var(--tinta)}
-.tutorial-passo .versao-botoes{margin:1rem 0 .6rem}
+.download-meta{margin:.4rem 0 0;color:var(--tinta-suave);font-size:.94rem}
+.aviso{
+  margin:1rem 0 0;padding:.9rem 1rem;
+  background:color-mix(in srgb,var(--sol-cor) 16%,transparent);
+  border:1px solid var(--linha);border-left:5px solid var(--sol-cor);
+  border-radius:14px 18px 14px 20px;color:var(--tinta-suave);font-size:.94rem;
+}
+.aviso strong{color:var(--tinta)}
 .dicas{
-  margin-top:2.4rem;padding:1.7rem;border:1px solid var(--linha);
-  border-radius:24px 28px 22px 30px;background:rgba(191,224,210,.35);
+  margin-top:1.6rem;padding:1.6rem;border:1px solid var(--linha);
+  border-radius:26px 30px 24px 32px;
+  background:color-mix(in srgb,var(--mar-1) 16%,transparent);
 }
 .dicas h2{font-size:1.3rem;margin-bottom:1rem}
 .dicas h2::before{display:none}
@@ -337,94 +527,112 @@ main{display:block}
 .dicas strong{color:var(--tinta)}
 
 /* Versões */
-.versoes{display:grid;gap:1rem;max-width:860px;margin:0 auto}
-.secao .versoes{padding-top:0}
+.versoes{display:grid;gap:1.05rem}
 .versao{
-  background:rgba(255,250,240,.8);border:1px solid var(--linha);
-  border-radius:24px 28px 22px 30px;padding:1.7rem;
-  box-shadow:0 10px 22px rgba(94,72,40,.10);
+  background:color-mix(in srgb,var(--painel) 62%,transparent);
+  border:1px solid var(--linha);
+  border-radius:26px 30px 24px 32px;padding:1.6rem;
 }
-.versao:nth-child(even){border-radius:28px 22px 30px 24px}
+.versao:nth-child(even){border-radius:30px 24px 32px 26px}
 .versao-cabecalho{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem .9rem}
 .versao h3{margin:0;font-size:1.2rem}
 .versao-data{color:var(--tinta-suave);font-size:.92rem}
 .selo{
-  font-size:.78rem;font-weight:800;letter-spacing:.02em;
-  padding:.22rem .65rem;border-radius:999px 999px 999px 8px;
-  background:linear-gradient(140deg,var(--mar-profundo),var(--mar));color:#fdf6e7;
+  font-size:.78rem;font-weight:800;padding:.22rem .65rem;
+  border-radius:999px 999px 999px 8px;
+  background:linear-gradient(140deg,var(--chamada-1),var(--chamada-2));color:#fdf6e7;
 }
-.selo-anterior{background:rgba(231,211,174,.6);color:var(--tinta-suave);border:1px solid var(--linha)}
-.versao ul{margin:.9rem 0 0;padding-left:1.2rem;max-width:72ch;color:var(--tinta-suave)}
+.selo-anterior{
+  background:color-mix(in srgb,var(--painel-2) 80%,transparent);
+  color:var(--tinta-suave);border:1px solid var(--linha);
+}
+.versao ul{margin:.9rem 0 0;padding-left:1.2rem;max-width:74ch;color:var(--tinta-suave)}
 .versao li{margin:.3rem 0}
-.versao-botoes{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
+.versao-botoes{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.15rem}
 .versao-botoes .botao{padding:.65rem 1.15rem;font-size:.94rem}
 .versoes-erro{color:var(--tinta-suave)}
 
 /* FAQ */
-.faq{display:grid;gap:.7rem;max-width:820px;margin:0 auto}
+.faq{display:grid;gap:.7rem}
 .faq details{
-  background:rgba(255,250,240,.8);border:1px solid var(--linha);
-  border-radius:20px 24px 18px 26px;padding:1.15rem 1.35rem;
+  background:color-mix(in srgb,var(--painel) 62%,transparent);
+  border:1px solid var(--linha);
+  border-radius:22px 26px 20px 28px;padding:1.15rem 1.35rem;
   transition:border-color .18s ease;
 }
-.faq details:nth-child(even){border-radius:24px 18px 26px 20px}
-.faq details:hover{border-color:rgba(47,111,94,.45)}
-.faq summary{cursor:pointer;font-weight:700;list-style-position:outside}
-.faq summary:hover{color:var(--mar-profundo)}
+.faq details:nth-child(even){border-radius:26px 20px 28px 22px}
+.faq details:hover{border-color:var(--mar-1)}
+.faq summary{cursor:pointer;font-weight:700}
+.faq summary:hover{color:var(--link)}
 .faq p{margin:.7rem 0 0;color:var(--tinta-suave)}
 
-/* Rodapé */
+/* Rodapé: última concha sobre a areia */
 .rodape{
-  border-top:1px solid var(--linha);
-  margin-top:var(--respiro);padding:2.4rem 1.25rem 3rem;text-align:center;
-  color:var(--tinta-suave);
-  background:linear-gradient(180deg,transparent,rgba(231,211,174,.45));
+  text-align:center;color:var(--tinta-suave);
+  margin-top:2.4rem;margin-bottom:2.6rem;
+  padding:2.2rem 1.4rem 2.4rem;
 }
-.rodape img{width:150px}
+.rodape img{width:162px}
 .rodape p{margin:.45rem 0}
-.rodape-menu{display:flex;flex-wrap:wrap;gap:1.3rem;justify-content:center;margin:1.2rem 0 1.4rem}
+.rodape-menu{display:flex;flex-wrap:wrap;gap:1.3rem;justify-content:center;margin:1.15rem 0 1.3rem}
 .rodape-menu a{color:var(--tinta-suave);text-decoration:none;font-weight:600}
 .rodape-menu a:hover,.rodape-menu a.ativo{color:var(--tinta)}
-.cafezinho{font-size:.92rem;opacity:.9}
+.cafezinho{font-size:.92rem;opacity:.92}
 
 /* Telas maiores */
 @media (min-width:640px){
-  .passos{grid-template-columns:repeat(3,1fr)}
   .cards{grid-template-columns:repeat(2,1fr)}
   .destaques{grid-template-columns:repeat(3,1fr)}
-  .downloads{grid-template-columns:repeat(2,1fr)}
   .previa-grade{grid-template-columns:repeat(4,1fr)}
-  .download .botao{width:auto}
 }
 @media (min-width:960px){
+  .hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
   .cards{grid-template-columns:repeat(3,1fr)}
+  .tutorial-passos{grid-template-columns:repeat(2,1fr)}
+  .tutorial-passo:first-child{grid-column:span 2}
 }
-@media (max-width:760px){
-  .topo{flex-wrap:wrap;row-gap:.4rem}
+@media (max-width:820px){
+  .topo{flex-wrap:wrap;row-gap:.35rem}
   .menu{
-    display:flex;order:3;width:100%;margin-left:0;gap:1.2rem;
-    overflow-x:auto;padding:.35rem 0 .5rem;scrollbar-width:none;
+    order:4;width:100%;margin-left:0;gap:1.2rem;
+    overflow-x:auto;padding:.3rem 0 .45rem;scrollbar-width:none;
   }
   .menu::-webkit-scrollbar{display:none}
-  .menu a{white-space:nowrap}
-  .topo .botao{margin-left:auto}
-  .secao{padding-left:1.1rem;padding-right:1.1rem}
-  .hero-botoes .botao{min-width:0}
-  .previa{padding:1rem}
-  .tutorial-passo{flex-direction:column;gap:.8rem;padding:1.4rem}
+  .mare-atual{margin-left:auto}
 }
 @media (max-width:560px){
+  .mare-atual{display:none} /* a saudação continua contando a maré */
+  .topo .botao-pequeno{margin-left:auto}
   .hero-botoes .botao{width:100%}
+  .previa{rotate:0deg}
+  .hero-texto,.pagina-folha{rotate:0deg}
+  .tutorial-passo{flex-direction:column;gap:.75rem;padding:1.35rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  :root{transition:none}
   *,*::before,*::after{transition:none !important;animation:none !important}
+}
+@media print{
+  .paisagem,.topo .botao{display:none}
+  .secao,.rodape,.hero-texto,.pagina-folha{box-shadow:none}
 }
 
 </style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="paisagem" aria-hidden="true">
+  <div class="ceu"></div>
+  <div class="estrelas"></div>
+  <div class="astro astro-sol"></div>
+  <div class="astro astro-lua"></div>
+  <div class="mar"></div>
+  <div class="areia-cena"></div>
+  <div class="reflexo"></div>
+  <div class="espuma"></div>
+</div>
 
 <header class="topo">
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
@@ -437,14 +645,18 @@ main{display:block}
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
+  <p class="mare-atual" data-mare-atual>maré da tarde</p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
+    <div class="pagina-folha">
+    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
     <p class="kicker">FAQ</p>
     <h1>Perguntas frequentes</h1>
     <p class="pagina-frase">As dúvidas mais comuns, respondidas sem rodeio.</p>
+    </div>
   </section>
   <section class="secao" aria-label="Perguntas e respostas">
     <div class="faq">
@@ -469,8 +681,8 @@ main{display:block}
         <p>Sim. Você toca no PC no aplicativo e aprova o pedido na tela do computador, conferindo um código de 4 dígitos igual nos dois lados. QR code e código de 6 dígitos também funcionam, de uso único. Depois, cada aparelho guarda sua própria credencial, e você pode revogar o acesso de qualquer um deles quando quiser.</p>
       </details>
       <details>
-        <summary>O que mudou na versão 1.5?</summary>
-        <p>A cara inteira: a nova identidade Maré baixa chegou ao painel, ao aplicativo, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar, com as teclas como pedras lisas e o 9 como uma onda. O funcionamento é o mesmo de sempre: seus atalhos, aparelhos pareados e configurações continuam onde estavam.</p>
+        <summary>O que mudou na versão 1.6?</summary>
+        <p>A interface foi repaginada na identidade Maré baixa (que chegou na 1.5: areia quente, tinta marrom, verde-água, coral, âmbar e vidro do mar, teclas como pedras lisas e o 9 como uma onda) e o site ganhou as marés do dia: ele acompanha a hora do seu aparelho como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo e luz mudando da madrugada à noite. O funcionamento é o mesmo de sempre: seus atalhos, aparelhos pareados e configurações continuam onde estavam.</p>
       </details>
       <details>
         <summary>Como funcionam as atualizações?</summary>
@@ -490,10 +702,340 @@ main{display:block}
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
-  <p>Omn9 1.5 — painel de atalhos para Windows e Android, de cara nova: Maré baixa.</p>
-  <p>Feito por Eduardo · versão 1.5, identidade Maré baixa.</p>
+  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Feito por Eduardo · versão 1.6, marés do dia.</p>
   <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
 </footer>
 
+<script>window.OMN9_VERSOES = [
+    {
+        "atual": true,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
+        },
+        "novidades": [
+            "Interface repaginada na identidade Maré baixa: nova composição, areia quente, tinta marrom, verde-água, coral e âmbar, com teclas como pedras lisas, páginas como conchas e o 9 como uma onda",
+            "Marés do dia no site: ele acompanha a hora local do visitante como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo, reflexo na areia e saudação mudando entre madrugada, manhã, tarde, entardecer e noite",
+            "Quem já tem o Omn9 recebe a 1.6 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+            "Site reorganizado na nova composição, com os downloads da 1.6 em destaque"
+        ],
+        "versao": "1.6"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe"
+        },
+        "novidades": [
+            "Cara nova em tudo: a identidade Maré baixa chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e à logo — areia quente clara, tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar",
+            "Teclas como pedras lisas sobre areia molhada, cada uma com seu contorno, e páginas como conchas; o 9 virou uma onda que se enrola",
+            "Quem já tem o Omn9 recebe a 1.5 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos pareados e configurações",
+            "Site e README reorganizados na mesma identidade, com os downloads da 1.5 em destaque"
+        ],
+        "versao": "1.5"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.4/Omn9.exe"
+        },
+        "novidades": [
+            "Atualização por cima de verdade nos dois: o Android reconecta sozinho ao PC pareado depois de atualizar, mesmo se o endereço do PC mudar — sem cortar a conexão nem parear de novo",
+            "Windows mostra o andamento da atualização (baixando com progresso, aplicando e reiniciando) e avisa com clareza se algo falhar",
+            "Logo do Omn9 de volta em destaque na tela inicial do aplicativo",
+            "Site reorganizado com hierarquia e espaçamento mais profissionais"
+        ],
+        "versao": "1.4"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.3/Omn9.exe"
+        },
+        "novidades": [
+            "Tela inicial limpa: só a logo, seus atalhos e um botão pequeno Editar no canto superior direito",
+            "Edição como lugar único: novo atalho, reorganizar, páginas, grades prontas, aparelhos e backup, organizados por assunto",
+            "Configurações só com configuração: tema, atualizações automáticas e ajuda",
+            "Abas de páginas discretas e elegantes na inicial, com rolagem suave no celular"
+        ],
+        "versao": "1.3"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.2/Omn9.exe"
+        },
+        "novidades": [
+            "Pareamento novo, estilo Bluetooth: o aplicativo encontra o PC sozinho, você toca nele e aprova o pedido na tela do computador, conferindo um código de 4 dígitos — sem digitar nada",
+            "Janela do Windows mostra os pedidos de conexão com Aprovar/Recusar e abre sozinha quando um aparelho pede para conectar",
+            "QR code e código de 6 dígitos continuam como alternativa, em Outras formas de conectar",
+            "Atualização automática por cima: Windows e Android avisam quando sai versão nova e atualizam com um toque, preservando atalhos, aparelhos pareados e configurações"
+        ],
+        "versao": "1.2"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.1/Omn9.exe"
+        },
+        "novidades": [
+            "Aplicativo Android com tela própria de conexão: escanear o QR code com a câmera, buscar o PC na rede ou digitar o código",
+            "Janela nativa do Windows com o QR code ao abrir o programa, sem depender do navegador",
+            "Botão Aparelhos no topo do painel, para parear sem procurar nos menus"
+        ],
+        "versao": "1.1"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.0/Omn9.exe"
+        },
+        "novidades": [
+            "Primeira versão pública de teste",
+            "Painel de atalhos com grade livre: arrastar, redimensionar e páginas",
+            "Pareamento por QR code e código de 6 dígitos, com permissões por aparelho"
+        ],
+        "versao": "1.0"
+    }
+];</script>
+<script>
+// Omn9 — site de apresentação
+//
+// 1) "Marés do dia": o site acompanha a hora LOCAL do visitante como uma
+//    paisagem viva — céu, sol/lua em arco, nível do mar, reflexo na areia,
+//    paleta e saudação mudam por faixa do dia:
+//      madrugada 0–5 · manhã 5–12 · tarde 12–17 · entardecer 17–20 · noite 20–24
+//    Sem JS, o HTML já nasce na maré da tarde (areia quente, tema padrão).
+//    A função mareDaHora é pura e fica exposta em window.Omn9Mare (e em
+//    module.exports, para teste em node: require("./script.js")).
+//
+// 2) Seção "Versões": lê versoes.json (ou window.OMN9_VERSOES, embutido
+//    pelo gerar_docs.py) e monta a lista. Para lançar uma versão nova:
+//    adicione uma entrada no topo de versoes.json (marcando "atual": true
+//    nela e false nas outras), publique a release no GitHub e rode
+//    gerar_docs.py para atualizar a pasta docs/ publicada.
+(function () {
+  "use strict";
+
+  /* ---------------- Marés do dia: parte pura (testável) ---------------- */
+
+  var FAIXAS = [
+    { id: "madrugada", inicio: 0, fim: 5, rotulo: "maré da madrugada",
+      saudacao: "Madrugada tranquila — o mar dorme, e o seu painel continua acordado com você.",
+      tema: "#16242f" },
+    { id: "manha", inicio: 5, fim: 12, rotulo: "maré da manhã",
+      saudacao: "Bom dia — areia fresca, luz nova e o PC a um toque de distância.",
+      tema: "#f6e3c2" },
+    { id: "tarde", inicio: 12, fim: 17, rotulo: "maré da tarde",
+      saudacao: "Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.",
+      tema: "#f3e7d3" },
+    { id: "entardecer", inicio: 17, fim: 20, rotulo: "maré do entardecer",
+      saudacao: "O dia se despede em coral e âmbar — e o seu painel segue por perto.",
+      tema: "#f2c49b" },
+    { id: "noite", inicio: 20, fim: 24, rotulo: "maré da noite",
+      saudacao: "Boa noite — maré baixa sob a lua, luz baixa e o PC sob o seu toque.",
+      tema: "#1b2b33" }
+  ];
+
+  // Aceita uma hora (0–23, pode ser fracionária: 15.7 = 15h42) ou um Date.
+  // Devolve a faixa correspondente: {id, inicio, fim, rotulo, saudacao, tema}.
+  function mareDaHora(hora) {
+    var h = hora instanceof Date
+      ? hora.getHours() + hora.getMinutes() / 60 + hora.getSeconds() / 3600
+      : Number(hora);
+    if (!isFinite(h)) h = 15; // entrada inválida: cai na tarde, tema padrão
+    h = ((h % 24) + 24) % 24;
+    for (var i = 0; i < FAIXAS.length; i++) {
+      if (h >= FAIXAS[i].inicio && h < FAIXAS[i].fim) return FAIXAS[i];
+    }
+    return FAIXAS[2];
+  }
+
+  // Posição do astro (sol de dia, lua à noite) em % da cena: nasce a leste
+  // (esquerda), sobe em arco e se põe a oeste (direita), conforme a hora
+  // exata — não só a faixa. Devolve {tipo: "sol"|"lua", x, y} com y medido
+  // a partir do topo da cena (menor = mais alto no céu).
+  function posicaoAstro(hora) {
+    var h = hora instanceof Date
+      ? hora.getHours() + hora.getMinutes() / 60
+      : ((Number(hora) % 24) + 24) % 24;
+    var progresso, tipo;
+    if (h >= 5 && h < 20) {           // sol: das 5h às 20h cruza o céu
+      tipo = "sol";
+      progresso = (h - 5) / 15;
+    } else {                          // lua: das 20h às 5h
+      tipo = "lua";
+      progresso = ((h + 24 - 20) % 24) / 9;
+    }
+    return {
+      tipo: tipo,
+      x: 7 + progresso * 86,
+      y: 58 - Math.sin(Math.PI * progresso) * 44
+    };
+  }
+
+  // Nível da maré (0 = bem baixa, 1 = bem alta), subindo e descendo em
+  // ciclo de ~12h25, como uma maré de verdade. Serve para a linha do mar
+  // e da espuma avançarem e recuarem sobre a areia ao longo do dia.
+  function nivelMare(hora) {
+    var h = hora instanceof Date
+      ? hora.getHours() + hora.getMinutes() / 60
+      : ((Number(hora) % 24) + 24) % 24;
+    return 0.5 + 0.5 * Math.sin(((h - 3) / 12.42) * Math.PI * 2);
+  }
+
+  var api = {
+    FAIXAS: FAIXAS,
+    mareDaHora: mareDaHora,
+    posicaoAstro: posicaoAstro,
+    nivelMare: nivelMare
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof window !== "undefined") window.Omn9Mare = api;
+  if (typeof document === "undefined") return; // node (teste): só a parte pura
+
+  /* ---------------- Marés do dia: aplicar na página ---------------- */
+
+  var raiz = document.documentElement;
+
+  function doisDigitos(n) { return (n < 10 ? "0" : "") + n; }
+
+  function aplicarMare(agora) {
+    var faixa = mareDaHora(agora);
+    var horaDecimal = agora.getHours() + agora.getMinutes() / 60;
+    var astro = posicaoAstro(horaDecimal);
+
+    raiz.setAttribute("data-mare", faixa.id);
+    raiz.style.setProperty("--astro-x", astro.x.toFixed(2) + "%");
+    raiz.style.setProperty("--astro-y", astro.y.toFixed(2) + "%");
+    raiz.style.setProperty("--nivel-mare", nivelMare(horaDecimal).toFixed(3));
+
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", faixa.tema);
+
+    var relogio = doisDigitos(agora.getHours()) + ":" + doisDigitos(agora.getMinutes());
+    document.querySelectorAll("[data-mare-atual]").forEach(function (el) {
+      el.textContent = faixa.rotulo + " · " + relogio;
+    });
+    document.querySelectorAll("[data-saudacao]").forEach(function (el) {
+      el.textContent = faixa.saudacao;
+    });
+  }
+
+  function agendarProxima() {
+    // Acorda na virada do minuto: o relógio da maré, o astro e o nível do
+    // mar acompanham a hora, e a faixa troca sozinha ao virar (5h, 12h,
+    // 17h, 20h, 0h) — a transição suave fica por conta do CSS, que também
+    // respeita prefers-reduced-motion.
+    var agora = new Date();
+    var ms = (60 - agora.getSeconds()) * 1000 - agora.getMilliseconds() + 50;
+    setTimeout(function () {
+      aplicarMare(new Date());
+      agendarProxima();
+    }, ms);
+  }
+
+  aplicarMare(new Date());
+  agendarProxima();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) aplicarMare(new Date());
+  });
+
+  /* ---------------- Seção "Versões" ---------------- */
+
+  var lista = document.getElementById("lista-versoes");
+  if (!lista) return;
+
+  function texto(tag, classe, conteudo) {
+    var el = document.createElement(tag);
+    if (classe) el.className = classe;
+    el.textContent = conteudo;
+    return el;
+  }
+
+  function botaoDownload(rotulo, href) {
+    var a = document.createElement("a");
+    a.className = "botao botao-secundario";
+    a.href = href;
+    a.setAttribute("download", "");
+    a.textContent = rotulo;
+    return a;
+  }
+
+  function montarVersao(v) {
+    var artigo = document.createElement("article");
+    artigo.className = "versao";
+
+    var cabecalho = document.createElement("div");
+    cabecalho.className = "versao-cabecalho";
+    cabecalho.appendChild(texto("h3", "", "Versão " + v.versao));
+    if (v.data) cabecalho.appendChild(texto("span", "versao-data", v.data));
+    cabecalho.appendChild(
+      texto("span", v.atual ? "selo" : "selo selo-anterior",
+            v.atual ? "Versão atual" : "Anterior")
+    );
+    artigo.appendChild(cabecalho);
+
+    if (Array.isArray(v.novidades) && v.novidades.length) {
+      var ul = document.createElement("ul");
+      v.novidades.forEach(function (item) {
+        ul.appendChild(texto("li", "", item));
+      });
+      artigo.appendChild(ul);
+    }
+
+    if (v.downloads && (v.downloads.windows || v.downloads.android)) {
+      var botoes = document.createElement("div");
+      botoes.className = "versao-botoes";
+      if (v.downloads.windows) {
+        botoes.appendChild(botaoDownload("Windows (.exe) — " + v.versao, v.downloads.windows));
+      }
+      if (v.downloads.android) {
+        botoes.appendChild(botaoDownload("Android (.apk) — " + v.versao, v.downloads.android));
+      }
+      artigo.appendChild(botoes);
+    }
+
+    return artigo;
+  }
+
+  var fonte = window.OMN9_VERSOES
+    ? Promise.resolve(window.OMN9_VERSOES)
+    : fetch("versoes.json").then(function (resposta) {
+        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+        return resposta.json();
+      });
+
+  fonte
+    .then(function (versoes) {
+      lista.textContent = "";
+      versoes.forEach(function (v) {
+        lista.appendChild(montarVersao(v));
+      });
+    })
+    .catch(function () {
+      lista.textContent = "";
+      var aviso = texto("p", "versoes-erro",
+        "Não foi possível carregar a lista de versões agora. " +
+        "A versão mais recente está na página inicial, no botão Baixar.");
+      lista.appendChild(aviso);
+    });
+})();
+
+</script>
 </body>
 </html>

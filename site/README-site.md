@@ -3,12 +3,19 @@
 Site de apresentação publicado em https://edualv12.github.io/omn9/
 (GitHub Pages servindo a pasta `docs/` da branch `main`).
 
-Identidade atual (desde a v1.5): **Maré baixa** — areia quente clara,
-tinta marrom, verde-água profundo, coral suave, âmbar e vidro do mar,
-com teclas-pedra orgânicas (paleta e formas em `style.css`).
-`assets/logo-omn9.png` é a logo nova (cópia de
-`logo-omn9-transparente.png` da raiz), transparente e feita para a
-areia clara — sem placa atrás.
+Identidade atual: **Maré baixa** (desde a v1.5) — areia quente,
+tinta marrom, verde-água, coral, âmbar e vidro do mar, com
+teclas-pedra orgânicas. Desde a v1.6 o site vive as **marés do dia**:
+acompanha a hora local do visitante como uma paisagem viva (céu,
+sol/lua em arco, mar subindo e descendo, espuma, reflexo na areia,
+paleta e saudação) nas faixas madrugada 0–5, manhã 5–12, tarde 12–17,
+entardecer 17–20 e noite 20–24. O `script.js` (incluído nas 5
+páginas) põe `data-mare` no `<html>` e atualiza a cada minuto;
+sem JS, o padrão é a maré da tarde. A função pura `mareDaHora`
+(mais `posicaoAstro` e `nivelMare`) fica em `window.Omn9Mare` e em
+`module.exports`, testável com `node -e 'require("./site/script.js")'`.
+`assets/logo-omn9.png` é a logo transparente (tinta marrom), exibida
+sobre uma concha clara para continuar legível nas marés escuras.
 
 ## Estrutura
 

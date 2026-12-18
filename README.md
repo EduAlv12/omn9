@@ -11,11 +11,11 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.5-234f43?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -32,15 +32,16 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
 
-## Novidade na 1.5 — Maré baixa 🌊
+## Novidade na 1.6 — UI repaginada e marés do dia 🌊
 
-A versão **1.5** traz cara nova para tudo: a identidade **Maré baixa**
-chegou ao painel, ao aplicativo Android, à janela do Windows, ao site e
-à logo. Areia quente clara, tinta marrom, verde-água profundo, coral
-suave, âmbar e vidro do mar — as teclas viraram pedras lisas sobre areia
-molhada, as páginas viraram conchas e o **9 virou uma onda que se
-enrola**. É pele nova, não outro programa: quem já usa o Omn9 recebe a
-1.5 pela atualização automática, por cima da versão atual, com atalhos,
+A versão **1.6** repagina a interface inteira, sem nada reciclado:
+painel, aplicativo Android e janela do Windows ganharam composição nova
+na identidade **Maré baixa** — areia quente, tinta marrom, verde-água,
+coral e âmbar, teclas-pedra e páginas-concha. E agora o Omn9 acompanha
+o **horário do dia**: o site vira uma paisagem viva, com céu, sol ou
+lua, maré subindo e descendo e a luz mudando da madrugada à noite; o
+painel e o aplicativo seguem a mesma maré. Quem já usa recebe a 1.6
+pela atualização automática, por cima da versão atual, com atalhos,
 aparelhos pareados e configurações intactos.
 
 ## Como funciona

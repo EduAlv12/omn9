@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-mare="tarde">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,17 @@
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="paisagem" aria-hidden="true">
+  <div class="ceu"></div>
+  <div class="estrelas"></div>
+  <div class="astro astro-sol"></div>
+  <div class="astro astro-lua"></div>
+  <div class="mar"></div>
+  <div class="areia-cena"></div>
+  <div class="reflexo"></div>
+  <div class="espuma"></div>
+</div>
+
 <header class="topo">
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
@@ -25,31 +36,32 @@
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
+  <p class="mare-atual" data-mare-atual>maré da tarde</p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="hero" id="inicio">
+    <div class="hero-texto">
+    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
     <img class="hero-logo" src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
-    <p class="selo-versao">Versão <b>1.5</b> · nova identidade Maré baixa</p>
+    <p class="selo-versao">Versão <b>1.6</b> · marés do dia</p>
     <h1>Seu computador na <em>ponta dos dedos</em>, sem <span class="quente">pressa</span>.</h1>
-    <p class="hero-frase">Um painel de atalhos no celular ou no tablet para abrir programas, controlar o som e executar funções do seu PC — montado do seu jeito, na sua rede. Na 1.5 ele ganhou cara nova: areia quente, vidro do mar e teclas como pedras lisas.</p>
+    <p class="hero-frase">Um painel de atalhos no celular ou no tablet para abrir programas, controlar o som e executar funções do seu PC — montado do seu jeito, na sua rede. Na 1.6, a interface foi repaginada na identidade Maré baixa — e este site acompanha o horário do seu dia, da manhã à noite, como uma paisagem viva.</p>
     <div class="hero-botoes" id="baixar">
-      <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Baixar para Windows</a>
-      <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.5 1.5 0 0 1-3 0v-2.7h-1v2.7a1.5 1.5 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.5 1.5 0 0 1 1.5 1.5v4.4a1.5 1.5 0 0 1-3 0v-4.4a1.5 1.5 0 0 1 1.5-1.5zm16.8 0a1.5 1.5 0 0 1 1.5 1.5v4.4a1.5 1.5 0 0 1-3 0v-4.4a1.5 1.5 0 0 1 1.5-1.5zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Baixar para Android</a>
+      <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Baixar para Windows</a>
+      <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Baixar para Android</a>
     </div>
-    <p class="nota">Gratuito · versão 1.5 · Windows 10/11 e Android · PC e aparelho na mesma rede Wi-Fi. Já tem o Omn9? A atualização chega pelo próprio aplicativo, por cima da atual.</p>
+    <p class="nota">Gratuito · versão 1.6 · Windows 10/11 e Android · PC e aparelho na mesma rede Wi-Fi. Já tem o Omn9? A atualização chega pelo próprio aplicativo, por cima da atual.</p>
     <p class="nota nota-suave">Você precisa dos dois: o programa no PC e o aplicativo no aparelho. <a href="como-funciona.html">Ver o passo a passo</a></p>
-  </section>
-
-  <section class="secao previa-secao" aria-labelledby="titulo-previa">
-    <h2 id="titulo-previa">O painel, do seu jeito</h2>
-    <p class="secao-frase">Teclas como pedras lisas sobre areia molhada — vidro do mar, âmbar e coral suave — com ícones de verdade e espaço para respirar. A mesma cara do programa, no seu aparelho.</p>
+    </div>
     <div class="previa" role="img" aria-label="Ilustração do painel do Omn9 com uma grade de atalhos de exemplo: código, navegador, volume, documentos, captura de tela, terminal, mídia e bloquear o PC.">
       <div class="previa-topo" aria-hidden="true">
         <img src="assets/logo-omn9.png" alt="" width="1094" height="440">
         <span class="previa-status"><span class="ponto"></span>Conectado</span>
       </div>
+      <h2 class="previa-titulo">O painel, do seu jeito</h2>
+      <p class="previa-frase">Teclas como pedras lisas sobre areia molhada — vidro do mar, âmbar e coral suave — com ícones de verdade e espaço para respirar.</p>
       <div class="previa-grade" aria-hidden="true">
         <div class="atalho largo" style="--c:#2e6b5a">
           <span class="atalho-icone"><svg viewBox="0 0 24 24"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.2 4.5l-2.4 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -64,7 +76,7 @@
           <span class="atalho-nome">Volume +</span>
         </div>
         <div class="atalho" style="--c:#7a5c2e">
-          <span class="atalho-icone"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v7A1.5 1.5 0 0 1 19 18.5H5A1.5 1.5 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <span class="atalho-icone"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A1.6 1.6 0 0 1 5 6h4l2 2.5h8A1.6 1.6 0 0 1 20.5 10v7A1.6 1.6 0 0 1 19 18.5H5A1.6 1.6 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
           <span class="atalho-nome">Documentos</span>
         </div>
         <div class="atalho" style="--c:#a34d33">
@@ -76,7 +88,7 @@
           <span class="atalho-nome">Terminal</span>
         </div>
         <div class="atalho largo" style="--c:#8a5f1d">
-          <span class="atalho-icone"><svg viewBox="0 0 24 24"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <span class="atalho-icone"><svg viewBox="0 0 24 24"><path d="M9 18.5V6l10-2v11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
           <span class="atalho-nome">Mídia</span>
         </div>
         <div class="atalho" style="--c:#4a5d54">
@@ -86,6 +98,7 @@
       </div>
     </div>
   </section>
+
 
   <section class="secao" aria-labelledby="titulo-destaques">
     <h2 id="titulo-destaques">Por que o Omn9</h2>
@@ -110,10 +123,10 @@
 
   <section class="secao chamada" aria-labelledby="titulo-chamada">
     <h2 id="titulo-chamada">Pronto para montar seu painel?</h2>
-    <p class="secao-frase">Baixe a versão 1.5 nos dois arquivos e siga o tutorial: em poucos minutos está funcionando.</p>
+    <p class="secao-frase">Baixe a versão 1.6 nos dois arquivos e siga o tutorial: em poucos minutos está funcionando.</p>
     <div class="hero-botoes">
-      <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Windows (.exe)</a>
-      <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.5/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.5 1.5 0 0 1-3 0v-2.7h-1v2.7a1.5 1.5 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.5 1.5 0 0 1 1.5 1.5v4.4a1.5 1.5 0 0 1-3 0v-4.4a1.5 1.5 0 0 1 1.5-1.5zm16.8 0a1.5 1.5 0 0 1 1.5 1.5v4.4a1.5 1.5 0 0 1-3 0v-4.4a1.5 1.5 0 0 1 1.5-1.5zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Android (.apk)</a>
+      <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Windows (.exe)</a>
+      <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Android (.apk)</a>
     </div>
     <p class="nota"><a href="versoes.html">Procurando outra versão?</a></p>
   </section>
@@ -128,10 +141,11 @@
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.5 — painel de atalhos para Windows e Android, de cara nova: Maré baixa.</p>
+  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
   <p>Feito por Eduardo.</p>
   <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
 </footer>
 
+<script src="script.js" defer></script>
 </body>
 </html>

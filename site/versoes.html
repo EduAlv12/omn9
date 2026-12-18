@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-mare="tarde">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,17 @@
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
+<div class="paisagem" aria-hidden="true">
+  <div class="ceu"></div>
+  <div class="estrelas"></div>
+  <div class="astro astro-sol"></div>
+  <div class="astro astro-lua"></div>
+  <div class="mar"></div>
+  <div class="areia-cena"></div>
+  <div class="reflexo"></div>
+  <div class="espuma"></div>
+</div>
+
 <header class="topo">
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
@@ -25,21 +36,25 @@
     <a href="versoes.html" class="ativo" aria-current="page">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
+  <p class="mare-atual" data-mare-atual>maré da tarde</p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
+    <div class="pagina-folha">
+    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
     <p class="kicker">Versões</p>
     <h1>Baixe a versão que quiser</h1>
-    <p class="pagina-frase">A versão atual é a 1.5, com a nova identidade Maré baixa. As anteriores continuam aqui, para baixar a que você preferir.</p>
+    <p class="pagina-frase">A versão atual é a 1.6, com a interface repaginada e as marés do dia. As anteriores continuam aqui, para baixar a que você preferir.</p>
+    </div>
   </section>
   <section class="secao" aria-label="Lista de versões">
     <div class="versoes" id="lista-versoes">
       <p class="versoes-erro">Carregando as versões…</p>
     </div>
     <noscript>
-      <p class="versoes-erro">Versão atual: 1.5 (17/12/2026). Downloads na <a href="index.html#baixar">página inicial</a>.</p>
+      <p class="versoes-erro">Versão atual: 1.6 (17/12/2026). Downloads na <a href="index.html#baixar">página inicial</a>.</p>
     </noscript>
     <p class="nota">Não sabe como instalar? O <a href="como-funciona.html">tutorial completo</a> mostra o passo a passo.</p>
   </section>
@@ -54,8 +69,8 @@
     <a href="versoes.html" class="ativo" aria-current="page">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.5 — painel de atalhos para Windows e Android, de cara nova: Maré baixa.</p>
-  <p>Feito por Eduardo · versão 1.5, identidade Maré baixa.</p>
+  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Feito por Eduardo · versão 1.6, marés do dia.</p>
   <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
 </footer>
 
