@@ -6,6 +6,18 @@
 <title>Como funciona — Omn9</title>
 <meta name="description" content="Tutorial completo do Omn9: baixar, abrir no PC, conectar tocando no PC e aprovando na tela dele, montar a grade e parear outros aparelhos.">
 <meta name="theme-color" content="#f3e7d3">
+<script>
+/* Maré antes da primeira pintura: sem flash claro ao navegar à noite. */
+(function(){var a=new Date(),h=a.getHours()+a.getMinutes()/60,
+f=h<5?["madrugada","#16242f"]:h<12?["manha","#f6e3c2"]:h<17?["tarde","#f3e7d3"]:h<20?["entardecer","#f2c49b"]:["noite","#1b2b33"],
+r=document.documentElement,p=(h>=5&&h<20)?(h-5)/15:((h+4)%24)/9;
+r.setAttribute("data-mare",f[0]);
+r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
+r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
+r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",f[1]);})();
+</script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -29,24 +41,26 @@
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
   </a>
-  <nav class="menu" aria-label="Páginas do site">
+  <nav class="menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html" class="ativo" aria-current="page">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p class="mare-atual" data-mare-atual>maré da tarde</p>
+  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
     <div class="pagina-folha">
-    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
+    <p class="estacao"><span>Estação 02</span> Travessia · passo a passo</p>
+    <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
+    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
     <p class="kicker">Tutorial</p>
     <h1>Como funciona</h1>
-    <p class="pagina-frase">Do download ao primeiro toque: o passo a passo completo, sem pressa.</p>
+    <p class="pagina-frase">Do download ao primeiro toque, nesta ordem: <strong>1º instale no PC, 2º instale no celular, 3º aprove a conexão</strong> na tela do computador.</p>
     </div>
   </section>
   <section class="secao tutorial" aria-label="Passo a passo">
@@ -54,36 +68,62 @@
       <li class="tutorial-passo">
         <span class="passo-numero" aria-hidden="true">1</span>
         <div>
-          <h2>Baixe os dois arquivos</h2>
-          <p>Você precisa do programa no PC e do aplicativo no aparelho:</p>
+          <h2>Baixe os dois arquivos, nesta ordem</h2>
+          <p>Você precisa dos dois: primeiro o <strong>arquivo .exe</strong> (o instalador do Windows), para o PC; depois o <strong>arquivo APK</strong> (o instalador do Android), para o celular ou tablet.</p>
           <div class="versao-botoes">
-            <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Windows (.exe)</a>
-            <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Android (.apk)</a>
+            <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
+            <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
           </div>
-          <p class="download-meta">Versão 1.6 · Omn9.exe · cerca de 12 MB · Windows 10/11 &nbsp;·&nbsp; Omn9.apk · cerca de 2 MB · celular e tablet</p>
+          <p class="download-meta">Versão 1.7 · PC e aparelho na <strong>mesma rede Wi-Fi</strong> · <strong>grátis, sem conta</strong> · funciona em celular e tablet Android 8 ou mais novo.</p>
         </div>
       </li>
-      <li class="tutorial-passo">
+      <li class="tutorial-passo" id="aviso-windows">
         <span class="passo-numero" aria-hidden="true">2</span>
         <div>
           <h2>Abra o Omn9 no PC</h2>
           <p>Não precisa instalar: abra o <strong>Omn9.exe</strong> e ele mostra uma janelinha própria de conexão, ficando na bandeja do sistema (perto do relógio). Se quiser, ative “Iniciar com o Windows” no menu da bandeja, clicando com o botão direito no ícone 9.</p>
-          <p class="aviso">O Windows pode mostrar um aviso azul do SmartScreen, porque o Omn9 ainda não tem assinatura paga de editor. Se acontecer, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>. É o aviso padrão para programas novos fora da loja da Microsoft.</p>
+                    <figure class="ilustracao-aviso">
+            <div class="tela tela-windows" role="img" aria-label="Ilustração da janela azul do SmartScreen do Windows, como ela fica depois de clicar em Mais informações: título O Windows protegeu o seu computador, aplicativo Omn9.exe de editor desconhecido e os botões Executar assim mesmo e Não executar.">
+              <p class="tela-titulo">O Windows protegeu o seu computador</p>
+              <p class="tela-texto">O Microsoft Defender SmartScreen impediu a abertura de um aplicativo não reconhecido. Executar este aplicativo pode colocar seu PC em risco.</p>
+              <p class="tela-detalhe">Aplicativo: Omn9.exe<br>Editor: editor desconhecido</p>
+              <p class="tela-acao"><span class="clique-aqui"><b aria-hidden="true">1</b> Mais informações</span><span class="seta-clique" aria-hidden="true">← clique aqui primeiro</span></p>
+              <div class="tela-botoes">
+                <span class="clique-aqui clique-botao"><b aria-hidden="true">2</b> Executar assim mesmo</span><span class="seta-clique" aria-hidden="true">← depois aqui</span>
+                <span class="botao-falso">Não executar</span>
+              </div>
+            </div>
+            <figcaption><strong>Ilustração da tela</strong> (desenho fiel, não é foto), como ela fica depois do clique 1: clique em <strong>1 · Mais informações</strong> e depois em <strong>2 · Executar assim mesmo</strong>.</figcaption>
+          </figure>
+          <p class="aviso">Por que o aviso? O Omn9 é um programa novo e gratuito, ainda sem a assinatura paga de editor que o Windows reconhece — por isso ele pergunta antes de abrir, como faz com qualquer programa fora da loja da Microsoft. Só continue se você baixou daqui, deste site.</p>
         </div>
       </li>
-      <li class="tutorial-passo">
+      <li class="tutorial-passo" id="aviso-android">
         <span class="passo-numero" aria-hidden="true">3</span>
         <div>
           <h2>Instale o aplicativo no aparelho</h2>
-          <p>Baixe o <strong>Omn9.apk</strong> no celular ou tablet, toque para instalar e permita a instalação quando o Android perguntar.</p>
-          <p class="aviso">Como o aplicativo ainda não está na Play Store, o Android e o Play Protect podem avisar que ele vem de fora da loja. É o aviso padrão para qualquer aplicativo instalado assim; confirme apenas se você baixou daqui.</p>
+          <p>No celular ou tablet, toque no arquivo <strong>Omn9.apk</strong> que você baixou e permita a instalação quando o Android perguntar (ele pode pedir autorização para instalar aplicativos do navegador).</p>
+                    <figure class="ilustracao-aviso">
+            <div class="tela tela-android" role="img" aria-label="Ilustração do aviso do Play Protect no Android: título Play Protect, texto dizendo que o aplicativo foi bloqueado por vir de fora da Play Store, link Mais detalhes e botões OK e Instalar assim mesmo.">
+              <p class="tela-cabecalho"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 11.8 2.2 2.2L15.4 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Play Protect</p>
+              <p class="tela-titulo">Aplicativo bloqueado</p>
+              <p class="tela-texto">O Play Protect bloqueou este aplicativo porque ele veio de fora da Play Store.</p>
+              <p class="tela-acao"><span class="clique-aqui"><b aria-hidden="true">1</b> Mais detalhes</span><span class="seta-clique" aria-hidden="true">← toque aqui primeiro</span></p>
+              <div class="tela-botoes">
+                <span class="botao-falso">OK</span>
+                <span class="clique-aqui clique-botao"><b aria-hidden="true">2</b> Instalar assim mesmo</span><span class="seta-clique" aria-hidden="true">← depois aqui</span>
+              </div>
+            </div>
+            <figcaption><strong>Ilustração da tela</strong> (desenho fiel, não é foto): se o botão não aparecer de cara, toque em <strong>1 · Mais detalhes</strong> e depois em <strong>2 · Instalar assim mesmo</strong>.</figcaption>
+          </figure>
+          <p class="aviso">Por que o aviso? O Omn9 ainda não está na Play Store (a loja do Android), então o celular pergunta antes de instalar qualquer aplicativo vindo de fora dela. Só confirme se você baixou daqui, deste site.</p>
         </div>
       </li>
       <li class="tutorial-passo">
         <span class="passo-numero" aria-hidden="true">4</span>
         <div>
           <h2>Conecte tocando no seu PC</h2>
-          <p>Com o PC e o aparelho na <strong>mesma rede Wi-Fi</strong>, abra o aplicativo: ele encontra o computador sozinho e mostra pelo nome. Toque nele e <strong>aprove o pedido na tela do PC</strong>, conferindo o código de 4 dígitos igual nos dois lados. Sem digitar nada. A conexão fica salva: nas próximas vezes o aplicativo abre direto no painel. Se preferir, em <strong>Outras formas de conectar</strong> dá para escanear o QR code da janela do PC ou digitar o código de 6 dígitos.</p>
+          <p>Com o PC e o aparelho na <strong>mesma rede Wi-Fi</strong>, abra o aplicativo: ele encontra o computador sozinho e mostra pelo nome. Toque nele e <strong>aprove o pedido na tela do PC</strong>, conferindo o código de 4 dígitos igual nos dois lados. Sem digitar nada. A conexão fica salva: nas próximas vezes o aplicativo abre direto no painel. Se preferir, em <strong>Outras formas de conectar</strong> dá para escanear o QR code (o código quadradinho que a câmera lê) da janela do PC ou digitar o código de 6 dígitos. E se o IP mudar (o endereço do PC na rede, que o roteador troca de vez em quando), o aplicativo encontra o computador de novo sozinho — você não precisa fazer nada.</p>
         </div>
       </li>
       <li class="tutorial-passo">
@@ -105,29 +145,29 @@
     <div class="dicas">
       <h2>Dicas rápidas</h2>
       <ul>
-        <li><strong>Não achou o PC?</strong> Confira se os dois estão na mesma rede Wi-Fi e se o Omn9 está aberto no PC (ícone 9 na bandeja).</li>
-        <li><strong>Como o horário do dia:</strong> na 1.6, a interface repaginada acompanha a luz do ambiente — e este site também: volte de manhã, no entardecer e à noite para ver a maré mudar. No painel, o tema claro ou escuro continua em Editar → Configurações.</li>
-        <li><strong>Já usa o Omn9?</strong> Não precisa baixar de novo: a versão 1.6 chega pela atualização automática, por cima da atual, mantendo atalhos e aparelhos pareados.</li>
+        <li><strong>Não achou o PC?</strong> Confira se os dois estão na mesma rede Wi-Fi e se o Omn9 está aberto no PC (ícone 9 na bandeja, perto do relógio).</li>
+        <li><strong>O visual muda com a hora do dia:</strong> este site acompanha a sua hora como uma maré — manhã, tarde, entardecer e noite têm luz e cores próprias, sem piscar ao trocar de página. No painel, o tema claro ou escuro continua em Editar → Configurações.</li>
+        <li><strong>Já usa o Omn9?</strong> Não precisa baixar de novo: a versão 1.7 chega pela atualização automática, por cima da atual, mantendo atalhos e aparelhos conectados.</li>
         <li><strong>Backup da grade:</strong> em Editar → Backup, exporte sua grade com os ícones e importe em outro PC.</li>
         <li><strong>Sem o celular:</strong> o painel também abre no próprio PC, pelo navegador.</li>
       </ul>
-      <p class="nota">Ficou alguma dúvida? Veja as <a href="faq.html">perguntas frequentes</a>.</p>
+      <p class="nota">Ficou alguma dúvida? Veja as <a href="faq.html">perguntas frequentes</a> — inclusive <a href="faq.html#suporte">onde pedir ajuda</a> se travar em algum passo.</p>
     </div>
   </section>
 </main>
 
 <footer class="rodape">
   <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
-  <nav class="rodape-menu" aria-label="Páginas do site">
+  <nav class="rodape-menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html" class="ativo" aria-current="page">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Omn9 1.7 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
   <p>Feito por Eduardo.</p>
-  <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
+  <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script src="script.js" defer></script>

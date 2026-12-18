@@ -11,11 +11,11 @@ na sua rede.
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-2f6f5e?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-celular%20e%20tablet-c25a3a?style=flat-square)
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20conta-8a5f1d?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.6-234f43?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.7-234f43?style=flat-square)
 
 **[🌐 Site do Omn9](https://edualv12.github.io/omn9/)** ·
-**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe)** ·
-**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk)** ·
+**[⬇️ Baixar para Windows (.exe)](https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe)** ·
+**[⬇️ Baixar para Android (.apk)](https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk)** ·
 **[Todas as versões](https://github.com/EduAlv12/omn9/releases)**
 
 </div>
@@ -32,7 +32,21 @@ comanda o computador com um toque, sem tirar a mão do que está fazendo.
 Tudo acontece **na sua rede local**: sem nuvem, sem conta e sem depender
 de internet. É gratuito.
 
-## Novidade na 1.6 — UI repaginada e marés do dia 🌊
+## Novidade na 1.7 — melhorias de uso do teste com novo usuário 🌱
+
+A versão **1.7** nasceu de um teste ao vivo com quem nunca tinha
+usado o Omn9: o primeiro uso agora é guiado em três passos
+numerados — **1. Instale no PC** (já feito) · **2. Abra o Omn9 no
+celular** · **3. Aprove a conexão no PC**, conferindo se o número
+é o mesmo nos dois. Os textos ficaram mais simples (a “bandeja” é
+o ícone perto do relógio; o “IP” é o endereço do PC na rede), os
+textos secundários ganharam contraste reforçado em todos os temas
+e marés, os alvos de toque ficaram mais confortáveis e o painel
+abre já no tema certo, sem piscar. Quem já usa recebe a 1.7 pela
+atualização automática: atualiza por cima, sem desinstalar —
+atalhos e pareamento ficam.
+
+## Na 1.6 — UI repaginada e marés do dia 🌊
 
 A versão **1.6** repagina a interface inteira, sem nada reciclado:
 painel, aplicativo Android e janela do Windows ganharam composição nova
@@ -48,8 +62,9 @@ aparelhos pareados e configurações intactos.
 
 | Passo | O que acontece |
 | :---: | --- |
-| **1. Instale no PC** | Abra o `Omn9.exe` no Windows. Ele fica na bandeja do sistema, com uma janelinha própria para aprovar conexões. |
-| **2. Toque no seu PC** | No celular ou tablet, abra o aplicativo Omn9: ele encontra o computador sozinho na rede. Toque nele e **aprove o pedido na tela do PC**, conferindo o código de 4 dígitos igual nos dois lados. Sem digitar nada — e a conexão fica salva. |
+| **1. Instale no PC** | Abra o `Omn9.exe` no Windows. Ele fica no ícone perto do relógio (a bandeja do Windows), com uma janelinha própria para aprovar conexões. |
+| **2. Abra o Omn9 no celular** | No celular ou tablet, no mesmo Wi-Fi, abra o aplicativo Omn9: ele encontra o computador sozinho na rede. Toque nele. |
+| **3. Aprove a conexão no PC** | **Aprove o pedido na tela do PC**, conferindo se o número é o mesmo nos dois. Sem digitar nada — e a conexão fica salva. |
 | **3. Monte sua grade** | Escolha os atalhos, arraste para onde quiser e deixe o painel com a sua cara. Depois é só tocar. |
 
 ## Principais funções
@@ -82,8 +97,8 @@ Você precisa dos dois: o programa no PC e o aplicativo no aparelho, ambos
 na **mesma rede Wi-Fi**.
 
 **Windows** — baixe e abra o `Omn9.exe` (não precisa instalar). Ele abre a
-janelinha de conexão e fica na bandeja do sistema; se quiser, ative
-"Iniciar com o Windows" no menu da bandeja.
+janelinha de conexão e fica no ícone perto do relógio (a bandeja do
+Windows); se quiser, ative "Iniciar com o Windows" no menu desse ícone.
 
 > O Windows pode mostrar um aviso azul do SmartScreen, porque o Omn9 ainda
 > não tem assinatura paga de editor. Se acontecer, clique em
@@ -112,7 +127,8 @@ guardada no seu próprio computador.
 ## Estado do projeto
 
 O Omn9 está em desenvolvimento ativo e já pode ser usado no dia a dia.
-A versão atual é a **1.5**, com a nova identidade Maré baixa; as versões
+A versão atual é a **1.7**, com a identidade Maré baixa e as marés
+do dia; as versões
 anteriores continuam disponíveis na
 [página de versões](https://github.com/EduAlv12/omn9/releases), para baixar
 a que você preferir.

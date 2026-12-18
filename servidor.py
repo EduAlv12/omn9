@@ -26,7 +26,7 @@ PREFERENCIAS_FILE = BASE / ".omn9-preferencias.json"
 # com o clique do dono, aplica POR CIMA do executavel atual -- como
 # nos outros programas: atalhos, aparelhos pareados e preferencias
 # ficam intactos, nada e desinstalado nem reconfigurado.
-VERSAO = "1.6.0"
+VERSAO = "1.7.0"
 URL_VERSAO = os.environ.get("OMN9_URL_VERSAO", "").strip()
 URL_RELEASES_API = os.environ.get(
     "OMN9_URL_RELEASES",
@@ -128,8 +128,8 @@ def verificar_atualizacao(manual=False):
             if nova and not estado["silenciada"]:
                 _notificar_bandeja(
                     f"Omn9 {release['versao']} disponível",
-                    "Abra o painel para atualizar por cima, sem perder "
-                    "atalhos nem aparelhos pareados.")
+                    "Abra o painel: atualiza por cima, sem "
+                    "desinstalar — atalhos e pareamento ficam.")
             elif manual and not nova:
                 _notificar_bandeja("Omn9 atualizado",
                                    f"Você já está na versão {VERSAO}.")
@@ -1768,151 +1768,294 @@ PAGINA = r"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Omn9</title><script>
-/* Mares do dia: o modo guardado (claro/escuro/auto) decide a luz;
-   a fase (amanhecer..noite) tinge ceu, areia e sol/lua conforme a
-   hora local. No automatico, noite = mare da noite (escuro).
-   A chave antiga omn9-tema-mare e migrada, nunca apagada. */
+/* Mares do dia, a mesma paisagem do site de apresentacao: a faixa
+   da hora local (madrugada/manha/tarde/entardecer/noite) poe ceu,
+   sol/lua em arco, nivel do mar e paleta; o modo guardado
+   (claro/escuro/auto) decide a luz das folhas solidas sobre ela.
+   No automatico, noite = mare da noite (escuro). A chave antiga
+   omn9-tema-mare e migrada, nunca apagada. */
 try{var _modo=localStorage.getItem('omn9-tema-modo');
 if(!_modo){var _velho=localStorage.getItem('omn9-tema-mare');
 _modo=_velho==='escuro'?'escuro':_velho==='claro'?'claro':'auto'}
-var _h=new Date().getHours();
-var _fase=_h<5?'madrugada':_h<7?'amanhecer':_h<11?'manha':
-_h<15?'meio-dia':_h<17?'tarde':_h<19?'entardecer':
-_h<21?'anoitecer':'noite';
+var _agora=new Date(),_h=_agora.getHours();
+var _fase=_h<5?'madrugada':_h<12?'manha':_h<17?'tarde':
+_h<20?'entardecer':'noite';
+var _hd=_h+_agora.getMinutes()/60,_prog,_raiz=document.documentElement;
+if(_hd>=5&&_hd<20)_prog=(_hd-5)/15;else _prog=((_hd+4)%24)/9;
+_raiz.style.setProperty('--astro-x',(7+_prog*86).toFixed(2)+'%');
+_raiz.style.setProperty('--astro-y',
+(58-Math.sin(Math.PI*_prog)*44).toFixed(2)+'%');
+_raiz.style.setProperty('--nivel-mare',
+(0.5+0.5*Math.sin(((_hd-3)/12.42)*Math.PI*2)).toFixed(3));
 document.documentElement.dataset.modoTema=_modo;
 document.documentElement.dataset.fase=_fase;
 document.documentElement.dataset.tema=
-_modo==='escuro'||(_modo==='auto'&&(_h<6||_h>=19))?'escuro':'claro'}
+_modo==='escuro'||(_modo==='auto'&&(_h<6||_h>=19))?'escuro':'claro';
+/* fundo certo ja na primeira pintura, sem flash da mare errada */
+var _fundo={madrugada:'#16242f',manha:'#f6e3c2',tarde:'#f3e7d3',
+entardecer:'#f2c49b',noite:'#1b2b33'}[_fase];
+document.documentElement.style.background=_fundo;
+var _meta=document.querySelector('meta[name="theme-color"]');
+if(_meta)_meta.setAttribute('content',_fundo)}
 catch(_){document.documentElement.dataset.tema='claro';
 document.documentElement.dataset.modoTema='auto';
-document.documentElement.dataset.fase='manha'}
+document.documentElement.dataset.fase='tarde'}
 </script><style>
 /* ================================================================
-   Omn9 1.6 — Maré baixa, composição nova.
-   Praia editorial: areia quente, tinta marrom, verde-água, coral
-   e âmbar. Teclas são pedras lisas assimétricas com poça de cor,
-   páginas são conchas, o editor é uma folha sobre areia molhada.
-   Marés do dia: data-fase tinge céu/areia/sol conforme a hora;
-   data-tema=escuro é a maré da noite. Sem blur, sem fontes de
+   Omn9 1.7 — Maré baixa: o painel mora na mesma paisagem viva do
+   site de apresentação. Atrás, a cena das marés do dia (céu, sol/
+   lua em arco, mar com crista e nível, espuma, reflexo e areia,
+   nas cinco faixas do site: madrugada/manhã/tarde/entardecer/
+   noite, data-fase). Na frente, folhas e teclas-pedra sólidas —
+   paisagem nunca fica atrás de texto ou ícone sem folha sólida,
+   e todo texto/ícone essencial passa em contraste AA sobre a sua
+   folha, em qualquer faixa e nos temas claro/escuro/auto
+   (data-tema decide a luz das folhas). Sem blur, sem fontes de
    fora, animações só de transform/opacity: leve p/ notebook fraco.
    ================================================================ */
+/* Variáveis registradas: a paleta da cena transiciona suave quando
+   a faixa do dia vira (sem suporte, troca de uma vez). */
+@property --ceu-1{syntax:"<color>";inherits:true;initial-value:#9fd0bd}
+@property --ceu-2{syntax:"<color>";inherits:true;initial-value:#f3e7d3}
+@property --ceu-3{syntax:"<color>";inherits:true;initial-value:#f7d9a8}
+@property --brilho-ceu{syntax:"<color>";inherits:true;initial-value:rgba(247,196,106,.55)}
+@property --mar-1{syntax:"<color>";inherits:true;initial-value:#3f8f7d}
+@property --mar-2{syntax:"<color>";inherits:true;initial-value:#256354}
+@property --areia-cena{syntax:"<color>";inherits:true;initial-value:#e8d2a8}
+@property --areia-cena-2{syntax:"<color>";inherits:true;initial-value:#d9ba82}
+@property --sol-cor{syntax:"<color>";inherits:true;initial-value:#f2b04e}
+@property --reflexo{syntax:"<color>";inherits:true;initial-value:rgba(242,176,78,.45)}
+@property --estrelas{syntax:"<number>";inherits:true;initial-value:0}
+@property --sol-op{syntax:"<number>";inherits:true;initial-value:1}
+@property --lua-op{syntax:"<number>";inherits:true;initial-value:0}
+@property --reflexo-op{syntax:"<number>";inherits:true;initial-value:.8}
+@property --nivel-mare{syntax:"<number>";inherits:true;initial-value:.5}
+@property --astro-x{syntax:"<percentage>";inherits:true;initial-value:62%}
+@property --astro-y{syntax:"<percentage>";inherits:true;initial-value:16%}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:#f3e7d3}
+html{scroll-behavior:smooth;background:var(--ceu-2,#f3e7d3)}
 img,svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
-::selection{background:#e0a458;color:#40342a}
+::selection{background:#e0a458;color:#33261a}
+/* Folhas sólidas na luz da tarde (tokens do site) + cena da tarde,
+   que é também o padrão sem JavaScript. */
 :root{color-scheme:light;--cols:6;
---areia:#f3e7d3;--areia2:#ecdcc0;--ceu:#f8efdb;--sol:#e0a458;
---brilho:rgba(224,164,88,.34);--sol-x:86%;--sol-y:-6%;
---concha:#fffaf0;--sup:#fffaf0;--sup2:#f7efe0;--campo:#fffdf6;
+--sup:#fffaf0;--sup2:#f6ead2;--campo:#fffdf6;--concha:#fffaf0;
 --pedra:#fdf6e7;--pedra2:#f6ead2;
+--texto:#3d2f24;--sec:#4f3d2c;--fraco:#5c4a37;
+--link:#1f5747;--quente:#a84a2c;--ambar-texto:#7d5518;
+--chamada-1:#234f43;--chamada-2:#2f6f5e;
 --mar:#3f8f7d;--mar-profundo:#2f6b5c;--mar-claro:#7fc4ae;
---vidro:#bfe0d2;--ambar:#d99a45;--coral:#e58a6e;--coral-forte:#b94a32;
---texto:#40342a;--sec:#6f5f4f;--fraco:#7d6a54;
---linha:rgba(94,72,40,.18);--linha-forte:rgba(94,72,40,.4);
---menu-bg:#234f45;--menu-texto:#f7efe0;
---sombra:0 16px 34px rgba(94,72,40,.16);
---sombra-pedra:0 3px 0 rgba(94,72,40,.14),0 14px 24px rgba(94,72,40,.13);
---ease:cubic-bezier(.3,1.25,.45,1);
---fonte:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
---fonte-titulo:Georgia,"Palatino Linotype","Book Antiqua",serif}
-/* --- marés do dia (luz clara; a noite entra pelo tema escuro) --- */
-html[data-fase="amanhecer"]{--ceu:#f9e3c8;--areia:#f4e2c9;--areia2:#ecd2ae;
---sol:#e58a6e;--brilho:rgba(229,138,110,.4);--sol-x:14%;--sol-y:4%;
---mar:#4a9782}
-html[data-fase="meio-dia"]{--ceu:#fbf3df;--areia:#f5ead2;--areia2:#eee0c2;
---sol:#eec27f;--brilho:rgba(238,194,127,.32);--sol-x:72%;--sol-y:-14%}
-html[data-fase="tarde"]{--ceu:#f8ead0;--areia:#f2e0c2;--areia2:#e8d0a8;
---sol:#e0a458;--brilho:rgba(224,164,88,.42);--sol-x:90%;--sol-y:16%}
-html[data-fase="entardecer"]{--ceu:#f6d9b8;--areia:#eed6b2;--areia2:#e2c294;
---sol:#e58a6e;--brilho:rgba(229,138,110,.48);--sol-x:88%;--sol-y:30%;
---pedra:#fbeed6;--mar:#35705f}
-html[data-fase="anoitecer"]{--ceu:#ecd9bd;--areia:#e9d3ae;--areia2:#dcc096;
---sol:#d97f5f;--brilho:rgba(217,127,95,.4);--sol-x:84%;--sol-y:42%}
-html[data-fase="noite"],html[data-fase="madrugada"]{
---ceu:#e8e2cf;--areia:#e9dfc9;--areia2:#dccdaa;
---sol:#bfe0d2;--brilho:rgba(127,196,174,.3);--sol-x:82%;--sol-y:2%}
+--vidro:#bfe0d2;--ambar:#d99a45;--coral:#e58a6e;--coral-forte:#a84a2c;
+--linha:rgba(61,47,36,.18);--linha-forte:rgba(94,72,40,.65);
+--menu-bg:#234f43;--menu-texto:#fdf6e7;
+--sombra:0 24px 50px rgba(62,44,22,.22);
+--sombra-pedra:inset 0 3px 4px rgba(255,255,255,.55),
+inset 0 -6px 10px rgba(94,72,40,.12),0 10px 18px rgba(62,44,22,.18);
+--ease:cubic-bezier(.34,1.4,.5,1);
+--fonte:"Segoe UI Rounded","Nunito","Quicksand",system-ui,
+-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--fonte-titulo:var(--fonte);
+/* cena: maré da tarde (12–17) */
+--ceu-1:#9fd0bd;--ceu-2:#f3e7d3;--ceu-3:#f7d9a8;
+--brilho-ceu:rgba(247,196,106,.55);
+--mar-1:#3f8f7d;--mar-2:#256354;
+--areia-cena:#e8d2a8;--areia-cena-2:#d9ba82;
+--sol-cor:#f2b04e;--reflexo:rgba(242,176,78,.45);
+--estrelas:0;--sol-op:1;--lua-op:0;--reflexo-op:.8;
+--nivel-mare:.5;--astro-x:62%;--astro-y:16%;
+transition:--ceu-1 1.8s ease,--ceu-2 1.8s ease,--ceu-3 1.8s ease,
+--brilho-ceu 1.8s ease,--mar-1 1.8s ease,--mar-2 1.8s ease,
+--areia-cena 1.8s ease,--areia-cena-2 1.8s ease,
+--sol-cor 1.8s ease,--reflexo 1.8s ease,--estrelas 1.8s ease,
+--sol-op 1.8s ease,--lua-op 1.8s ease,--reflexo-op 1.8s ease,
+--nivel-mare 1.8s ease,--astro-x 1.4s ease,--astro-y 1.4s ease}
+/* --- cena das marés do dia (as cinco faixas do site) --- */
+html[data-fase="madrugada"]{--ceu-1:#0d1a26;--ceu-2:#1a2f3d;
+--ceu-3:#33565a;--brilho-ceu:rgba(160,200,195,.20);
+--mar-1:#173f47;--mar-2:#0f2c36;
+--areia-cena:#41342a;--areia-cena-2:#2f261e;
+--reflexo:rgba(180,215,205,.30);
+--estrelas:.9;--sol-op:0;--lua-op:1;--reflexo-op:.55}
+html[data-fase="manha"]{--ceu-1:#bfe3d4;--ceu-2:#fdf0d8;
+--ceu-3:#ffd9ae;--brilho-ceu:rgba(255,205,140,.60);
+--mar-1:#57a68d;--mar-2:#2f7a66;
+--areia-cena:#f0dcb4;--areia-cena-2:#e2c48e;
+--sol-cor:#f7c46a;--reflexo:rgba(247,196,106,.40);--reflexo-op:.7}
+html[data-fase="entardecer"]{--ceu-1:#7d7fa8;--ceu-2:#e58a6e;
+--ceu-3:#f7b267;--brilho-ceu:rgba(255,154,82,.65);
+--mar-1:#2e6b6b;--mar-2:#1f4a52;
+--areia-cena:#d9a877;--areia-cena-2:#b97f52;
+--sol-cor:#ff9a52;--reflexo:rgba(255,140,90,.55);--reflexo-op:1}
+html[data-fase="noite"]{--ceu-1:#0f2230;--ceu-2:#1b3542;
+--ceu-3:#2c4f4c;--brilho-ceu:rgba(170,210,200,.22);
+--mar-1:#1d4a4e;--mar-2:#12333d;
+--areia-cena:#4a3b2c;--areia-cena-2:#382c20;
+--reflexo:rgba(190,220,210,.32);
+--estrelas:1;--sol-op:0;--lua-op:1;--reflexo-op:.6}
+/* folhas acompanhando a luz da faixa (só no tema claro; no escuro
+   as folhas são as da noite do site, em qualquer hora) */
+html[data-tema="claro"][data-fase="manha"]{--sup:#fffcf4;
+--sup2:#f9efdb;--concha:#fffcf4}
+html[data-tema="claro"][data-fase="entardecer"]{--sup:#fff3e2;
+--sup2:#fbe3c8;--concha:#fff3e2;--texto:#402a1e;--sec:#573a26;
+--fraco:#5c4030;--link:#17594c;--quente:#9c3f20;
+--ambar-texto:#7a4d10;--chamada-1:#1d4a52;--chamada-2:#2e6b6b;
+--sombra:0 24px 50px rgba(94,44,30,.30)}
 body{margin:0;color:var(--texto);min-height:100vh;overflow-x:hidden;
-background-color:var(--areia);font-family:var(--fonte);
--webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-transition:background-color .6s ease,color .6s ease}
-/* céu + sol/lua + grão de areia, pintados uma vez */
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-background:
-radial-gradient(300px 300px at var(--sol-x) var(--sol-y),var(--brilho),transparent 68%),
-radial-gradient(rgba(94,72,40,.09) 1px,transparent 1.5px),
-linear-gradient(180deg,var(--ceu),var(--areia) 42%,var(--areia2) 100%);
-background-size:auto,30px 30px,auto}
-/* a água rasa chegando por baixo, em duas línguas de maré */
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:44vh;
-z-index:-1;pointer-events:none;
-background:
-radial-gradient(90% 130% at 8% 118%,rgba(63,143,125,.2),transparent 62%),
-radial-gradient(80% 120% at 96% 122%,rgba(127,196,174,.22),transparent 60%),
-linear-gradient(180deg,transparent 55%,rgba(63,143,125,.1))}
-body.modo-edicao::after{background:
-radial-gradient(90% 130% at 8% 118%,rgba(53,112,95,.3),transparent 62%),
-radial-gradient(80% 120% at 96% 122%,rgba(229,138,110,.18),transparent 60%),
-linear-gradient(180deg,transparent 45%,rgba(53,112,95,.16))}
+background:var(--ceu-2);font-family:var(--fonte);
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* A paisagem viva do site, fixa atrás de tudo: céu, astro em arco,
+   mar com crista e nível, espuma, reflexo e areia. Nenhum texto
+   mora sobre ela — tudo fica em folhas sólidas. */
+.paisagem{position:fixed;inset:0;z-index:-1;overflow:hidden;
+pointer-events:none;--agua:calc(6vh + var(--nivel-mare)*7vh);
+background:linear-gradient(180deg,var(--ceu-1) 0%,var(--ceu-2) 52%,
+var(--ceu-3) 70%,var(--mar-1) 71%,var(--mar-2) 100%)}
+.paisagem .ceu{position:absolute;inset:0;
+background:radial-gradient(62vmax 62vmax at var(--astro-x)
+var(--astro-y),var(--brilho-ceu),transparent 62%)}
+.paisagem .estrelas{position:absolute;inset:0 0 34% 0;
+opacity:var(--estrelas);
+background-image:
+radial-gradient(1.6px 1.6px at 12% 22%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.2px 1.2px at 28% 9%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.8px 1.8px at 43% 30%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.2px 1.2px at 58% 14%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.5px 1.5px at 71% 26%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.2px 1.2px at 84% 10%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.4px 1.4px at 93% 34%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.1px 1.1px at 6% 44%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.3px 1.3px at 36% 48%,#fdf6e7 50%,transparent 51%),
+radial-gradient(1.1px 1.1px at 66% 44%,#fdf6e7 50%,transparent 51%)}
+.paisagem .astro{position:absolute;left:var(--astro-x);
+top:var(--astro-y);translate:-50% -50%;border-radius:50%}
+.paisagem .astro-sol{width:88px;height:88px;opacity:var(--sol-op);
+background:radial-gradient(circle at 42% 40%,#fff3d6 0%,
+var(--sol-cor) 58%,transparent 72%);
+box-shadow:0 0 70px 26px var(--brilho-ceu)}
+.paisagem .astro-lua{width:54px;height:54px;opacity:var(--lua-op);
+box-shadow:16px 5px 0 0 #f3e7d3;rotate:-18deg}
+.paisagem .mar-cena{position:absolute;left:0;right:0;
+bottom:var(--agua);height:27vh;
+background:linear-gradient(180deg,var(--mar-1),var(--mar-2))}
+.paisagem .mar-cena::before{content:"";position:absolute;
+left:-80px;right:-80px;top:-19px;height:20px;
+background-image:radial-gradient(circle at 20px 21px,
+var(--mar-1) 19px,transparent 20px);
+background-size:44px 20px;background-repeat:repeat-x;
+animation:onda-cena 9s ease-in-out infinite alternate}
+.paisagem .mar-cena::after{content:"";position:absolute;inset:0;
+background:repeating-linear-gradient(178deg,transparent 0 13px,
+var(--reflexo) 13px 15px,transparent 15px 30px);
+opacity:calc(var(--reflexo-op)*.35);
+-webkit-mask-image:linear-gradient(90deg,transparent
+calc(var(--astro-x) - 130px),#000 var(--astro-x),
+transparent calc(var(--astro-x) + 130px));
+mask-image:linear-gradient(90deg,transparent
+calc(var(--astro-x) - 130px),#000 var(--astro-x),
+transparent calc(var(--astro-x) + 130px))}
+.paisagem .areia-cena{position:absolute;left:0;right:0;bottom:0;
+height:calc(var(--agua) + 1.6vh);
+background:linear-gradient(180deg,var(--areia-cena),
+var(--areia-cena-2));border-radius:50% 50% 0 0/2.2vh 2.2vh 0 0}
+.paisagem .espuma{position:absolute;left:-80px;right:-80px;
+bottom:calc(var(--agua) + .7vh);height:13px;opacity:.85;
+background-image:radial-gradient(circle at 16px 14px,
+rgba(255,250,240,.9) 12px,transparent 13px);
+background-size:38px 13px;background-repeat:repeat-x;
+animation:onda-cena 13s ease-in-out infinite alternate-reverse}
+.paisagem .reflexo{position:absolute;top:var(--astro-y);bottom:0;
+left:var(--astro-x);width:190px;translate:-50% 0;
+opacity:var(--reflexo-op);
+background:linear-gradient(180deg,transparent 18%,
+var(--reflexo) 62%,transparent 98%);
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%,
+transparent);
+mask-image:linear-gradient(90deg,transparent,#000 50%,transparent)}
+@keyframes onda-cena{from{transform:translateX(0)}
+to{transform:translateX(44px)}}
 /* ---------- topo: logo, onda, fase, conexão, Editar ---------- */
-header{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;
-max-width:1220px;margin:auto;padding:26px 30px 6px}
-.brand{display:flex;flex-direction:column;align-items:flex-start}
-header img.logo-img{display:block;height:54px;width:auto;
-max-width:min(300px,68vw);object-fit:contain;object-position:left center}
-.onda-logo{width:158px;height:11px;margin:3px 0 0 4px;color:var(--coral)}
-body.modo-edicao .onda-logo{color:var(--mar)}
-.sub{color:var(--fraco);font-size:12px;font-weight:650;letter-spacing:.04em}
-.topo-acoes{margin-left:auto;display:flex;align-items:center;gap:14px;
-padding-top:8px}
-.fase-rotulo{font-family:var(--fonte-titulo);font-style:italic;
-font-size:14.5px;color:var(--sec);white-space:nowrap}
+header{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;
+max-width:1220px;margin:auto;padding:22px 30px 6px}
+/* a marca mora numa folha sólida, como o topo opaco do site */
+.brand{display:flex;flex-direction:column;align-items:flex-start;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:34px 42px 32px 44px;
+box-shadow:var(--sombra);padding:16px 22px 14px}
+/* a logo (tinta marrom) fica sempre numa concha clara, em toda maré */
+header img.logo-img{display:block;height:50px;width:auto;
+max-width:min(300px,68vw);object-fit:contain;object-position:left center;
+background:#f9f1de;border-radius:16px 20px 14px 22px;
+padding:5px 12px;box-shadow:0 4px 12px rgba(62,44,22,.16)}
+.onda-logo{width:158px;height:11px;margin:8px 0 0 4px;color:var(--quente)}
+body.modo-edicao .onda-logo{color:var(--link)}
+.sub{color:var(--fraco);font-size:12.5px;font-weight:650;letter-spacing:.02em}
+.mare-explicacao{margin:7px 0 0;color:var(--sec);font-size:13px;
+font-weight:650;line-height:1.45;max-width:38ch}
+body.modo-edicao .mare-explicacao{display:none}
+.topo-acoes{margin-left:auto;display:flex;align-items:center;gap:10px;
+flex-wrap:wrap;padding-top:8px}
+/* selo da maré atual, o mesmo do site: pílula sólida com a hora */
+.fase-rotulo{display:inline-flex;align-items:center;gap:8px;
+padding:9px 15px;font-size:13px;font-weight:700;color:var(--sec);
+font-variant-numeric:tabular-nums;white-space:nowrap;
+background:var(--sup);border:1px solid var(--linha);
+border-radius:999px 999px 999px 8px;box-shadow:var(--sombra-pedra)}
+.fase-rotulo::before{content:"";width:9px;height:9px;flex:none;
+border-radius:50%;background:var(--ambar-texto);
+box-shadow:0 0 0 3px var(--sup2)}
 #modo-titulo{display:none;align-items:baseline;gap:12px;margin-top:10px}
-#modo-nome{font-family:var(--fonte-titulo);font-size:30px;font-weight:700;
-letter-spacing:-.01em;line-height:1}
+#modo-nome{font-size:28px;font-weight:800;
+letter-spacing:-.015em;line-height:1}
 #modo-titulo .selo{font-size:10.5px;font-weight:800;letter-spacing:.14em;
-text-transform:uppercase;color:#7a4a12;background:rgba(224,164,88,.32);
+text-transform:uppercase;color:var(--ambar-texto);background:var(--sup);
+border:1px solid var(--linha);
 padding:4px 10px;border-radius:999px 999px 999px 3px}
 body.modo-edicao #modo-titulo{display:flex}
-body.modo-edicao .fase-rotulo{display:none}
 main{padding:14px 30px 56px;max-width:1220px;margin:auto}
-.conexao{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
-font-weight:700;color:var(--sec);white-space:nowrap}
-.conexao i{width:9px;height:9px;flex:none;background:var(--mar);
+.conexao{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;
+font-weight:700;color:var(--sec);white-space:nowrap;
+background:var(--sup);border:1px solid var(--linha);
+border-radius:999px 999px 999px 8px;padding:9px 14px;
+box-shadow:var(--sombra-pedra)}
+.conexao i{width:9px;height:9px;flex:none;background:var(--link);
 border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
-box-shadow:0 0 0 3px rgba(63,143,125,.18)}
-.conexao.reconectando i{background:var(--ambar);
-box-shadow:0 0 0 3px rgba(224,164,88,.25);animation:pulso 1s ease-in-out infinite}
-.conexao.sem i{background:var(--coral-forte);
-box-shadow:0 0 0 3px rgba(200,95,66,.22)}
+box-shadow:0 0 0 3px var(--sup2)}
+.conexao.reconectando i{background:var(--ambar-texto);
+animation:pulso 1s ease-in-out infinite}
+.conexao.sem i{background:var(--quente)}
 body:not(.modo-edicao) .conexao.ok #conexao-txt{display:none}
 @keyframes pulso{50%{transform:scale(1.45)}}
-#btnEdit{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;
-font-size:13px;font-weight:750;background:transparent;color:var(--texto);
+#btnEdit{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;
+min-height:44px;
+font-size:13px;font-weight:750;background:var(--sup);color:var(--texto);
 border:1.5px solid var(--linha-forte);border-radius:999px 999px 999px 6px;
-box-shadow:none}
+box-shadow:var(--sombra-pedra)}
 #btnEdit svg{width:14px;height:14px;flex:none}
-#btnEdit:hover{border-color:var(--mar);color:var(--mar-profundo);
+#btnEdit:hover{border-color:var(--link);color:var(--link);
 transform:translateY(-1px)}
-body.modo-edicao #btnEdit{background:var(--mar-profundo);color:#f7efe0;
-border-color:var(--mar-profundo)}
+body.modo-edicao #btnEdit{background:linear-gradient(140deg,
+var(--chamada-1),var(--chamada-2));color:#fdf6e7;
+border-color:transparent}
 /* ---------- páginas-concha + ferramentas ---------- */
 #ferramentas-painel{margin:8px 0 16px}
 .abas{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;
 scrollbar-width:none}
 .abas::-webkit-scrollbar{display:none}
 .aba{flex:none;display:inline-flex;align-items:center;gap:8px;
-padding:9px 18px 11px;font-size:14px;font-weight:750;color:var(--sec);
-background:rgba(255,250,240,.55);border:1.5px solid var(--linha);
-border-bottom:none;border-radius:24px 24px 8px 8px;box-shadow:none;
+min-height:44px;padding:10px 18px 12px;font-size:14px;font-weight:750;color:var(--sec);
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1.5px solid var(--linha);
+border-radius:24px 24px 10px 10px;box-shadow:var(--sombra-pedra);
 position:relative}
-.aba::before{content:"";width:7px;height:7px;flex:none;
-background:var(--coral);border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
-opacity:.55}
+.aba::before{content:"";width:8px;height:8px;flex:none;
+background:var(--quente);border-radius:60% 40% 55% 45%/50% 60% 40% 50%}
 .aba:hover{color:var(--texto);transform:translateY(-2px)}
-.aba.sel{background:var(--mar-profundo);color:#f7efe0;
-border-color:var(--mar-profundo);transform:translateY(-2px)}
-.aba.sel::before{background:var(--ambar);opacity:1}
+.aba.sel{background:linear-gradient(140deg,var(--chamada-1),
+var(--chamada-2));color:#fdf6e7;
+border-color:transparent;transform:translateY(-2px)}
+.aba.sel::before{background:#f7d9a8}
 /* ---------- grade livre: pedras sobre a areia ---------- */
 .grade-wrap{position:relative}
 .grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);
@@ -1920,7 +2063,9 @@ grid-auto-rows:150px;gap:16px;position:relative;z-index:1}
 .card,.edit-card{position:relative;display:flex;flex-direction:column;
 align-items:flex-start;text-align:left;width:100%;height:100%;
 padding:16px 16px 14px;color:var(--texto);overflow:hidden;
-background:linear-gradient(155deg,var(--pedra),var(--pedra2));
+background:linear-gradient(150deg,
+color-mix(in srgb,var(--c,#3f8f7d) 12%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 26%,var(--sup2)));
 border:1.5px solid var(--linha);
 border-radius:34px 22px 36px 20px/26px 34px 22px 32px;
 box-shadow:var(--sombra-pedra);
@@ -1935,29 +2080,32 @@ border-radius:20px 30px 38px 22px/32px 22px 24px 36px}
 border-radius:30px 36px 18px 28px/24px 36px 28px 20px}
 .grid .card:nth-child(6n),.grid .edit-card:nth-child(6n){
 border-radius:24px 20px 32px 38px/36px 28px 20px 26px}
-/* poça de cor do atalho no canto, como água retida na pedra */
-.card::before,.edit-card::before{content:"";position:absolute;
-top:-46px;right:-46px;width:118px;height:118px;pointer-events:none;
-background:var(--c,#3f8f7d);opacity:.16;
-border-radius:58% 42% 55% 45%/48% 58% 42% 52%;
-transition:opacity .25s ease,transform .35s var(--ease)}
+/* a cor do atalho tinge a pedra; o ícone mora numa placa sólida
+   de concha, com a cor aprofundada até passar em AA sobre ela —
+   nenhuma cor escolhida (nem a mais clara) se mistura à placa */
 .card:hover{transform:translateY(-3px) rotate(-.4deg);
 border-color:var(--linha-forte);
-box-shadow:0 5px 0 rgba(94,72,40,.14),0 20px 30px rgba(94,72,40,.18)}
-.card:hover::before{opacity:.26;transform:scale(1.12)}
+box-shadow:inset 0 3px 4px rgba(255,255,255,.55),
+0 5px 0 rgba(94,72,40,.14),0 20px 30px rgba(94,72,40,.22)}
 .card:active{transform:translateY(1px) scale(.985);
-box-shadow:0 1px 0 rgba(94,72,40,.16),0 8px 16px rgba(94,72,40,.15)}
+box-shadow:inset 0 2px 3px rgba(255,255,255,.5),
+0 1px 0 rgba(94,72,40,.16),0 8px 16px rgba(94,72,40,.18)}
 .card.executando{transform:translateY(2px) scale(.975);
-border-color:var(--coral);box-shadow:0 0 0 3px rgba(229,138,110,.4)}
-.card.executando::before{opacity:.4;transform:scale(1.3)}
-.card.destaque{border-color:var(--ambar);
-box-shadow:0 0 0 4px rgba(224,164,88,.45),var(--sombra-pedra)}
+border-color:var(--quente);box-shadow:0 0 0 3px var(--sup),
+0 0 0 6px var(--quente)}
+.card.destaque{border-color:var(--ambar-texto);
+box-shadow:0 0 0 3px var(--sup),0 0 0 7px var(--ambar-texto),
+var(--sombra-pedra)}
 .card .ic,.edit-card .ic{position:relative;z-index:1;flex:none;
 width:54px;height:54px;display:grid;place-items:center;
-background:rgba(191,224,210,.5);
-background:color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--concha));
+background:color-mix(in srgb,var(--c,#3f8f7d) 18%,var(--concha));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%;
-box-shadow:inset 0 -3px 0 rgba(94,72,40,.1)}
+box-shadow:inset 0 2px 3px rgba(255,255,255,.7),
+inset 0 -3px 0 rgba(94,72,40,.12)}
+.card .ic>span,.edit-card .ic>span,.tipo .ic,
+.mini-grade .mini>span:first-child,
+#busca-resultados button>span:first-child{
+color:color-mix(in srgb,var(--c,#3f8f7d) 45%,#2f2115)!important}
 .grid .card:nth-child(3n+2) .ic,.grid .edit-card:nth-child(3n+2) .ic{
 border-radius:42% 58% 45% 55%/58% 42% 52% 48%}
 .grid .card:nth-child(3n) .ic,.grid .edit-card:nth-child(3n) .ic{
@@ -1966,7 +2114,7 @@ border-radius:50% 50% 42% 58%/42% 55% 45% 58%}
 .card img,.edit-card img{width:38px;height:38px;object-fit:contain;
 border-radius:10px}
 .card .nm,.edit-card .nm{position:relative;z-index:1;margin-top:auto;
-padding-top:10px;font-size:15px;font-weight:760;line-height:1.22;
+padding-top:10px;font-size:15px;font-weight:800;line-height:1.22;
 letter-spacing:-.01em;overflow-wrap:anywhere}
 .tam-2x2 .ic{width:76px;height:76px}
 .tam-2x2 svg{width:42px;height:42px}
@@ -1980,19 +2128,21 @@ letter-spacing:-.01em;overflow-wrap:anywhere}
 .reorganizando .edit-card:active{cursor:grabbing}
 .grade-linhas{position:absolute;inset:0;z-index:0;display:grid;
 grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:150px;gap:16px}
-.grade-linhas i{border:1.5px dashed rgba(63,143,125,.22);
+.grade-linhas i{border:1.5px dashed var(--link);
+background:color-mix(in srgb,var(--sup) 62%,transparent);
 border-radius:30px 22px 32px 20px/24px 30px 20px 28px}
 .alvo-celula{position:absolute;z-index:0;opacity:0;pointer-events:none;
-background:rgba(127,196,174,.28);border:2px solid var(--mar);
+background:color-mix(in srgb,var(--mar-claro) 38%,var(--sup));
+border:2px solid var(--link);
 border-radius:32px 22px 34px 20px/24px 32px 20px 30px;
 transition:opacity .15s ease,transform .3s var(--ease)}
-.alvo-celula.invalido{background:rgba(229,138,110,.3);
-border-color:var(--coral-forte)}
+.alvo-celula.invalido{background:color-mix(in srgb,var(--coral) 38%,
+var(--sup));border-color:var(--quente)}
 .borda{position:absolute;z-index:3;touch-action:none}
 .borda-dir{top:12px;right:0;width:22px;height:calc(100% - 24px);cursor:ew-resize}
 .borda-baixo{left:12px;bottom:0;height:22px;width:calc(100% - 24px);cursor:ns-resize}
 .borda-canto{right:0;bottom:0;width:34px;height:34px;cursor:nwse-resize}
-.borda::after{content:"";position:absolute;background:var(--mar);
+.borda::after{content:"";position:absolute;background:var(--link);
 border-radius:999px;opacity:0;transition:opacity .15s ease}
 .borda-dir::after{right:5px;top:50%;width:5px;height:44px;
 transform:translateY(-50%)}
@@ -2002,24 +2152,32 @@ transform:translateX(-50%)}
 border-radius:60% 40% 55% 45%/50% 60% 40% 50%}
 .edit-card:hover .borda::after,.redimensionando .borda::after{opacity:.85}
 .tam-chip{position:absolute;z-index:4;top:10px;right:10px;
-background:var(--texto);color:var(--areia);font-size:12px;font-weight:800;
+background:#3d2f24;color:#fdf6e7;font-size:12px;font-weight:800;
 padding:4px 11px;border-radius:999px 999px 999px 3px;pointer-events:none}
 .arrastando-fantasma{position:fixed;z-index:60;margin:0;pointer-events:none;
 box-shadow:0 26px 44px rgba(64,52,42,.32);will-change:transform}
 .arrastando-fantasma.soltando{transition:transform .4s var(--ease)}
-.arrastando-origem{opacity:.35}
+.arrastando-origem{opacity:.45}
 .moldando{will-change:transform}
 .grid:has(>.vazio){display:block}
-.vazio{max-width:520px;margin:9vh auto 0;text-align:center;padding:0 12px}
-.vazio svg{width:150px;height:16px;color:var(--mar);margin-bottom:14px}
-.vazio h2{font-family:var(--fonte-titulo);font-size:30px;margin:0 0 8px;
-font-weight:700}
+.vazio{max-width:560px;margin:7vh auto 0;text-align:center;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:40px 48px 36px 52px;
+box-shadow:var(--sombra);padding:34px 30px 30px}
+.vazio svg{width:150px;height:16px;color:var(--link);margin-bottom:14px}
+.vazio h2{font-size:30px;margin:0 0 8px;font-weight:800;
+letter-spacing:-.015em}
 .vazio p{color:var(--sec);line-height:1.6;margin:0 0 20px}
 .entra-modo{animation:entra .45s var(--ease)}
 @keyframes entra{from{opacity:0;transform:translateY(14px)}}
 /* ---------- superfícies e botões ---------- */
-.glass{background:linear-gradient(160deg,var(--sup),var(--sup2));
-border:1.5px solid var(--linha);box-shadow:var(--sombra)}
+.glass{background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);box-shadow:var(--sombra)}
+/* teclas-pedra tingidas pela cor do atalho, como a prévia do site
+   (depois do .glass, para o tingimento valer sobre a folha) */
+.card,.edit-card{background:linear-gradient(150deg,
+color-mix(in srgb,var(--c,#3f8f7d) 12%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 26%,var(--sup2)))}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 button,.btn{font:inherit;font-weight:720;color:var(--texto);
 background:var(--sup);border:1.5px solid var(--linha);
@@ -2030,16 +2188,22 @@ transition:transform .2s var(--ease),border-color .15s ease,
 background-color .15s ease,color .15s ease}
 button:hover{transform:translateY(-1px);border-color:var(--linha-forte)}
 button:active{transform:translateY(1px) scale(.985);box-shadow:none}
-button:disabled{opacity:.55;cursor:default;transform:none}
-.prim{background:linear-gradient(140deg,var(--mar),var(--mar-profundo));
-color:#fbf3df;border-color:var(--mar-profundo)}
-.prim:hover{border-color:var(--mar-profundo);color:#fff}
-.perigo{background:rgba(229,138,110,.16);color:#9c3d24;
-border-color:rgba(200,95,66,.45)}
-.perigo:hover{background:rgba(229,138,110,.28);border-color:var(--coral-forte)}
-:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-.card:focus-visible,.edit-card:focus-visible{outline:3px solid var(--coral);
-outline-offset:4px}
+button:disabled{opacity:.72;cursor:default;transform:none}
+/* botão de chamada do site: pedra de mar profundo, texto de areia */
+.prim{background:linear-gradient(140deg,var(--chamada-1),
+var(--chamada-2));color:#fdf6e7;border-color:transparent;
+box-shadow:inset 0 2px 3px rgba(255,255,255,.30),
+0 12px 24px rgba(23,63,71,.32)}
+.prim:hover{color:#fdf6e7;transform:translateY(-2px)}
+.perigo{background:color-mix(in srgb,var(--coral) 18%,var(--sup));
+color:#9c3d24;border-color:var(--quente)}
+.perigo:hover{background:color-mix(in srgb,var(--coral) 24%,var(--sup));
+border-color:var(--quente)}
+/* foco visível sobre folha e sobre paisagem: anel quente + folha */
+:focus-visible{outline:3px solid var(--quente);outline-offset:2px;
+box-shadow:0 0 0 6px var(--sup)}
+.card:focus-visible,.edit-card:focus-visible{outline:3px solid var(--quente);
+outline-offset:3px;box-shadow:0 0 0 7px var(--sup)}
 /* ---------- editor: folha sobre areia molhada ---------- */
 #editor.em-form #editor-home{display:none}
 .acoes-primarias{display:grid;grid-template-columns:2fr 1fr;gap:12px;
@@ -2055,56 +2219,74 @@ border-radius:22px 22px 22px 8px;box-shadow:var(--sombra)}
 #busca-resultados button{display:flex;align-items:center;gap:12px;width:100%;
 text-align:left;background:transparent;border:none;box-shadow:none;
 border-radius:14px;padding:10px 12px}
-#busca-resultados button:hover{background:rgba(127,196,174,.18);transform:none}
+#busca-resultados button:hover{background:color-mix(in srgb,
+var(--mar-claro) 20%,var(--sup));transform:none}
 #busca-resultados small{margin-left:auto;color:var(--fraco);font-weight:650}
-#busca-resultados img,#busca-resultados svg{width:26px;height:26px;flex:none}
-.dica-curta{color:var(--sec);font-size:13.5px;line-height:1.55;margin:16px 2px}
-.grupo-titulo{font-family:var(--fonte-titulo);font-size:21px;font-weight:700;
-margin:30px 0 4px;display:flex;align-items:center;gap:12px}
-.grupo-titulo::after{content:"";flex:1;height:2px;border-radius:2px;
-background:linear-gradient(90deg,var(--vidro),transparent)}
+#busca-resultados img{width:32px;height:32px;flex:none;object-fit:contain;
+background:var(--concha);border-radius:10px;padding:3px}
+#busca-resultados button>span:first-child{flex:none;width:36px;height:36px;
+display:grid;place-items:center;background:color-mix(in srgb,
+var(--c,#3f8f7d) 18%,var(--concha));
+border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
+#busca-resultados svg{width:22px;height:22px}
+.dica-curta{color:var(--sec);font-size:13.5px;line-height:1.55;
+margin:16px 0;background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:20px 26px 18px 28px;
+box-shadow:var(--sombra-pedra);padding:13px 18px}
+.grupo-titulo{font-size:21px;font-weight:800;letter-spacing:-.01em;
+margin:28px 0 10px;display:inline-flex;align-items:center;gap:12px;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:999px 999px 999px 10px;
+box-shadow:var(--sombra-pedra);padding:9px 20px 9px 14px}
+.grupo-titulo::before{content:"";width:30px;height:15px;flex:none;
+border-radius:60% 40% 55% 45%/50% 60% 40% 50%;
+background:linear-gradient(120deg,var(--mar-1),var(--sol-cor));
+box-shadow:0 4px 10px rgba(62,44,22,.25)}
 .secoes-grade{display:grid;gap:0 44px}
 @media(min-width:900px){.secoes-grade{grid-template-columns:1fr 1fr;
 align-items:start}}
 .menu-secoes{display:flex;flex-direction:column}
 .secao-linha{display:flex;align-items:center;gap:15px;width:100%;
-text-align:left;background:transparent;border:none;box-shadow:none;
-border-bottom:1.5px dashed var(--linha);border-radius:0;
-padding:16px 8px;min-height:0}
-.secao-linha:hover{transform:none;background:rgba(255,250,240,.5);
-border-bottom-color:var(--mar-claro)}
+text-align:left;margin:0 0 10px;min-height:0;
+background:linear-gradient(165deg,var(--sup),var(--sup2));
+border:1px solid var(--linha);border-radius:26px 30px 24px 32px;
+box-shadow:var(--sombra-pedra);padding:15px 18px}
+.menu-secoes .secao-linha:nth-child(even){
+border-radius:30px 24px 32px 26px}
+.secao-linha:hover{transform:translateY(-2px);border-color:var(--link)}
 .secao-linha .ic{flex:none;width:46px;height:46px;display:grid;
-place-items:center;color:var(--mar-profundo);
-background:rgba(191,224,210,.45);
+place-items:center;color:var(--link);
+background:color-mix(in srgb,var(--mar-claro) 30%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
-.menu-secoes .secao-linha:nth-child(even) .ic{background:rgba(224,164,88,.28);
-color:#8a5a16;border-radius:42% 58% 45% 55%/58% 42% 52% 48%}
+.menu-secoes .secao-linha:nth-child(even) .ic{
+background:color-mix(in srgb,#e0a458 32%,var(--sup));
+color:var(--ambar-texto);border-radius:42% 58% 45% 55%/58% 42% 52% 48%}
 .secao-linha .ic svg{width:23px;height:23px}
 .secao-linha .grow{flex:1;min-width:0}
 .secao-linha b{display:block;font-size:16px;letter-spacing:-.01em}
 .secao-linha small{display:block;color:var(--sec);font-size:13px;
 line-height:1.45;margin-top:2px;font-weight:550}
-.secao-linha .seta{font-family:var(--fonte-titulo);font-size:26px;
-color:var(--coral-forte);flex:none}
-.secao-linha .estado{font-weight:800;color:var(--mar-profundo);
+.secao-linha .seta{font-size:26px;font-weight:800;
+color:var(--quente);flex:none}
+.secao-linha .estado{font-weight:800;color:var(--link);
 font-size:13.5px;white-space:nowrap}
 .linha-pagina{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 padding:15px 18px;margin:10px 0;border-radius:24px 16px 26px 14px}
 .linha-pagina .grow{flex:1;font-weight:760;font-size:16px;min-width:120px}
-.linha-pagina.atual{border-color:var(--mar);
-box-shadow:inset 5px 0 0 var(--mar),var(--sombra)}
+.linha-pagina.atual{border-color:var(--link);
+box-shadow:inset 5px 0 0 var(--link),var(--sombra)}
 /* ---------- formulários / passos de criação ---------- */
 .ed{position:relative;border-radius:8px 34px 10px 30px;
 padding:26px clamp(20px,4vw,38px) 30px;margin:14px 0 30px;overflow:hidden}
 .ed::before{content:"";position:absolute;top:0;bottom:0;left:0;width:6px;
-background:linear-gradient(180deg,var(--coral),var(--ambar),var(--mar))}
+background:linear-gradient(180deg,var(--quente),var(--sol-cor),var(--mar-1))}
 .passos{display:flex;align-items:center;gap:16px;margin:0 0 8px;flex-wrap:wrap}
-.passos button{padding:8px 15px;font-size:13.5px;background:transparent;
-box-shadow:none;border-radius:999px 999px 6px 999px}
-.passos h3{font-family:var(--fonte-titulo);font-size:clamp(26px,4vw,34px);
-font-weight:700;margin:0;letter-spacing:-.015em}
-.olho{display:block;font-size:11px;font-weight:850;letter-spacing:.18em;
-text-transform:uppercase;color:var(--coral-forte);margin:0 0 6px}
+.passos button{padding:10px 15px;min-height:44px;font-size:13.5px;
+background:var(--sup);border-radius:999px 999px 6px 999px}
+.passos h3{font-size:clamp(26px,4vw,34px);
+font-weight:800;margin:0;letter-spacing:-.02em}
+.olho{display:block;font-size:11.5px;font-weight:800;letter-spacing:.16em;
+text-transform:uppercase;color:var(--link);margin:0 0 6px}
 label{display:block;font-size:11.5px;font-weight:820;letter-spacing:.13em;
 text-transform:uppercase;color:var(--sec);margin:20px 0 8px}
 input,select{font:inherit;color:var(--texto);background:var(--campo);
@@ -2112,24 +2294,27 @@ border:1.5px solid var(--linha-forte);border-radius:8px 18px 8px 18px;
 padding:13px 16px;width:100%;min-height:50px;
 transition:border-color .15s ease,box-shadow .15s ease}
 input::placeholder{color:var(--fraco)}
-input:focus,select:focus{outline:none;border-color:var(--mar);
-box-shadow:0 0 0 4px rgba(127,196,174,.3)}
+input:focus,select:focus{outline:3px solid var(--quente);
+outline-offset:1px;border-color:var(--link);
+box-shadow:0 0 0 6px var(--sup)}
 select option{background:var(--sup);color:var(--texto)}
-.erro{color:#b94a32;font-size:14px;line-height:1.5;min-height:0;margin:8px 0}
-.aviso-perigo{color:#9c3d24;background:rgba(229,138,110,.18);
-border:1.5px dashed rgba(200,95,66,.5);border-radius:16px 16px 16px 6px;
+.erro{color:#a83e28;font-size:14px;line-height:1.5;min-height:0;margin:8px 0}
+.aviso-perigo{color:#9c3d24;
+background:color-mix(in srgb,var(--coral) 20%,var(--sup));
+border:1.5px dashed var(--quente);border-radius:16px 16px 16px 6px;
 padding:12px 16px;line-height:1.5}
 details.avancado{margin:22px 0 4px;border-top:1.5px dashed var(--linha);
 padding-top:14px}
 details.avancado summary,details.ver-atalhos summary{cursor:pointer;
-font-weight:780;color:var(--mar-profundo);padding:6px 0}
+font-weight:800;color:var(--link);padding:12px 0;min-height:44px}
+details>summary{cursor:pointer;padding:12px 0;min-height:44px}
 .chips{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
 .chips button{padding:10px 17px;border-radius:999px 999px 999px 6px;
-background:transparent;box-shadow:none;font-size:14px}
+background:var(--sup);font-size:14px}
 .chips button small{color:var(--fraco);font-weight:650}
-.chips button.sel{background:var(--mar-profundo);color:#fbf3df;
-border-color:var(--mar-profundo)}
-.chips button.sel small{color:var(--vidro)}
+.chips button.sel{background:linear-gradient(140deg,var(--chamada-1),
+var(--chamada-2));color:#fdf6e7;border-color:transparent}
+.chips button.sel small{color:#d7efe4}
 .tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));
 gap:14px;margin:16px 0}
 .tipo{position:relative;display:flex;flex-direction:column;
@@ -2137,37 +2322,42 @@ align-items:flex-start;gap:5px;text-align:left;min-height:142px;
 padding:19px;border-radius:30px 20px 32px 18px/22px 30px 18px 28px;
 overflow:hidden}
 .tipo:nth-child(even){border-radius:20px 32px 18px 30px/30px 20px 28px 18px}
-.tipo::before{content:"";position:absolute;top:-40px;right:-40px;
-width:104px;height:104px;background:var(--c,#3f8f7d);opacity:.15;
-border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
+.tipo{background:linear-gradient(150deg,
+color-mix(in srgb,var(--c,#3f8f7d) 10%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--sup2)))}
 .tipo:hover{transform:translateY(-3px) rotate(-.4deg)}
 .tipo .ic{position:relative;width:50px;height:50px;display:grid;
-place-items:center;background:rgba(191,224,210,.45);
-background:color-mix(in srgb,var(--c,#3f8f7d) 20%,var(--concha));
-border-radius:58% 42% 55% 45%/48% 58% 42% 52%;margin-bottom:7px}
+place-items:center;
+background:color-mix(in srgb,var(--c,#3f8f7d) 18%,var(--concha));
+border-radius:58% 42% 55% 45%/48% 58% 42% 52%;margin-bottom:7px;
+box-shadow:inset 0 2px 3px rgba(255,255,255,.7)}
 .tipo svg{width:27px;height:27px}
 .tipo b{position:relative;font-size:16.5px;letter-spacing:-.01em}
 .tipo small{position:relative;color:var(--sec);line-height:1.4;font-weight:550}
-.grupo{display:flex;align-items:center;gap:11px;font-family:var(--fonte-titulo);
-font-size:19px;font-weight:700;margin:26px 0 4px}
-.grupo::before{content:"";width:11px;height:11px;flex:none;
-background:var(--coral);border-radius:60% 40% 55% 45%/50% 60% 40% 50%}
+.grupo{display:flex;align-items:center;gap:11px;
+font-size:19px;font-weight:800;letter-spacing:-.01em;margin:26px 0 4px}
+.grupo::before{content:"";width:12px;height:12px;flex:none;
+background:linear-gradient(145deg,var(--sol-cor),var(--quente));
+border:2px solid var(--sup);
+border-radius:58% 42% 55% 45%/48% 55% 45% 52%}
 .grupo:first-of-type{margin-top:14px}
 .progs{margin-top:6px}
 .prog{display:flex;align-items:center;gap:15px;width:100%;text-align:left;
 background:transparent;border:none;box-shadow:none;border-radius:0;
 border-bottom:1.5px dashed var(--linha);padding:13px 8px;min-height:0}
-.prog:hover{transform:none;background:rgba(255,250,240,.55)}
-.prog img{width:42px;height:42px;object-fit:contain;border-radius:11px;flex:none}
+.prog:hover{transform:none;background:var(--sup2)}
+.prog img{width:42px;height:42px;object-fit:contain;border-radius:11px;
+flex:none;background:var(--concha);padding:3px}
 .prog .gen{width:42px;height:42px;flex:none;display:grid;place-items:center;
-color:var(--mar);background:rgba(191,224,210,.45);
+color:var(--link);
+background:color-mix(in srgb,var(--mar-claro) 30%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
 .prog .gen svg{width:23px;height:23px}
 .prog b{display:block;font-size:15.5px}
 .prog small{display:block;color:var(--fraco);font-size:12.5px;
 font-weight:650;margin-top:1px}
-.letra{font-family:var(--fonte-titulo);font-size:22px;font-weight:700;
-color:var(--mar-profundo);margin:22px 0 2px}
+.letra{font-size:22px;font-weight:800;letter-spacing:-.01em;
+color:var(--link);margin:22px 0 2px}
 .previa{display:grid;grid-template-columns:196px 1fr;gap:28px;
 align-items:start;margin:18px 0}
 .previa .card{width:196px;height:196px;cursor:default}
@@ -2177,22 +2367,24 @@ align-items:start;margin:18px 0}
 .previa .campos label:first-child{margin-top:2px}
 .cores{display:flex;gap:11px;flex-wrap:wrap;margin:8px 0}
 .cores button{width:44px;height:44px;min-height:44px;padding:0;
-border:3px solid transparent;
+border:3px solid var(--linha-forte);
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%;box-shadow:var(--sombra-pedra)}
 .cores button.sel{border-color:var(--texto);transform:scale(1.12) rotate(-4deg)}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));
 gap:9px}
 .icons button{height:52px;min-height:52px;padding:0;display:grid;
-place-items:center;background:transparent;box-shadow:none;
+place-items:center;background:var(--sup);color:var(--link)!important;
 border-radius:18px 12px 20px 12px}
-.icons button.sel{background:rgba(127,196,174,.28);border-color:var(--mar)}
+.icons button.sel{background:color-mix(in srgb,var(--mar-claro) 34%,
+var(--sup));border-color:var(--link)}
 .icons svg{width:26px;height:26px}
 .icons img{width:30px;height:30px;object-fit:contain}
 /* ---------- tema nas configurações ---------- */
 .tema-caixa{border-radius:8px 30px 10px 26px;padding:20px 22px;margin:10px 0 6px}
 .tema-topo{display:flex;gap:15px;align-items:flex-start}
 .tema-topo .ic{flex:none;width:46px;height:46px;display:grid;
-place-items:center;color:#8a5a16;background:rgba(224,164,88,.3);
+place-items:center;color:var(--ambar-texto);
+background:color-mix(in srgb,#e0a458 34%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
 .tema-topo .ic svg{width:23px;height:23px}
 .tema-topo b{display:block;font-size:16px}
@@ -2200,21 +2392,21 @@ border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
 line-height:1.5;margin-top:2px;font-weight:550}
 .tema-opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
 margin-top:18px}
-.tema-opcoes button{padding:14px 10px;text-align:center;background:transparent;
-box-shadow:none;border-radius:22px 14px 24px 12px;font-size:15px}
+.tema-opcoes button{padding:14px 10px;text-align:center;
+background:var(--sup);border-radius:22px 14px 24px 12px;font-size:15px}
 .tema-opcoes button small{display:block;color:var(--fraco);font-size:12px;
 font-weight:650;margin-top:3px}
-.tema-opcoes button.sel{background:var(--mar-profundo);color:#fbf3df;
-border-color:var(--mar-profundo)}
-.tema-opcoes button.sel small{color:var(--vidro)}
+.tema-opcoes button.sel{background:linear-gradient(140deg,
+var(--chamada-1),var(--chamada-2));color:#fdf6e7;border-color:transparent}
+.tema-opcoes button.sel small{color:#d7efe4}
 /* ---------- predefinições e grade ideal ---------- */
 .perfis{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
 gap:18px;margin-top:16px}
 .perfil{position:relative;padding:22px;border-radius:8px 32px 10px 28px;
 overflow:hidden}
 .perfil::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
-background:linear-gradient(90deg,var(--mar),var(--ambar),var(--coral))}
-.perfil h4{font-family:var(--fonte-titulo);font-size:23px;margin:4px 0 6px}
+background:linear-gradient(90deg,var(--mar-1),var(--sol-cor),var(--quente))}
+.perfil h4{font-size:23px;font-weight:800;letter-spacing:-.01em;margin:4px 0 6px}
 .perfil p{margin:0;color:var(--sec);font-size:13.5px;line-height:1.55}
 .mini-grade{display:grid;grid-template-columns:repeat(6,1fr);
 grid-auto-rows:56px;gap:7px;margin:16px 0}
@@ -2225,13 +2417,18 @@ border:1.5px solid var(--linha);
 border-radius:16px 11px 18px 10px/12px 16px 10px 14px;
 font-size:9.5px;font-weight:720;text-align:center;line-height:1.15}
 .mini-grade .mini:nth-child(even){border-radius:11px 17px 10px 16px/16px 11px 14px 10px}
+.mini-grade .mini>span:first-child{flex:none;width:30px;height:30px;
+display:grid;place-items:center;
+background:color-mix(in srgb,var(--c,#3f8f7d) 18%,var(--concha));
+border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
 .mini-grade .mini svg{width:19px;height:19px;flex:none}
-.mini-grade .mini img{width:23px;height:23px;object-fit:contain;flex:none}
+.mini-grade .mini img{width:28px;height:28px;object-fit:contain;flex:none;
+background:var(--concha);border-radius:9px;padding:2px}
 .mini-grade .mini span{max-width:100%;overflow:hidden;
 text-overflow:ellipsis;white-space:nowrap}
-.mini-grade .mini.fora{opacity:.42;border-style:dashed}
+.mini-grade .mini.fora{opacity:.75;border-style:dashed}
 .perfil .entra{font-size:12.5px;color:var(--sec);line-height:1.6}
-.perfil .fora-txt{font-size:12.5px;color:#b94a32;line-height:1.6;margin-top:4px}
+.perfil .fora-txt{font-size:12.5px;color:#a83e28;line-height:1.6;margin-top:4px}
 .perfil .bar{margin-top:16px}
 .quest-opcoes{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
 .quest-opcoes label{display:inline-flex;align-items:center;gap:9px;
@@ -2239,19 +2436,22 @@ margin:0;padding:12px 17px;font-size:14.5px;font-weight:700;
 letter-spacing:0;text-transform:none;color:var(--texto);cursor:pointer;
 background:transparent;border:1.5px solid var(--linha-forte);
 border-radius:999px 999px 999px 7px}
-.quest-opcoes label:has(input:checked){background:rgba(127,196,174,.3);
-border-color:var(--mar)}
+.quest-opcoes label{background:var(--sup)}
+.quest-opcoes label:has(input:checked){
+background:color-mix(in srgb,var(--mar-claro) 34%,var(--sup));
+border-color:var(--link)}
 .quest-opcoes input{width:19px;height:19px;min-height:0;padding:0;
-accent-color:var(--mar-profundo);flex:none}
+accent-color:var(--chamada-2);flex:none}
 /* ---------- aparelhos, pareamento, primeiro uso ---------- */
 .boas-vindas{position:relative;max-width:900px;margin:12px auto 30px;
 border-radius:10px 40px 12px 34px;padding:clamp(26px,5vw,46px);
 overflow:hidden}
 .boas-vindas::before{content:"";position:absolute;top:-70px;right:-70px;
-width:230px;height:230px;background:rgba(127,196,174,.28);
+width:230px;height:230px;
+background:color-mix(in srgb,var(--mar-claro) 30%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
-.boas-vindas h2{position:relative;font-family:var(--fonte-titulo);
-font-size:clamp(32px,5.5vw,46px);line-height:1.08;font-weight:700;
+.boas-vindas h2{position:relative;
+font-size:clamp(32px,5.5vw,46px);line-height:1.08;font-weight:800;
 margin:0 0 14px;letter-spacing:-.02em;max-width:14ch}
 .boas-vindas p{position:relative;color:var(--sec);line-height:1.65;
 margin:0 0 14px;max-width:62ch}
@@ -2264,11 +2464,12 @@ box-shadow:var(--sombra-pedra);display:grid;place-items:center;min-height:280px}
 .qr-caixa .qr-svg svg{width:100%;max-width:264px;height:auto}
 .qr-codigo{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
 font-size:clamp(34px,7vw,46px);font-weight:800;letter-spacing:.22em;
-color:var(--mar-profundo);margin:8px 0}
+color:var(--link);margin:8px 0}
 .codigo-pareamento{font-family:ui-monospace,Consolas,monospace;
 font-size:30px;font-weight:800;letter-spacing:.34em;text-align:center}
 .endereco-grande{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-background:rgba(191,224,210,.32);border:1.5px dashed var(--mar-claro);
+background:color-mix(in srgb,var(--mar-claro) 24%,var(--sup));
+border:1.5px dashed var(--link);
 border-radius:18px 18px 18px 6px;padding:14px 18px;margin:10px 0}
 .endereco-grande code{font-family:ui-monospace,Consolas,monospace;
 font-size:clamp(17px,3.4vw,23px);font-weight:750;overflow-wrap:anywhere}
@@ -2282,32 +2483,38 @@ line-height:1.5;margin-top:2px}
 .aparelho-perms label{display:inline-flex;align-items:center;gap:8px;
 margin:0;font-size:13px;letter-spacing:0;text-transform:none;
 font-weight:700;color:var(--texto)}
-.aparelho-perms select{width:auto;min-height:42px;padding:8px 12px}
-.aparelho-perms input{width:19px;height:19px;min-height:0;padding:0;
-accent-color:var(--mar-profundo)}
+.aparelho-perms select{width:auto;min-height:44px;padding:8px 12px}
+.aparelho-perms label{min-height:44px}
+.aparelho-perms input{width:22px;height:22px;min-height:0;padding:0;
+accent-color:var(--chamada-2)}
 .tour-passos{counter-reset:passo;display:grid;gap:0;margin:18px 0 6px}
 .tour-passos div{counter-increment:passo;position:relative;
 padding:15px 6px 15px 58px;border-bottom:1.5px dashed var(--linha);
 line-height:1.6;color:var(--sec)}
 .tour-passos div::before{content:counter(passo);position:absolute;left:4px;
 top:12px;width:36px;height:36px;display:grid;place-items:center;
-font-family:var(--fonte-titulo);font-weight:700;font-size:17px;
-color:var(--mar-profundo);background:rgba(191,224,210,.5);
+font-weight:800;font-size:17px;color:var(--link);
+background:color-mix(in srgb,var(--mar-claro) 34%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
-.tour-passos div:nth-child(even)::before{background:rgba(224,164,88,.32);
-color:#8a5a16;border-radius:42% 58% 45% 55%/58% 42% 52% 48%}
+.tour-passos div:nth-child(even)::before{
+background:color-mix(in srgb,#e0a458 36%,var(--sup));
+color:var(--ambar-texto);border-radius:42% 58% 45% 55%/58% 42% 52% 48%}
 .tour-passos b{color:var(--texto)}
 /* ---------- avisos: conexão e atualização ---------- */
 #aviso-conexao,#aviso-versao{display:none;position:relative;
 border-radius:8px 26px 10px 22px;padding:18px 22px;margin:10px 0 18px;
 line-height:1.6}
 #aviso-conexao.aberto,#aviso-versao.aberto{display:block}
-#aviso-conexao{background:rgba(229,138,110,.2);color:#7a2e1c;
-border:1.5px dashed rgba(200,95,66,.55)}
-#aviso-versao{background:linear-gradient(120deg,rgba(224,164,88,.32),
-rgba(127,196,174,.28));border:1.5px solid rgba(217,154,69,.55)}
+#aviso-conexao{background:color-mix(in srgb,var(--coral) 20%,var(--sup));
+color:#7a2e1c;border:1.5px dashed var(--quente);
+box-shadow:var(--sombra-pedra)}
+#aviso-versao{background:linear-gradient(120deg,
+color-mix(in srgb,#e0a458 30%,var(--sup)),
+color-mix(in srgb,var(--mar-claro) 26%,var(--sup)));
+border:1.5px solid var(--ambar-texto);box-shadow:var(--sombra-pedra)}
 #aviso-versao.aberto{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-#aviso-versao a{font-weight:820;color:var(--mar-profundo)}
+#aviso-versao a{font-weight:800;color:var(--link);
+text-decoration-color:var(--quente);text-underline-offset:3px}
 #aviso-versao button{padding:9px 17px;font-size:14px}
 /* ---------- menu do atalho, modal, toast ---------- */
 #menu{position:fixed;z-index:80;min-width:238px;max-width:min(320px,92vw);
@@ -2316,21 +2523,21 @@ border-radius:26px 18px 28px 14px;box-shadow:0 24px 48px rgba(35,50,42,.4);
 opacity:0;pointer-events:none;transform:translateY(8px) scale(.97);
 transform-origin:top left;transition:opacity .16s ease,transform .22s var(--ease)}
 #menu.aberto{opacity:1;pointer-events:auto;transform:none}
-#menu .menu-titulo{font-family:var(--fonte-titulo);font-size:19px;
-font-weight:700;padding:9px 13px 7px;overflow-wrap:anywhere}
+#menu .menu-titulo{font-size:19px;font-weight:800;letter-spacing:-.01em;
+padding:9px 13px 7px;overflow-wrap:anywhere}
 #menu button{display:block;width:100%;text-align:left;background:transparent;
 border:none;box-shadow:none;color:inherit;padding:11px 13px;min-height:44px;
 border-radius:14px 14px 14px 5px}
-#menu button:hover{background:rgba(191,224,210,.16);transform:none}
+#menu button:hover{background:rgba(191,224,210,.22);transform:none}
 #menu .menu-perigo{color:#f2b49b}
 #menu .menu-sep{height:1px;background:rgba(247,239,224,.2);margin:7px 10px}
 #menu .menu-rotulo{font-size:10.5px;font-weight:850;letter-spacing:.16em;
-text-transform:uppercase;color:var(--vidro);padding:11px 13px 5px}
+text-transform:uppercase;color:#bfe0d2;padding:11px 13px 5px}
 #menu .menu-tams{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
 padding:0 6px}
 #menu .menu-tams button{text-align:center;padding:9px 2px;font-size:12.5px;
 background:rgba(247,239,224,.1)}
-#menu .menu-tams button.sel{background:var(--ambar);color:#40342a}
+#menu .menu-tams button.sel{background:#e0a458;color:#33261a}
 #modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
 padding:18px;background:rgba(46,36,26,.52);opacity:0;pointer-events:none;
 transition:opacity .2s ease}
@@ -2341,14 +2548,14 @@ border:1.5px solid var(--linha);border-radius:36px 26px 14px 14px;
 padding:30px 30px 26px;box-shadow:0 30px 60px rgba(46,36,26,.35);
 transform:translateY(18px);transition:transform .3s var(--ease)}
 #modal.aberto .modal-caixa{transform:none}
-.modal-caixa h3{font-family:var(--fonte-titulo);font-size:27px;margin:0 0 10px;
-font-weight:700}
+.modal-caixa h3{font-size:27px;margin:0 0 10px;font-weight:800;
+letter-spacing:-.015em}
 .modal-caixa p{color:var(--sec);margin:0;line-height:1.65}
 .modal-botoes{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
 margin-top:24px}
 #toast{position:fixed;z-index:100;left:50%;bottom:26px;
 transform:translate(-50%,18px);max-width:min(92vw,560px);text-align:center;
-background:var(--texto);color:var(--areia);font-weight:730;font-size:14.5px;
+background:#3d2f24;color:#fdf6e7;font-weight:730;font-size:14.5px;
 line-height:1.45;padding:13px 24px;border-radius:999px 999px 999px 8px;
 box-shadow:0 18px 36px rgba(46,36,26,.32);opacity:0;pointer-events:none;
 transition:opacity .22s ease,transform .3s var(--ease)}
@@ -2356,59 +2563,66 @@ transition:opacity .22s ease,transform .3s var(--ease)}
 .row{display:flex;align-items:center;gap:14px;padding:14px 6px;
 border-bottom:1.5px dashed var(--linha)}
 .row .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;
-background:rgba(191,224,210,.45);
+color:var(--link);
+background:color-mix(in srgb,var(--mar-claro) 30%,var(--sup));
 border-radius:58% 42% 55% 45%/48% 58% 42% 52%}
 .row svg{width:23px;height:23px}
-.row img{width:36px;height:36px;object-fit:contain}
+.row img{width:38px;height:38px;object-fit:contain;
+background:var(--concha);border-radius:11px;padding:3px}
 .row .grow{flex:1;min-width:0}
 .row small{display:block;color:var(--sec);font-size:13px;margin-top:2px}
-/* ---------- maré da noite ---------- */
-html[data-tema="escuro"]{color-scheme:dark;background:#102e2e;
---areia:#102e2e;--areia2:#0b2326;--ceu:#173d3a;--concha:#1c3d3a;
---sup:#1a3835;--sup2:#14302e;--campo:#0f2b2a;
---pedra:#1e403c;--pedra2:#17332f;
---mar:#7fc4ae;--mar-profundo:#3f8f7d;--mar-claro:#bfe0d2;--vidro:#35705f;
---ambar:#e0a458;--coral:#e58a6e;--coral-forte:#eda184;
---texto:#f3e7d3;--sec:#cdbfa6;--fraco:#a99a80;
---linha:rgba(243,231,211,.16);--linha-forte:rgba(243,231,211,.38);
---menu-bg:#f3e7d3;--menu-texto:#40342a;
---brilho:rgba(191,224,210,.16);
---sombra:0 16px 34px rgba(0,0,0,.34);
---sombra-pedra:0 3px 0 rgba(0,0,0,.3),0 14px 24px rgba(0,0,0,.3)}
-html[data-tema="escuro"] body::before{background:
-radial-gradient(260px 260px at var(--sol-x) var(--sol-y),var(--brilho),transparent 68%),
-radial-gradient(rgba(243,231,211,.07) 1px,transparent 1.5px),
-linear-gradient(180deg,var(--ceu),var(--areia) 42%,var(--areia2) 100%);
-background-size:auto,34px 34px,auto}
-html[data-tema="escuro"] body::after{background:
-radial-gradient(90% 130% at 8% 118%,rgba(63,143,125,.32),transparent 62%),
-radial-gradient(80% 120% at 96% 122%,rgba(53,112,95,.3),transparent 60%),
-linear-gradient(180deg,transparent 50%,rgba(63,143,125,.14))}
-html[data-tema="escuro"] header img.logo-img{background:#f3e7d3;
-padding:7px 14px;border-radius:20px 14px 22px 12px;
-box-shadow:0 8px 18px rgba(0,0,0,.35)}
-html[data-tema="escuro"] .aba{background:rgba(243,231,211,.07)}
-html[data-tema="escuro"] .aba.sel{background:var(--mar-profundo);color:#fbf3df}
-html[data-tema="escuro"] .secao-linha:hover,
-html[data-tema="escuro"] .prog:hover{background:rgba(243,231,211,.06)}
-html[data-tema="escuro"] #menu button:hover{background:rgba(63,143,125,.16)}
-html[data-tema="escuro"] #menu .menu-rotulo{color:var(--mar-profundo)}
-html[data-tema="escuro"] #menu .menu-sep{background:rgba(64,52,42,.18)}
-html[data-tema="escuro"] #menu .menu-tams button{background:rgba(64,52,42,.08)}
-html[data-tema="escuro"] #menu .menu-perigo{color:#b94a32}
-html[data-tema="escuro"] #modal{background:rgba(3,16,16,.66)}
-html[data-tema="escuro"] #toast{background:#f3e7d3;color:#40342a}
-html[data-tema="escuro"] .tam-chip{background:#f3e7d3;color:#40342a}
-html[data-tema="escuro"] .perigo{color:#f2b49b}
-html[data-tema="escuro"] .erro,html[data-tema="escuro"] .perfil .fora-txt{color:#eda184}
+/* ---------- maré da noite: folhas escuras do site ----------
+   A cena continua sendo a da faixa da hora (data-fase); aqui só
+   muda a luz das folhas sólidas, nos tokens da noite do site. */
+html[data-tema="escuro"]{color-scheme:dark;
+--sup:#26343a;--sup2:#2f4046;--campo:#1b2b33;--concha:#22363c;
+--pedra:#2a3d42;--pedra2:#22363c;
+--texto:#f3e7d3;--sec:#e6d9bf;--fraco:#d8c9ae;
+--link:#9fd8c2;--quente:#f0a58a;--ambar-texto:#eec27f;
+--chamada-1:#14343a;--chamada-2:#1d4a4e;
+--mar:#7fc4ae;--mar-profundo:#3f8f7d;--mar-claro:#bfe0d2;
+--vidro:#35705f;--ambar:#e0a458;--coral:#e58a6e;--coral-forte:#f0a58a;
+--linha:rgba(243,231,211,.18);--linha-forte:rgba(243,231,211,.5);
+--menu-bg:#f3e7d3;--menu-texto:#33261a;
+--sombra:0 24px 50px rgba(0,0,0,.45);
+--sombra-pedra:inset 0 3px 4px rgba(255,255,255,.10),
+inset 0 -6px 10px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.35)}
+/* teclas-pedra à noite: tingimento mais leve, nome de areia clara */
+html[data-tema="escuro"] .card,html[data-tema="escuro"] .edit-card{
+background:linear-gradient(150deg,
+color-mix(in srgb,var(--c,#3f8f7d) 14%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 22%,var(--sup2)))}
+html[data-tema="escuro"] .tipo{background:linear-gradient(150deg,
+color-mix(in srgb,var(--c,#3f8f7d) 12%,var(--sup)),
+color-mix(in srgb,var(--c,#3f8f7d) 18%,var(--sup2)))}
+/* ícone sobre a placa escura: cor clareada até passar em AA */
+html[data-tema="escuro"] .card .ic>span,
+html[data-tema="escuro"] .edit-card .ic>span,
+html[data-tema="escuro"] .tipo .ic,
+html[data-tema="escuro"] .mini-grade .mini>span:first-child,
+html[data-tema="escuro"] #busca-resultados button>span:first-child{
+color:color-mix(in srgb,var(--c,#3f8f7d) 50%,#f3e7d3)!important}
+html[data-tema="escuro"] .card .ic,
+html[data-tema="escuro"] .edit-card .ic,
+html[data-tema="escuro"] .tipo .ic,
+html[data-tema="escuro"] .mini-grade .mini>span:first-child,
+html[data-tema="escuro"] #busca-resultados button>span:first-child{
+background:color-mix(in srgb,var(--c,#3f8f7d) 22%,var(--concha));
+box-shadow:inset 0 2px 3px rgba(255,255,255,.12)}
+html[data-tema="escuro"] #menu button:hover{background:rgba(63,143,125,.2)}
+html[data-tema="escuro"] #menu .menu-rotulo{color:#1f5747}
+html[data-tema="escuro"] #menu .menu-sep{background:rgba(51,38,26,.2)}
+html[data-tema="escuro"] #menu .menu-tams button{background:rgba(51,38,26,.09)}
+html[data-tema="escuro"] #menu .menu-perigo{color:#9c3f20}
+html[data-tema="escuro"] #modal{background:rgba(3,14,18,.68)}
+html[data-tema="escuro"] #toast{background:#f3e7d3;color:#33261a}
+html[data-tema="escuro"] .tam-chip{background:#f3e7d3;color:#33261a}
+html[data-tema="escuro"] .perigo{color:#f6cdbb}
+html[data-tema="escuro"] .aviso-perigo{color:#f6cdbb}
+html[data-tema="escuro"] .erro,
+html[data-tema="escuro"] .perfil .fora-txt{color:#f0a58a}
 html[data-tema="escuro"] #aviso-conexao{color:#f6cdbb}
-html[data-tema="escuro"] .endereco-grande{background:rgba(191,224,210,.1)}
 html[data-tema="escuro"] .cores button.sel{border-color:#f3e7d3}
-html[data-tema="escuro"] .letra,
-html[data-tema="escuro"] .secao-linha .estado,
-html[data-tema="escuro"] .qr-codigo{color:var(--mar-claro)}
-html[data-tema="escuro"] .tema-topo .ic,
-html[data-tema="escuro"] .tour-passos div:nth-child(even)::before{color:#f0c98c}
 /* ---------- telas estreitas ---------- */
 @media(max-width:900px){
 .grid{grid-auto-rows:132px;gap:13px}
@@ -2423,6 +2637,8 @@ main{padding:10px 18px 48px}
 header img.logo-img{height:44px}
 .onda-logo{width:126px}
 .fase-rotulo{display:none}
+.brand{padding:13px 16px 11px}
+.mare-explicacao{display:none}
 .topo-acoes{gap:10px;padding-top:4px}
 .grid{grid-auto-rows:118px;gap:11px}
 .grade-linhas{grid-auto-rows:118px;gap:11px}
@@ -2450,8 +2666,9 @@ max-height:calc(100vh - 24px)}
 *,*::before,*::after{transition:none!important;animation:none!important}
 html{scroll-behavior:auto}}
 </style></head><body>
-<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.onerror=null;this.src='/logo.webp'"><svg class="onda-logo" viewBox="0 0 220 14" aria-hidden="true" focusable="false"><path d="M2 9c18-7 30-7 48 0s30 7 48 0 30-7 48 0 30 7 48 0 16-5 24-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><div class="sub" id="sub" hidden>Toque para executar no PC</div><div id="modo-titulo"><span id="modo-nome">Editar</span><span class="selo">Modo edição</span></div></div>
-<div class="topo-acoes"><span class="fase-rotulo" id="fase-rotulo" aria-hidden="true"></span><span class="conexao ok" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnEdit" aria-label="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button></div></header>
+<div class="paisagem" aria-hidden="true"><div class="ceu"></div><div class="estrelas"></div><div class="astro astro-sol"></div><div class="astro astro-lua"></div><div class="mar-cena"></div><div class="areia-cena"></div><div class="reflexo"></div><div class="espuma"></div></div>
+<header><div class="brand"><img class="logo-img" src="/logo.png" alt="Omn9" onerror="this.onerror=null;this.src='/logo.webp'"><svg class="onda-logo" viewBox="0 0 220 14" aria-hidden="true" focusable="false"><path d="M2 9c18-7 30-7 48 0s30 7 48 0 30-7 48 0 30 7 48 0 16-5 24-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><div class="sub" id="sub" hidden>Toque para executar no PC</div><p class="mare-explicacao" id="mare-explicacao">O visual muda com a hora do dia, como uma maré.</p><div id="modo-titulo"><span id="modo-nome">Editar</span><span class="selo">Modo edição</span></div></div>
+<div class="topo-acoes"><span class="fase-rotulo" id="fase-rotulo" title="O visual muda com a hora do dia, como uma maré"></span><span class="conexao ok" id="conexao" role="status" aria-label="Estado da conexão com o PC"><i></i><span id="conexao-txt">Conectado</span></span><button id="btnEdit" aria-label="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button></div></header>
 <main><div id="aviso-versao" role="status"></div><div id="aviso-conexao" role="alert"></div>
 <div id="ferramentas-painel" hidden>
 <div class="abas" id="abas-painel" role="tablist" aria-label="Páginas de atalhos"></div></div>
@@ -2583,14 +2800,25 @@ timerToast=setTimeout(()=>t.classList.remove('mostra'),2400)}
    A fase acompanha a hora local e tinge a luz (ceu, areia, sol);
    no automatico a noite vira mare da noite. Um relogio leve
    (1x/min, so troca atributos) mantem a mare andando sem custo. */
-const FASES_TEMA=[['madrugada','madrugada'],['amanhecer','amanhecer'],
-['manha','manhã'],['meio-dia','meio-dia'],['tarde','tarde'],
-['entardecer','entardecer'],['anoitecer','anoitecer'],['noite','noite']];
+/* As cinco faixas do site de apresentacao, com rotulo, saudacao e
+   cor da barra do navegador; astro em arco e nivel da mare pelas
+   mesmas formulas do site, para painel e site serem o mesmo lugar. */
+const FASES_TEMA=[
+['madrugada','madrugada','Madrugada tranquila — maré baixa, painel acordado.','#16242f'],
+['manha','manhã','Bom dia — areia fresca e o PC a um toque.','#f6e3c2'],
+['tarde','tarde','Boa tarde — sol alto sobre a areia quente.','#f3e7d3'],
+['entardecer','entardecer','Entardecer em coral e âmbar — painel por perto.','#f2c49b'],
+['noite','noite','Boa noite — maré baixa sob a lua, PC a um toque.','#1b2b33']];
 function faseDoDia(data=new Date()){const h=data.getHours();
-return h<5?'madrugada':h<7?'amanhecer':h<11?'manha':h<15?'meio-dia':
-h<17?'tarde':h<19?'entardecer':h<21?'anoitecer':'noite'}
-function rotuloFase(f){const par=FASES_TEMA.find(x=>x[0]===f);
-return par?par[1]:f}
+return h<5?'madrugada':h<12?'manha':h<17?'tarde':
+h<20?'entardecer':'noite'}
+function dadosFase(f){return FASES_TEMA.find(x=>x[0]===f)||FASES_TEMA[2]}
+function rotuloFase(f){return dadosFase(f)[1]}
+function posicaoAstro(data){const h=data.getHours()+data.getMinutes()/60;
+const prog=(h>=5&&h<20)?(h-5)/15:((h+4)%24)/9;
+return{x:7+prog*86,y:58-Math.sin(Math.PI*prog)*44}}
+function nivelMare(data){const h=data.getHours()+data.getMinutes()/60;
+return 0.5+0.5*Math.sin(((h-3)/12.42)*Math.PI*2)}
 function modoTema(){const m=document.documentElement.dataset.modoTema;
 return['claro','escuro','auto'].includes(m)?m:'auto'}
 function temaEfetivo(modo,data=new Date()){if(modo==='escuro')return'escuro';
@@ -2601,13 +2829,21 @@ function aplicarTema(modo){const m=['claro','escuro','auto'].includes(modo)
 const raiz=document.documentElement;
 raiz.dataset.modoTema=m;raiz.dataset.fase=faseDoDia(agora);
 raiz.dataset.tema=temaEfetivo(m,agora);
+const astro=posicaoAstro(agora);
+raiz.style.setProperty('--astro-x',astro.x.toFixed(2)+'%');
+raiz.style.setProperty('--astro-y',astro.y.toFixed(2)+'%');
+raiz.style.setProperty('--nivel-mare',nivelMare(agora).toFixed(3));
 try{localStorage.setItem('omn9-tema-modo',m);
 localStorage.setItem('omn9-tema-mare',raiz.dataset.tema)}catch(_){}
+const faixa=dadosFase(raiz.dataset.fase);
 const meta=document.querySelector('meta[name="theme-color"]');
-if(meta)meta.setAttribute('content',
-raiz.dataset.tema==='escuro'?'#102e2e':'#f3e7d3');
+if(meta)meta.setAttribute('content',faixa[3]);
 const rot=$('#fase-rotulo');
-if(rot)rot.textContent='maré da '+rotuloFase(raiz.dataset.fase)}
+if(rot)rot.textContent='maré da '+faixa[1]+' · '+
+String(agora.getHours()).padStart(2,'0')+':'+
+String(agora.getMinutes()).padStart(2,'0');
+const exp=$('#mare-explicacao');
+if(exp)exp.textContent=faixa[2]}
 function definirTema(modo){aplicarTema(modo);
 toast(modo==='auto'?'Tema automático: a luz segue a hora do dia':
 modo==='escuro'?'Maré da noite':'Maré baixa')}
@@ -2626,7 +2862,7 @@ if(!el)return;
 if(!a||!a.disponivel||a.silenciada){el.classList.remove('aberto');return}
 el.innerHTML=`<span><b>Omn9 ${esc(a.versao)} disponível</b> `+
 `(você está na ${esc(a.versaoAtual)}). Atualiza por cima, `+
-`sem perder atalhos nem aparelhos.</span>`+
+`sem desinstalar — atalhos e pareamento ficam.</span>`+
 (a.podeAplicar
 ?`<button id="btn-atualizar-agora">Atualizar agora</button>`
 :`<a href="${esc(a.urlPagina)}" target="_blank" rel="noopener">Baixar</a>`)+
@@ -2638,9 +2874,9 @@ if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Baixando…';
 const mostrarEtapa=(txt,pct)=>{el.innerHTML=
 `<span style="flex:1 1 220px"><b>${esc(txt)}</b>`+
 (pct!=null?`<span style="display:block;height:8px;margin-top:8px;`+
-`border-radius:99px;background:rgba(63,143,125,.18);overflow:hidden">`+
+`border-radius:99px;background:color-mix(in srgb,var(--mar-claro) 30%,var(--sup));overflow:hidden">`+
 `<span style="display:block;height:100%;width:${pct}%;`+
-`border-radius:99px;background:linear-gradient(90deg,#3f8f7d,#e0a458);`+
+`border-radius:99px;background:linear-gradient(90deg,var(--link),var(--ambar-texto));`+
 `transition:width .3s ease"></span></span>`:'')+`</span>`};
 mostrarEtapa('Baixando a nova versão…',0);
 try{const r=await fetch('/api/atualizacao/aplicar',{method:'POST',
@@ -2850,7 +3086,7 @@ const achados=cfg.atalhos.filter(a=>semAcentoBusca(a.nome).includes(q))
 .slice(0,12);
 caixa.innerHTML=achados.length?achados.map(a=>{
 const pg=paginas().find(p=>p.id===(a.pagina||paginas()[0].id));
-return `<button aria-label="Ir para o atalho ${esc(a.nome)}" onclick="irParaAtalho('${esc(a.id)}')">${iconeHTML(a)}
+return `<button aria-label="Ir para o atalho ${esc(a.nome)}" style="--c:${corSegura(a.cor)}" onclick="irParaAtalho('${esc(a.id)}')">${iconeHTML(a)}
 <span>${esc(a.nome)}</span><small>${esc(pg?pg.nome:'')}</small></button>`}).join('')
 :'<button disabled>Nenhum atalho com esse nome</button>';
 caixa.hidden=false}
@@ -3118,17 +3354,17 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <h3 class="grupo-titulo" style="margin-top:6px">Aparência</h3>
 <div class="tema-caixa glass">
 <div class="tema-topo"><span class="ic">${ICONES.sun}</span>
-<span class="grow"><b>Luz do painel</b><small>Agora é maré da ${fase}. No automático, a areia e o céu acompanham a hora — e a noite vira maré da noite.</small></span></div>
+<span class="grow"><b>Luz do painel</b><small>Agora é maré da ${fase}. A paisagem atrás do painel muda com a hora do dia, como uma maré — a mesma do site: céu, sol ou lua, mar e areia. Aqui você escolhe a luz das folhas sobre ela; no automático, a noite vira maré da noite.</small></span></div>
 <div class="tema-opcoes" role="group" aria-label="Tema do painel">
-<button class="${modo==='claro'?'sel':''}" aria-pressed="${modo==='claro'}" onclick="definirTema('claro');secaoConfiguracoes()">Maré baixa<small>areia clara</small></button>
-<button class="${modo==='auto'?'sel':''}" aria-pressed="${modo==='auto'}" onclick="definirTema('auto');secaoConfiguracoes()">Automático<small>segue a hora</small></button>
-<button class="${modo==='escuro'?'sel':''}" aria-pressed="${modo==='escuro'}" onclick="definirTema('escuro');secaoConfiguracoes()">Maré da noite<small>mar profundo</small></button>
+<button class="${modo==='claro'?'sel':''}" aria-pressed="${modo==='claro'}" onclick="definirTema('claro');secaoConfiguracoes()">Maré baixa<small>folhas claras</small></button>
+<button class="${modo==='auto'?'sel':''}" aria-pressed="${modo==='auto'}" onclick="definirTema('auto');secaoConfiguracoes()">Automático<small>a luz segue a hora</small></button>
+<button class="${modo==='escuro'?'sel':''}" aria-pressed="${modo==='escuro'}" onclick="definirTema('escuro');secaoConfiguracoes()">Maré da noite<small>folhas escuras</small></button>
 </div></div>
 <h3 class="grupo-titulo">Atualizações</h3>
 <div class="menu-secoes">
 <button class="secao-linha glass" onclick="alternarAtualizacaoAutomatica(${auto?'false':'true'})">
 <span class="ic">${ICONES.update||ICONES.refresh}</span>
-<span class="grow"><b>Buscar automaticamente</b><small>Avisa quando sair versão nova; aplica por cima, com seu toque</small></span>
+<span class="grow"><b>Buscar automaticamente</b><small>Avisa quando sair versão nova; com seu toque, atualiza por cima, sem desinstalar — atalhos e pareamento ficam</small></span>
 <span class="estado">${auto?'Ligado':'Desligado'}</span></button>
 <button class="secao-linha glass" onclick="verificarAtualizacaoManual(this)">
 <span class="ic">${ICONES.refresh}</span>
@@ -3138,7 +3374,7 @@ mostrar(`${cabecalho('Configurações','desenharEditor()')}
 <div class="menu-secoes">`+
 linhaSecao('smile','Ajuda','Tour rápido dos gestos','mostrarAjuda()')+
 `</div>
-<p class="dica-curta">Omn9 ${esc(atu.versaoAtual||'')} · Iniciar com o Windows fica no ícone da bandeja, no PC.</p>`)}
+<p class="dica-curta">Omn9 ${esc(atu.versaoAtual||'')} · “Iniciar com o Windows” fica no menu do ícone do Omn9 perto do relógio do PC (a bandeja do Windows).</p>`)}
 async function alternarAtualizacaoAutomatica(ligar){
 try{const r=await fetch('/api/atualizacao/preferencia',{method:'POST',
 headers:{'Content-Type':'application/json',...cabecalhos()},
@@ -3984,9 +4220,11 @@ const _f=$('#ferramentas-painel');if(_f)_f.hidden=true;
 $('#painel').innerHTML=`<div class="boas-vindas glass">
 <span class="olho">Pareamento</span>
 <h2>Conectar ao PC</h2>
-<p>Toque em conectar e <b>aprove no computador</b> — sem digitar
-nada. Um código de 4 dígitos aparece aqui e no PC para você
-conferir que é este aparelho.</p>
+<div class="tour-passos">
+<div><b>1 · Instale no PC</b> — já feito: o Omn9 está aberto lá.</div>
+<div><b>2 · Abra o Omn9 no celular</b> — você já está aqui, no mesmo Wi-Fi do PC. Toque em <b>Conectar</b> abaixo.</div>
+<div><b>3 · Aprove a conexão no PC</b> — confira se o número é o mesmo nos dois (aqui e no computador) e toque em <b>Aprovar</b> lá.</div>
+</div>
 <label>Nome deste aparelho</label>
 <input id="p-nome" value="${esc(nomeAparelho())}" maxlength="60">
 <div class="bar" style="margin-top:14px">
@@ -3995,16 +4233,18 @@ Conectar</button></div>
 <div id="p-aguardando" hidden>
 <p style="margin-top:16px">Aguardando aprovação no PC…</p>
 <div class="qr-codigo" id="p-conferencia">····</div>
-<p class="sub">Confira se o mesmo código aparece no computador e
-toque em <b>Aprovar</b> lá.</p>
+<p class="sub"><b>Agora olhe para o PC:</b> confira se o número é o
+mesmo nos dois e toque em <b>Aprovar</b> lá. Se o número for
+diferente, recuse no PC e cancele aqui.</p>
 <p class="erro" id="p-erro-sol"></p>
 <div class="bar"><button onclick="cancelarSolicitacao()">
 Cancelar</button></div></div>
 <details style="margin-top:20px"><summary>Outras formas de conectar
 </summary>
 <p class="sub" style="margin-top:10px">Escaneie o <b>QR code</b>
-do PC com a câmera, ou peça um código e digite os
-<b>6 dígitos</b> que aparecerem lá.</p>
+(aquele quadradinho) que aparece na janela do Omn9 no PC, com a
+câmera. Ou peça um código: um número de <b>6 dígitos</b> aparece
+no PC e você digita ele aqui.</p>
 <div class="bar">
 <button onclick="pedirCodigo(this)">Pedir código no PC</button></div>
 <div id="p-codigo" hidden>
@@ -4086,12 +4326,16 @@ mostrar(`${cabecalho('Aparelhos',voltar)}
 <p class="sub">Quem pode comandar o PC, e até onde.</p>
 <div id="solicitacoes-pendentes"></div>
 <h3 class="grupo-titulo">Parear novo aparelho</h3>
-<p class="sub"><b>Jeito fácil:</b> abra o Omn9 no celular/tablet,
-toque neste PC e aprove o pedido aqui em cima. Ou escaneie o QR
-code com a câmera — abre já pareando.</p>
+<div class="tour-passos">
+<div><b>1 · Instale no PC</b> — já feito: o Omn9 está aberto aqui (ícone perto do relógio, a bandeja do Windows).</div>
+<div><b>2 · Abra o Omn9 no celular</b> ou tablet, no mesmo Wi-Fi, e toque neste PC na lista dele.</div>
+<div><b>3 · Aprove a conexão aqui</b> — o pedido aparece nesta tela; confira se o número é o mesmo nos dois e aprove.</div>
+</div>
+<p class="sub">Sem o aplicativo? Aponte a câmera do aparelho para o
+QR code (o quadradinho) abaixo — abre já pareando.</p>
 <div class="qr-caixa"><div class="qr-svg" id="qr-aparelhos">
 <p class="sub" style="padding:20px">Gerando QR…</p></div>
-<div><p>Ou digite este código no aparelho:</p>
+<div><p>Ou digite este código de 6 dígitos no aparelho:</p>
 <div class="qr-codigo" id="codigo-aparelhos">······</div>
 <p class="sub">Vale 5 minutos e só uma vez.</p>
 <div class="bar"><button class="prim"
@@ -4112,8 +4356,9 @@ caixa.innerHTML=lista.length?
 '<h3 class="grupo-titulo">Pedidos de conexão</h3>'+lista.map(x=>
 `<div class="aparelho-linha"><div class="grow">
 <b>${esc(x.nome)}</b> quer se conectar
-<small>Confira o código no aparelho: <b>${esc(x.conferencia)}</b>
-· expira em ${x.expiraEmSegundos}s</small></div>
+<small>Confira se o número é o mesmo nos dois: no aparelho tem
+de aparecer <b>${esc(x.conferencia)}</b>. Se for igual, aprove
+aqui; se for diferente, recuse. · expira em ${x.expiraEmSegundos}s</small></div>
 <button class="prim" onclick="decidirSolicitacao('${x.id}',true)">
 Aprovar</button>
 <button class="perigo" onclick="decidirSolicitacao('${x.id}',false)">
@@ -4184,16 +4429,26 @@ $('#painel').innerHTML=`<div class="boas-vindas glass">
 <span class="olho">Primeiro uso</span>
 <h2>Omn9 está rodando ✓</h2>
 <p>Este PC agora pode ser comandado pelo <b>celular ou tablet</b>,
-no mesmo Wi-Fi. O Omn9 fica no ícone perto do relógio; pode fechar
-esta aba depois de conectar.</p>
-<p><b>Jeito mais fácil:</b> aponte a câmera do celular/tablet para
-este QR code — ele abre o painel já pareando:</p>
+no mesmo Wi-Fi. São só três passos:</p>
+<div class="tour-passos">
+<div><b>1 · Instale no PC</b> — já feito ✓ O Omn9 fica no ícone
+perto do relógio (a bandeja do Windows); pode fechar esta aba
+depois de conectar.</div>
+<div><b>2 · Abra o Omn9 no celular</b> ou tablet, no mesmo Wi-Fi,
+e toque neste PC na lista. Sem o aplicativo? Aponte a câmera
+para o QR code (o quadradinho) abaixo — abre já pareando.</div>
+<div><b>3 · Aprove a conexão aqui</b> — quando o pedido aparecer
+neste PC, confira se o número é o mesmo nos dois e toque em
+<b>Aprovar</b>.</div>
+</div>
 <div class="qr-caixa"><div class="qr-svg" id="qr-boas-vindas">
 <p class="sub" style="padding:20px">Gerando QR…</p></div>
-<div><p>Sem câmera? Abra este endereço no aparelho e digite o código:</p>
+<div><p>Sem câmera e sem aplicativo? Abra este endereço no
+navegador do aparelho — é o endereço do PC na sua rede (o IP dele)
+— e digite o código:</p>
 <div class="endereco-grande"><code id="endereco-pc">${esc(endereco)}</code>
 <button aria-label="Copiar endereço do Omn9" onclick="copiarEndereco()">Copiar</button></div>
-<p>Código de verificação:</p>
+<p>Código de verificação (6 dígitos, aparece só aqui no PC):</p>
 <div class="qr-codigo" id="codigo-boas-vindas">······</div>
 <p class="sub">Vale 5 minutos e só uma vez.
 <button onclick="carregarQR('qr-boas-vindas','codigo-boas-vindas')">Gerar novo QR</button></p>
@@ -4226,9 +4481,14 @@ const _f=$('#ferramentas-painel');if(_f)_f.hidden=true;
 $('#painel').innerHTML=`<div class="boas-vindas glass">
 <span class="olho">Primeiro uso</span>
 <h2>Bem-vindo ao Omn9</h2>
-<p>Sua grade de botões para comandar o PC pelo tablet ou celular.
-Para começar sem montar um por um, escolha uma <b>predefinição</b>
-pelo seu perfil — dá para mudar tudo depois.</p>
+<p>Sua grade de botões para comandar o PC pelo tablet ou celular.</p>
+<div class="tour-passos">
+<div><b>1 · Instale no PC</b> — já feito ✓</div>
+<div><b>2 · Abra o Omn9 no celular</b> — já feito: você está aqui e já conectou.</div>
+<div><b>3 · Monte sua grade</b> — escolha uma <b>predefinição</b>
+(grade pronta) pelo seu perfil, sem montar um por um. Dá para
+mudar tudo depois.</div>
+</div>
 <div class="bar" style="margin-top:16px">
 <button class="prim" onclick="comecarComPredefinicao()">Escolher predefinição</button>
 <button onclick="comecarDoZero()">Começar do zero</button>
@@ -4400,7 +4660,7 @@ MANIFESTO = {
 # abrir rapido e em tela cheia ao adicionar a tela inicial. A grade e as
 # acoes (/api/) vao sempre a rede -- nunca executa de cache.
 SERVICE_WORKER = """
-const CASCA='omn9-casca-v16';
+const CASCA='omn9-casca-v17';
 self.addEventListener('install',e=>{e.waitUntil(
 caches.open(CASCA).then(c=>c.addAll(['/','/logo.png',
 '/icons/icon-192.png','/icons/icon-512.png'])).then(()=>self.skipWaiting()))});
@@ -4866,19 +5126,22 @@ def _rodar_janela_pareamento(fila, pronta):
     hora = time.localtime().tm_hour
     if hora < 6 or hora >= 19:
         FUNDO, SUPERFICIE = "#102e2e", "#1a3835"
-        TEXTO, SECUNDARIO, ACENTO = "#f3e7d3", "#cdbfa6", "#3f8f7d"
+        TEXTO, SECUNDARIO, ACENTO = "#f3e7d3", "#d8c9ae", "#2f6b5c"
+        ACENTO_TEXTO = "#9fd8c6"
         AREIA_CLARA, CORAL, CORAL_TEXTO = "#fbf3df", "#5a3428", "#f2b49b"
         SOL, ONDA1, ONDA2 = "#bfe0d2", "#3f8f7d", "#e58a6e"
         FASE = "maré da noite"
     elif hora >= 17:
         FUNDO, SUPERFICIE = "#f0d9b4", "#f7ead0"
-        TEXTO, SECUNDARIO, ACENTO = "#40342a", "#6f5f4f", "#2f6b5c"
+        TEXTO, SECUNDARIO, ACENTO = "#40342a", "#54422f", "#2f6b5c"
+        ACENTO_TEXTO = "#2f6b5c"
         AREIA_CLARA, CORAL, CORAL_TEXTO = "#fdf6e7", "#f6cdbb", "#7a2e1c"
         SOL, ONDA1, ONDA2 = "#e58a6e", "#35705f", "#d99a45"
         FASE = "maré do entardecer"
     else:
         FUNDO, SUPERFICIE = "#f3e7d3", "#f7efe0"
-        TEXTO, SECUNDARIO, ACENTO = "#40342a", "#6f5f4f", "#2f6b5c"
+        TEXTO, SECUNDARIO, ACENTO = "#40342a", "#5c4a37", "#2f6b5c"
+        ACENTO_TEXTO = "#2f6b5c"
         AREIA_CLARA, CORAL, CORAL_TEXTO = "#fdf6e7", "#f6cdbb", "#7a2e1c"
         SOL, ONDA1, ONDA2 = "#e0a458", "#3f8f7d", "#e58a6e"
         FASE = "maré baixa"
@@ -4929,15 +5192,19 @@ def _rodar_janela_pareamento(fila, pronta):
                      font=("Georgia", 26, "bold")).pack(side="left")
         cabeca = tk.Frame(topo, bg=FUNDO)
         cabeca.pack(side="left", padx=(22, 0))
-        tk.Label(cabeca, text=FASE.upper(), bg=FUNDO, fg=ONDA2,
+        tk.Label(cabeca, text=FASE.upper(), bg=FUNDO, fg=ACENTO_TEXTO,
                  font=("Segoe UI", 8, "bold")).pack(anchor="w")
         tk.Label(cabeca, text="Conecte seu aparelho", bg=FUNDO,
                  fg=TEXTO, font=("Georgia", 20, "bold")).pack(anchor="w")
         tk.Label(cabeca, bg=FUNDO, fg=SECUNDARIO, wraplength=330,
                  justify="left", font=("Segoe UI", 10),
-                 text="Abra o Omn9 no celular ou tablet, no mesmo "
-                      "Wi-Fi, toque neste computador e aprove o "
-                      "pedido aqui. Ou aponte a câmera para o QR code."
+                 text="1 · Instale no PC — já feito ✓\n"
+                      "2 · Abra o Omn9 no celular ou tablet, no "
+                      "mesmo Wi-Fi, e toque neste computador.\n"
+                      "3 · Aprove a conexão aqui, conferindo se o "
+                      "número é o mesmo nos dois.\n"
+                      "Sem o aplicativo? Aponte a câmera para o "
+                      "QR code (o quadradinho)."
                  ).pack(anchor="w", pady=(3, 0))
         area_pedidos = tk.Frame(corpo, bg=FUNDO)
         area_pedidos.pack(fill="x", pady=(14, 0))
@@ -4950,7 +5217,8 @@ def _rodar_janela_pareamento(fila, pronta):
         tela_qr.pack()
         lado = tk.Frame(principal, bg=FUNDO)
         lado.pack(side="left", padx=(28, 0), anchor="n")
-        tk.Label(lado, text="OU DIGITE O CÓDIGO NO APARELHO", bg=FUNDO,
+        tk.Label(lado, text="OU DIGITE ESTE CÓDIGO NO APARELHO",
+                 bg=FUNDO,
                  fg=SECUNDARIO, font=("Segoe UI", 8, "bold")).pack(anchor="w")
         rotulo_codigo = tk.Label(lado, text="······", bg=FUNDO,
                                  fg=TEXTO, font=("Consolas", 32, "bold"))
@@ -4962,7 +5230,7 @@ def _rodar_janela_pareamento(fila, pronta):
                                    fg=SECUNDARIO, font=("Segoe UI", 9),
                                    wraplength=230, justify="left")
         rotulo_validade.pack(anchor="w", pady=(4, 0))
-        rotulo_status = tk.Label(lado, bg=FUNDO, fg=ACENTO,
+        rotulo_status = tk.Label(lado, bg=FUNDO, fg=ACENTO_TEXTO,
                                  font=("Segoe UI", 11, "bold"),
                                  wraplength=230, justify="left")
         rotulo_status.pack(anchor="w", pady=(8, 0))
@@ -5000,7 +5268,9 @@ def _rodar_janela_pareamento(fila, pronta):
             rotulo_status.configure(text="")
             rotulo_codigo.configure(
                 text=f"{par['codigo'][:3]} {par['codigo'][3:]}")
-            rotulo_endereco.configure(text=par["endereco"])
+            rotulo_endereco.configure(
+                text="Endereço do PC na rede (o IP dele):\n"
+                     + par["endereco"])
 
         def focar():
             raiz.deiconify()
@@ -5020,7 +5290,7 @@ def _rodar_janela_pareamento(fila, pronta):
         def botao(texto, comando, destaque=False):
             return tk.Button(
                 botoes, text=texto, command=comando, cursor="hand2",
-                relief="flat", borderwidth=0, padx=16, pady=8,
+                relief="flat", borderwidth=0, padx=16, pady=10,
                 font=("Segoe UI", 10, "bold" if destaque else "normal"),
                 bg=ACENTO if destaque else SUPERFICIE,
                 fg=AREIA_CLARA if destaque else TEXTO,
@@ -5034,7 +5304,8 @@ def _rodar_janela_pareamento(fila, pronta):
         tk.Label(corpo, bg=FUNDO, fg=SECUNDARIO, wraplength=560,
                  justify="center", font=("Segoe UI", 9),
                  text="Fechar esta janela não desliga o Omn9 — "
-                      "ele continua na bandeja, perto do relógio."
+                      "ele continua no ícone perto do relógio "
+                      "(a bandeja do Windows)."
                  ).pack(pady=(16, 0))
         raiz.protocol("WM_DELETE_WINDOW", fechar)
         raiz.bind("<Escape>", lambda _e: fechar())
@@ -5053,7 +5324,7 @@ def _rodar_janela_pareamento(fila, pronta):
                 caixa = tk.Frame(area_pedidos, bg=SUPERFICIE, padx=18,
                                  pady=14)
                 caixa.pack(fill="x", pady=(0, 12))
-                tk.Label(caixa, bg=SUPERFICIE, fg=ONDA2,
+                tk.Label(caixa, bg=SUPERFICIE, fg=ACENTO_TEXTO,
                          font=("Segoe UI", 8, "bold"),
                          text="PEDIDO DE CONEXÃO").pack(anchor="w")
                 tk.Label(caixa, bg=SUPERFICIE, fg=TEXTO,
@@ -5064,8 +5335,10 @@ def _rodar_janela_pareamento(fila, pronta):
                 tk.Label(caixa, bg=SUPERFICIE, fg=SECUNDARIO,
                          wraplength=520, justify="left",
                          font=("Segoe UI", 10),
-                         text="Confira se este código aparece no "
-                              f"aparelho: {pedido['conferencia']}"
+                         text="Confira se o número é o mesmo nos "
+                              f"dois: no aparelho tem de aparecer "
+                              f"{pedido['conferencia']}. Se for igual, "
+                              "aprove aqui; se for diferente, recuse."
                          ).pack(anchor="w", pady=(2, 10))
                 linha = tk.Frame(caixa, bg=SUPERFICIE)
                 linha.pack(anchor="w")
@@ -5082,14 +5355,14 @@ def _rodar_janela_pareamento(fila, pronta):
                     pedidos_mostrados["assinatura"] = None
                     atualizar_pedidos()
                 tk.Button(linha, text="Aprovar", cursor="hand2",
-                          relief="flat", borderwidth=0, padx=20, pady=8,
+                          relief="flat", borderwidth=0, padx=20, pady=10,
                           font=("Segoe UI", 10, "bold"), bg=ACENTO,
                           fg=AREIA_CLARA, activebackground="#2f7263",
                           activeforeground=AREIA_CLARA,
                           command=lambda: decidir(True)
                           ).pack(side="left", padx=(0, 8))
                 tk.Button(linha, text="Recusar", cursor="hand2",
-                          relief="flat", borderwidth=0, padx=20, pady=8,
+                          relief="flat", borderwidth=0, padx=20, pady=10,
                           font=("Segoe UI", 10), bg=CORAL,
                           fg=CORAL_TEXTO, activebackground="#eda184",
                           activeforeground=CORAL_TEXTO,
@@ -5336,9 +5609,9 @@ def _rodar_bandeja(servidor_http):
             menu = user32.CreatePopupMenu()
             user32.AppendMenuW(menu, 0, ID_ABRIR, "Abrir painel")
             user32.AppendMenuW(menu, 0, ID_PAREAR,
-                               "Parear aparelho (QR code)")
+                               "Conectar aparelho (mostrar QR code)")
             user32.AppendMenuW(menu, 0, ID_CODIGO,
-                               "Endereco e codigo de pareamento")
+                               "Endereço do PC e código de conexão")
             user32.AppendMenuW(menu, 0x800, 0, None)
             user32.AppendMenuW(menu, 0x8 if _autostart_ativo() else 0,
                                ID_AUTOSTART, "Iniciar com o Windows")

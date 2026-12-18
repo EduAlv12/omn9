@@ -3,6 +3,24 @@
         "atual": true,
         "data": "17/12/2026",
         "downloads": {
+            "android": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk",
+            "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe"
+        },
+        "novidades": [
+            "Primeiros passos sem atrito: os botões de baixar aparecem logo na primeira tela do site, com tamanho (cerca de 12 MB no Windows, 2 MB no Android) e requisitos ao lado, e a ordem ficou explícita — 1º instale no PC, 2º no celular, 3º aprove a conexão",
+            "Tutorial com ilustrações fiéis dos avisos de segurança: a janela azul do SmartScreen (Mais informações → Executar assim mesmo) e o aviso do Play Protect (Mais detalhes → Instalar assim mesmo), com o botão exato destacado e o porquê em uma frase",
+            "Site com cara totalmente nova: um caminho pela praia, com navegação como trilha de estações numeradas (01 Chegada a 05 Farol), folhas assimétricas como dunas e poças, e contraste total — fundos sólidos atrás de todo o conteúdo, sem texto se misturando à paisagem em nenhuma maré do dia",
+            "O site não pisca mais claro ao navegar à noite: a maré da sua hora já nasce aplicada antes da primeira pintura, com a explicação em uma linha — o visual muda com a hora do dia",
+            "FAQ completo em linguagem simples (conta, IP que muda, Play Store, atualizar, desinstalar e suporte), jargão traduzido na primeira ocorrência e página de recursos com índice clicável e ilustração do painel",
+            "Uma identidade só entre site e aplicativos: a prévia do painel no site usa a mesma linguagem visual (paisagem por hora do dia, teclas-pedra, selo de maré) para você reconhecer o mesmo lugar ao abrir o app",
+            "Quem já tem o Omn9 recebe a 1.7 pela atualização automática, por cima da versão atual, mantendo atalhos, aparelhos conectados e configurações"
+        ],
+        "versao": "1.7"
+    },
+    {
+        "atual": false,
+        "data": "17/12/2026",
+        "downloads": {
             "android": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk",
             "windows": "https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe"
         },

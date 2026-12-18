@@ -4,12 +4,16 @@
 //    paisagem viva — céu, sol/lua em arco, nível do mar, reflexo na areia,
 //    paleta e saudação mudam por faixa do dia:
 //      madrugada 0–5 · manhã 5–12 · tarde 12–17 · entardecer 17–20 · noite 20–24
-//    Sem JS, o HTML já nasce na maré da tarde (areia quente, tema padrão).
+//    Um script inline no <head> de cada página já põe a maré da hora
+//    local antes da primeira pintura (sem flash claro à noite); este
+//    arquivo mantém os mesmos valores e atualiza a cada minuto. Sem
+//    JS, o HTML nasce na maré da tarde (areia quente, tema padrão).
 //    A função mareDaHora é pura e fica exposta em window.Omn9Mare (e em
 //    module.exports, para teste em node: require("./script.js")).
 //
 // 2) Seção "Versões": lê versoes.json (ou window.OMN9_VERSOES, embutido
-//    pelo gerar_docs.py) e monta a lista. Para lançar uma versão nova:
+//    pelo gerar_docs.py) e monta a lista — a atual em destaque ("use
+//    esta") e as anteriores recolhidas num <details>. Para lançar uma versão nova:
 //    adicione uma entrada no topo de versoes.json (marcando "atual": true
 //    nela e false nas outras), publique a release no GitHub e rode
 //    gerar_docs.py para atualizar a pasta docs/ publicada.
@@ -20,19 +24,19 @@
 
   var FAIXAS = [
     { id: "madrugada", inicio: 0, fim: 5, rotulo: "maré da madrugada",
-      saudacao: "Madrugada tranquila — o mar dorme, e o seu painel continua acordado com você.",
+      saudacao: "Madrugada tranquila — maré baixa, painel acordado.",
       tema: "#16242f" },
     { id: "manha", inicio: 5, fim: 12, rotulo: "maré da manhã",
-      saudacao: "Bom dia — areia fresca, luz nova e o PC a um toque de distância.",
+      saudacao: "Bom dia — areia fresca e o PC a um toque.",
       tema: "#f6e3c2" },
     { id: "tarde", inicio: 12, fim: 17, rotulo: "maré da tarde",
-      saudacao: "Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.",
+      saudacao: "Boa tarde — sol alto sobre a areia quente.",
       tema: "#f3e7d3" },
     { id: "entardecer", inicio: 17, fim: 20, rotulo: "maré do entardecer",
-      saudacao: "O dia se despede em coral e âmbar — e o seu painel segue por perto.",
+      saudacao: "Entardecer em coral e âmbar — painel por perto.",
       tema: "#f2c49b" },
     { id: "noite", inicio: 20, fim: 24, rotulo: "maré da noite",
-      saudacao: "Boa noite — maré baixa sob a lua, luz baixa e o PC sob o seu toque.",
+      saudacao: "Boa noite — maré baixa sob a lua, PC a um toque.",
       tema: "#1b2b33" }
   ];
 
@@ -136,6 +140,14 @@
 
   aplicarMare(new Date());
   agendarProxima();
+
+  // Menu de uma linha com rolagem horizontal (celular): deixa o link da
+  // página atual visível, sem rolar a página junto.
+  var menu = document.querySelector(".menu");
+  var ativo = menu && menu.querySelector("a.ativo");
+  if (menu && ativo && menu.scrollWidth > menu.clientWidth) {
+    menu.scrollLeft = Math.max(0, ativo.offsetLeft - (menu.clientWidth - ativo.offsetWidth) / 2);
+  }
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) aplicarMare(new Date());
   });
@@ -163,7 +175,7 @@
 
   function montarVersao(v) {
     var artigo = document.createElement("article");
-    artigo.className = "versao";
+    artigo.className = v.atual ? "versao versao-atual" : "versao";
 
     var cabecalho = document.createElement("div");
     cabecalho.className = "versao-cabecalho";
@@ -171,7 +183,7 @@
     if (v.data) cabecalho.appendChild(texto("span", "versao-data", v.data));
     cabecalho.appendChild(
       texto("span", v.atual ? "selo" : "selo selo-anterior",
-            v.atual ? "Versão atual" : "Anterior")
+            v.atual ? "Versão atual — use esta" : "Anterior")
     );
     artigo.appendChild(cabecalho);
 
@@ -187,10 +199,14 @@
       var botoes = document.createElement("div");
       botoes.className = "versao-botoes";
       if (v.downloads.windows) {
-        botoes.appendChild(botaoDownload("Windows (.exe) — " + v.versao, v.downloads.windows));
+        botoes.appendChild(botaoDownload(
+          "1 · Windows (.exe) — " + v.versao + (v.atual ? " · cerca de 12 MB" : ""),
+          v.downloads.windows));
       }
       if (v.downloads.android) {
-        botoes.appendChild(botaoDownload("Android (.apk) — " + v.versao, v.downloads.android));
+        botoes.appendChild(botaoDownload(
+          "2 · Android (APK) — " + v.versao + (v.atual ? " · cerca de 2 MB" : ""),
+          v.downloads.android));
       }
       artigo.appendChild(botoes);
     }
@@ -208,9 +224,23 @@
   fonte
     .then(function (versoes) {
       lista.textContent = "";
-      versoes.forEach(function (v) {
-        lista.appendChild(montarVersao(v));
-      });
+      var atual = versoes.filter(function (v) { return v.atual; })[0] || versoes[0];
+      var anteriores = versoes.filter(function (v) { return v !== atual; });
+      if (atual) lista.appendChild(montarVersao(atual));
+      if (anteriores.length) {
+        var recolhidas = document.createElement("details");
+        recolhidas.className = "versoes-anteriores";
+        var resumo = document.createElement("summary");
+        resumo.textContent = "Versões anteriores (" +
+          anteriores[anteriores.length - 1].versao + " a " + anteriores[0].versao +
+          ") — só baixe se precisar voltar";
+        recolhidas.appendChild(resumo);
+        var grade = document.createElement("div");
+        grade.className = "versoes";
+        anteriores.forEach(function (v) { grade.appendChild(montarVersao(v)); });
+        recolhidas.appendChild(grade);
+        lista.appendChild(recolhidas);
+      }
     })
     .catch(function () {
       lista.textContent = "";

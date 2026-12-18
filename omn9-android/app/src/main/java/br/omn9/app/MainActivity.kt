@@ -146,12 +146,13 @@ class MainActivity : Activity() {
             textSize = 12.5f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             isAllCaps = false
-            setPadding(dp(16), dp(7), dp(16), dp(7))
-            minHeight = dp(40)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            minHeight = dp(48)
             aoRecolorir {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(999).toFloat()
-                    setColor(comAlfa(mare.cartao, 238))
+                    // Sólido: o texto nunca depende do painel atrás.
+                    setColor(mare.cartao)
                     setStroke(dp(1), mare.coral)
                 }
                 setTextColor(mare.tinta)
@@ -197,24 +198,34 @@ class MainActivity : Activity() {
     }
 
     // ---------- identidade Maré baixa ----------
-    // Areia quente, tinta marrom, verde-água, coral e âmbar. A luz da
-    // tela acompanha a maré do dia pelo horário local (madrugada,
-    // manhã, tarde, entardecer, noite): fundo, sol/lua, ondas e
-    // superfícies mudam de forma sutil, sempre com contraste legível.
-    // O logo 9-onda mora numa placa de areia clara (como uma concha),
-    // para a tinta marrom dele ler bem em qualquer fase.
+    // Mesma cara do site de apresentação: areia quente, tinta marrom,
+    // verde-água, coral e âmbar, com a paisagem viva atrás (céu,
+    // sol/lua, mar com crista definida, areia em primeiro plano) e o
+    // nível da maré mudando com a hora do dia (madrugada, manhã,
+    // tarde, entardecer, noite). Todo texto mora sobre cartão/folha
+    // sólida ou botão sólido — nunca direto sobre a paisagem — com
+    // contraste de pelo menos 4.5:1 nas cinco fases (pior caso
+    // calculado: 5.03:1, coralTexto sobre cartão na manhã). O logo
+    // 9-onda mora numa placa de areia clara (como uma concha), para a
+    // tinta marrom dele ler bem em qualquer fase.
 
     private data class Mare(
         val nome: String,
-        val frase: String,
         val ceuTopo: Int,
         val ceuMeio: Int,
+        val mar: Int,
+        val marFundo: Int,
+        val espuma: Int,
         val areia: Int,
+        val areiaFrente: Int,
+        val nivelMare: Float,
+        val nivelAreia: Float,
         val tinta: Int,
         val suave: Int,
         val verde: Int,
         val verdeProfundo: Int,
         val coral: Int,
+        val coralTexto: Int,
         val ambar: Int,
         val cartao: Int,
         val cartaoSuave: Int,
@@ -233,47 +244,67 @@ class MainActivity : Activity() {
         val hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when (hora) {
             in 0..4 -> Mare(
-                nome = "madrugada", frase = "maré recolhida, luz de lua",
-                ceuTopo = cor("#102E2E"), ceuMeio = cor("#1D4542"),
+                nome = "madrugada",
+                ceuTopo = cor("#102E2E"), ceuMeio = cor("#1D4542"), mar = cor("#1E4A47"),
+                marFundo = cor("#122E2E"), espuma = cor("#CFE8DC"),
+                areiaFrente = cor("#3A4A3E"), nivelMare = 0.74f,
+                nivelAreia = 0.80f,
                 areia = cor("#2C3A33"), tinta = cor("#FFF1DC"),
                 suave = cor("#D8C3A5"), verde = cor("#7FC8BC"),
                 verdeProfundo = cor("#2E6B64"), coral = cor("#F2A07E"),
+                coralTexto = cor("#F2A07E"),
                 ambar = cor("#E9B44C"), cartao = cor("#1E3D3A"),
                 cartaoSuave = cor("#274843"), borda = cor("#3E6B62"),
                 luz = cor("#F7E7C3"), escuro = true)
             in 5..10 -> Mare(
-                nome = "manhã", frase = "areia clara, água mansa",
-                ceuTopo = cor("#FDEBD2"), ceuMeio = cor("#F9E0BE"),
+                nome = "manhã",
+                ceuTopo = cor("#FDEBD2"), ceuMeio = cor("#F9E0BE"), mar = cor("#6FAFA2"),
+                marFundo = cor("#2E625B"), espuma = cor("#FFF6E6"),
+                areiaFrente = cor("#F7DCB4"), nivelMare = 0.66f,
+                nivelAreia = 0.84f,
                 areia = cor("#F3D3AC"), tinta = cor("#4C2A18"),
-                suave = cor("#7A5C48"), verde = cor("#35706A"),
+                suave = cor("#6B4E39"), verde = cor("#2E625B"),
                 verdeProfundo = cor("#214F4E"), coral = cor("#E8835F"),
+                coralTexto = cor("#B44A2A"),
                 ambar = cor("#D99A2B"), cartao = cor("#FFF8EC"),
                 cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
                 luz = cor("#FFD98A"), escuro = false)
             in 11..16 -> Mare(
-                nome = "tarde", frase = "sol alto sobre a areia",
-                ceuTopo = cor("#FFF0D6"), ceuMeio = cor("#F8DCB4"),
+                nome = "tarde",
+                ceuTopo = cor("#FFF0D6"), ceuMeio = cor("#F8DCB4"), mar = cor("#5FA79B"),
+                marFundo = cor("#245A54"), espuma = cor("#FFFBEE"),
+                areiaFrente = cor("#F5D6A8"), nivelMare = 0.60f,
+                nivelAreia = 0.88f,
                 areia = cor("#EFC99B"), tinta = cor("#4C2A18"),
-                suave = cor("#7A5C48"), verde = cor("#2E6B64"),
+                suave = cor("#6B4E39"), verde = cor("#2E6B64"),
                 verdeProfundo = cor("#1E4A47"), coral = cor("#E67A52"),
+                coralTexto = cor("#B04424"),
                 ambar = cor("#C98A1F"), cartao = cor("#FFFAF0"),
                 cartaoSuave = cor("#FBEEDC"), borda = cor("#D9B98F"),
                 luz = cor("#FFC65C"), escuro = false)
             in 17..18 -> Mare(
-                nome = "entardecer", frase = "o céu tinge a água de coral",
-                ceuTopo = cor("#FBD9B8"), ceuMeio = cor("#F6C39A"),
+                nome = "entardecer",
+                ceuTopo = cor("#FBD9B8"), ceuMeio = cor("#F6C39A"), mar = cor("#6E9484"),
+                marFundo = cor("#2A5F5B"), espuma = cor("#FFE3C2"),
+                areiaFrente = cor("#F0BC90"), nivelMare = 0.64f,
+                nivelAreia = 0.86f,
                 areia = cor("#E8AC82"), tinta = cor("#4A2415"),
-                suave = cor("#7C4A34"), verde = cor("#2A5F5B"),
+                suave = cor("#6E3F2B"), verde = cor("#2A5F5B"),
                 verdeProfundo = cor("#1E4A47"), coral = cor("#DE6B4A"),
+                coralTexto = cor("#9E3B20"),
                 ambar = cor("#D98E32"), cartao = cor("#FFF3E2"),
                 cartaoSuave = cor("#FBE3CC"), borda = cor("#D9A276"),
                 luz = cor("#FF9E64"), escuro = false)
             else -> Mare(
-                nome = "noite", frase = "água escura, areia morna",
-                ceuTopo = cor("#1B3A3A"), ceuMeio = cor("#2A4A44"),
+                nome = "noite",
+                ceuTopo = cor("#1B3A3A"), ceuMeio = cor("#2A4A44"), mar = cor("#26504C"),
+                marFundo = cor("#16302E"), espuma = cor("#D8EAD9"),
+                areiaFrente = cor("#4A4B3C"), nivelMare = 0.70f,
+                nivelAreia = 0.82f,
                 areia = cor("#3A3B30"), tinta = cor("#FFF1DC"),
                 suave = cor("#DEC7A8"), verde = cor("#8FD0C2"),
                 verdeProfundo = cor("#35706A"), coral = cor("#F2A07E"),
+                coralTexto = cor("#F2A07E"),
                 ambar = cor("#E9B44C"), cartao = cor("#22423E"),
                 cartaoSuave = cor("#2B4F49"), borda = cor("#47776C"),
                 luz = cor("#F7E7C3"), escuro = true)
@@ -289,7 +320,7 @@ class MainActivity : Activity() {
     private fun aplicarMare() {
         mare = mareDoDia()
         for (selo in selosMare) {
-            selo.text = "◐  maré da ${mare.nome} · ${mare.frase}"
+            selo.text = "maré da ${mare.nome} · o visual muda com a hora do dia"
         }
         for (pintar in recolorir) pintar()
         if (::fundoMare.isInitialized) fundoMare.invalidate()
@@ -302,8 +333,11 @@ class MainActivity : Activity() {
         if (mareDoDia().nome != mare.nome) aplicarMare()
     }
 
-    /** Fundo vivo: céu em degradê, sol/lua com halo, seixos e três
-     *  ondas translúcidas respirando devagar na base da tela. */
+    /** Fundo vivo, espelhando o site: céu em degradê, sol/lua com
+     *  halo, mar com crista de espuma definida (o nível sobe e desce
+     *  conforme a fase do dia), ondas translúcidas dentro do mar e
+     *  areia em primeiro plano como camada própria, com faixa úmida,
+     *  espuma na beira e seixos. Tudo respirando bem devagar. */
     private inner class FundoMareView(context: Context) : View(context) {
         private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
         private var fase = 0f
@@ -336,12 +370,49 @@ class MainActivity : Activity() {
             val h = height.toFloat()
             if (w <= 0f || h <= 0f) return
             val m = mare
+            val volta = fase * 2f * PI.toFloat()
 
+            // Curva de onda: pontos de uma senoide suave pela largura.
+            fun curva(baseY: Float, amplitude: Float,
+                      deslocamento: Float, ciclos: Float): Path {
+                val caminho = Path()
+                val passos = 28
+                for (p in 0..passos) {
+                    val x = w * p / passos
+                    val y = baseY + sin(
+                        (p.toFloat() / passos) * 2f * PI.toFloat() *
+                            ciclos + deslocamento) * amplitude
+                    if (p == 0) caminho.moveTo(x, y)
+                    else caminho.lineTo(x, y)
+                }
+                return caminho
+            }
+
+            // Mesma curva fechada até a base: camada cheia (mar/areia).
+            fun camada(baseY: Float, amplitude: Float,
+                       deslocamento: Float, ciclos: Float): Path {
+                val caminho = curva(baseY, amplitude, deslocamento, ciclos)
+                caminho.lineTo(w, h)
+                caminho.lineTo(0f, h)
+                caminho.close()
+                return caminho
+            }
+
+            fun traco(corTraco: Int, alfa: Int, larguraDp: Float) {
+                pincel.style = Paint.Style.STROKE
+                pincel.strokeWidth =
+                    dp(larguraDp.toInt().coerceAtLeast(1)).toFloat()
+                pincel.strokeCap = Paint.Cap.ROUND
+                pincel.shader = null
+                pincel.color = comAlfa(corTraco, alfa)
+            }
+
+            // Céu em degradê atrás de tudo.
             pincel.style = Paint.Style.FILL
             pincel.shader = LinearGradient(
-                0f, 0f, 0f, h,
-                intArrayOf(m.ceuTopo, m.ceuMeio, m.areia),
-                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                0f, 0f, 0f, h * 0.78f,
+                intArrayOf(m.ceuTopo, m.ceuMeio),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, pincel)
             pincel.shader = null
 
@@ -364,48 +435,96 @@ class MainActivity : Activity() {
                     raio * 0.13f, pincel)
             }
 
-            // Seixos espalhados (posições fixas, como na areia).
-            val seixos = listOf(
-                Triple(0.10f, 0.30f, m.coral),
-                Triple(0.90f, 0.42f, m.verde),
-                Triple(0.06f, 0.62f, m.ambar),
-                Triple(0.94f, 0.70f, m.coral),
-                Triple(0.16f, 0.82f, m.verde)
+            // Seixos discretos flutuando no céu, nas bordas.
+            val seixosCeu = listOf(
+                Triple(0.07f, 0.22f, m.coral),
+                Triple(0.94f, 0.30f, m.ambar)
             )
-            for ((i, seixo) in seixos.withIndex()) {
+            for ((i, seixo) in seixosCeu.withIndex()) {
                 val sx = w * seixo.first
                 val sy = h * seixo.second
-                val largura = dp(26 + i * 7).toFloat()
-                val altura = largura * 0.55f
-                pincel.color = comAlfa(seixo.third, if (m.escuro) 54 else 42)
+                val largura = dp(30 + i * 10).toFloat()
+                pincel.color = comAlfa(seixo.third, if (m.escuro) 46 else 36)
                 canvas.save()
-                canvas.rotate(-18f + i * 11f, sx, sy)
-                canvas.drawOval(RectF(sx - largura / 2, sy - altura / 2,
-                    sx + largura / 2, sy + altura / 2), pincel)
+                canvas.rotate(-16f + i * 22f, sx, sy)
+                canvas.drawOval(RectF(sx - largura / 2, sy - largura * 0.27f,
+                    sx + largura / 2, sy + largura * 0.27f), pincel)
                 canvas.restore()
             }
 
-            // Três ondas na base, deslizando bem devagar.
-            val coresOnda = intArrayOf(m.verde, m.coral, m.ambar)
-            val alfasOnda = intArrayOf(46, 36, 30)
-            for (i in 0..2) {
-                val baseY = h * (0.855f + i * 0.045f)
-                val amplitude = dp(9 + i * 4).toFloat()
-                val caminho = Path()
-                caminho.moveTo(0f, h)
-                caminho.lineTo(0f, baseY)
-                val passos = 24
-                for (p in 1..passos) {
-                    val x = w * p / passos
-                    val y = baseY + sin(
-                        (p.toFloat() / passos) * 2f * PI.toFloat() * 1.5f +
-                            fase * 2f * PI.toFloat() + i * 1.3f) * amplitude
-                    caminho.lineTo(x, y)
-                }
-                caminho.lineTo(w, h)
-                caminho.close()
-                pincel.color = comAlfa(coresOnda[i], alfasOnda[i])
-                canvas.drawPath(caminho, pincel)
+            // Mar: camada própria, com o nível variando por fase
+            // (maré recolhida de madrugada, cheia à tarde) e um
+            // balanço lento de poucos dp.
+            val cristaY = h * m.nivelMare + sin(volta) * dp(3).toFloat()
+            pincel.style = Paint.Style.FILL
+            pincel.shader = LinearGradient(
+                0f, cristaY, 0f, h,
+                intArrayOf(m.mar, m.marFundo),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawPath(
+                camada(cristaY, dp(7).toFloat(), volta, 1.5f), pincel)
+            pincel.shader = null
+
+            // Ondas translúcidas deslizando dentro do mar, em
+            // sentidos alternados, entre a crista e a areia.
+            val faixaMar = h * m.nivelAreia - cristaY
+            if (faixaMar > dp(24)) {
+                traco(m.espuma, 58, 2f)
+                canvas.drawPath(curva(cristaY + faixaMar * 0.38f,
+                    dp(5).toFloat(), -volta + 0.8f, 1.5f), pincel)
+                traco(m.espuma, 40, 2f)
+                canvas.drawPath(curva(cristaY + faixaMar * 0.68f,
+                    dp(5).toFloat(), volta + 2.1f, 1.5f), pincel)
+            }
+
+            // Crista definida: espuma marcada no topo do mar, com
+            // uma segunda linha de espuma logo abaixo.
+            traco(m.espuma, 215, 3f)
+            canvas.drawPath(
+                curva(cristaY, dp(7).toFloat(), volta, 1.5f), pincel)
+            traco(m.espuma, 84, 2f)
+            canvas.drawPath(curva(cristaY + dp(12).toFloat(),
+                dp(6).toFloat(), volta + 0.9f, 1.5f), pincel)
+
+            // Areia em primeiro plano: camada própria na base, mais
+            // larga com a maré recolhida, mais estreita na cheia.
+            val areiaY = h * m.nivelAreia +
+                sin(volta + 1.2f) * dp(2).toFloat()
+            pincel.style = Paint.Style.FILL
+            pincel.shader = LinearGradient(
+                0f, areiaY, 0f, h,
+                intArrayOf(m.areiaFrente, m.areia),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawPath(
+                camada(areiaY, dp(6).toFloat(), 0.6f, 1f), pincel)
+            pincel.shader = null
+
+            // Faixa úmida e espuma da beira, seguindo a curva da areia.
+            traco(m.marFundo, 56, 9f)
+            canvas.drawPath(curva(areiaY + dp(9).toFloat(),
+                dp(6).toFloat(), 0.6f, 1f), pincel)
+            traco(m.espuma, 168, 2f)
+            canvas.drawPath(
+                curva(areiaY, dp(6).toFloat(), 0.6f, 1f), pincel)
+
+            // Seixos pousados na areia do primeiro plano.
+            pincel.style = Paint.Style.FILL
+            val seixosAreia = listOf(
+                Triple(0.08f, 0.945f, m.coral),
+                Triple(0.90f, 0.925f, m.verde),
+                Triple(0.76f, 0.972f, m.ambar),
+                Triple(0.20f, 0.982f, m.verde)
+            )
+            for ((i, seixo) in seixosAreia.withIndex()) {
+                val sx = w * seixo.first
+                val sy = h * seixo.second
+                val largura = dp(26 + i * 6).toFloat()
+                pincel.color = comAlfa(seixo.third, if (m.escuro) 72 else 58)
+                canvas.save()
+                canvas.rotate(-18f + i * 13f, sx, sy)
+                canvas.drawOval(RectF(sx - largura / 2, sy - largura * 0.27f,
+                    sx + largura / 2, sy + largura * 0.27f), pincel)
+                canvas.restore()
             }
         }
     }
@@ -434,6 +553,18 @@ class MainActivity : Activity() {
                 setStroke(dp(espessuraBorda), borda(mare))
             }
         }
+    }
+
+    /** Cartão sólido que agrupa textos (hero, passos, lista): é a
+     *  folha do site — nenhum texto fica direto sobre a paisagem. */
+    private fun cartaoColuna(suave: Boolean = false): LinearLayout {
+        val cartao = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(22), dp(22), dp(22))
+        }
+        pintarSeixo(cartao,
+            { if (suave) it.cartaoSuave else it.cartao }, raio = 30)
+        return cartao
     }
 
     /** Microinteração de toque: afunda um fio e volta com respiro,
@@ -479,7 +610,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Rótulo pequeno espaçado, como marca na areia. */
+    /** Rótulo pequeno espaçado, sempre sobre cartão sólido. */
     private fun rotulo(rotuloTexto: String): TextView {
         return texto(11f, { it.verde }, negrito = true).apply {
             text = rotuloTexto
@@ -488,17 +619,19 @@ class MainActivity : Activity() {
     }
 
     private fun seloDaMare(): TextView {
-        val selo = texto(11.5f, { it.verde }, negrito = true).apply {
-            letterSpacing = 0.06f
-            setPadding(dp(13), dp(7), dp(13), dp(7))
+        val selo = texto(10.5f, { it.verde }, negrito = true).apply {
+            letterSpacing = 0.02f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
         }
         aoRecolorir {
             selo.background = GradientDrawable().apply {
                 cornerRadius = dp(999).toFloat()
-                setColor(comAlfa(mare.cartaoSuave, 225))
+                // Cápsula sólida: o selo nunca depende da paisagem atrás.
+                setColor(mare.cartao)
                 setStroke(dp(1), mare.borda)
             }
-            selo.text = "◐  maré da ${mare.nome} · ${mare.frase}"
+            selo.text = "maré da ${mare.nome} · o visual muda com a hora do dia"
         }
         selosMare.add(selo)
         selo.layoutParams = LinearLayout.LayoutParams(
@@ -540,15 +673,19 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             isAllCaps = false
             letterSpacing = 0.01f
-            minHeight = dp(if (estilo == "fantasma") 44 else 58)
+            minHeight = dp(if (estilo == "fantasma") 48 else 58)
             setPadding(dp(20), dp(13), dp(20), dp(13))
             aoRecolorir {
+                // Primário sempre profundo (verdeProfundo -> fundo
+                // do mar): texto claro lê >= 5.4:1 até de madrugada,
+                // quando o verde claro derrubava para 1.83:1.
                 val cores = when (estilo) {
-                    "primario" -> intArrayOf(mare.verde, mare.verdeProfundo)
+                    "primario" -> intArrayOf(mare.verdeProfundo,
+                        mare.marFundo)
                     "coral" -> intArrayOf(mare.coral, mare.ambar)
-                    "fantasma" -> intArrayOf(
-                        comAlfa(mare.cartaoSuave, 0),
-                        comAlfa(mare.cartaoSuave, 0))
+                    // Fantasma vira cápsula sólida com borda: texto
+                    // verde sobre a areia ficava em ~3.7:1.
+                    "fantasma" -> intArrayOf(mare.cartao, mare.cartao)
                     else -> intArrayOf(mare.cartao, mare.cartaoSuave)
                 }
                 background = GradientDrawable(
@@ -556,13 +693,13 @@ class MainActivity : Activity() {
                     val r = dp(24).toFloat()
                     val r2 = dp(11).toFloat()
                     cornerRadii = floatArrayOf(r, r, r2, r2, r, r, r2, r2)
-                    if (estilo == "secundario") {
+                    if (estilo == "secundario" || estilo == "fantasma") {
                         setStroke(dp(1), mare.borda)
                     }
                 }
                 setTextColor(when (estilo) {
                     "primario" -> cor("#FFF8EE")
-                    "coral" -> cor("#3D1E10")
+                    "coral" -> cor("#2A1206")
                     "fantasma" -> mare.verde
                     else -> mare.tinta
                 })
@@ -602,7 +739,7 @@ class MainActivity : Activity() {
                         if (focado) mare.coral else mare.borda)
                 }
                 setTextColor(mare.tinta)
-                setHintTextColor(comAlfa(mare.suave, 190))
+                setHintTextColor(mare.suave)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     textCursorDrawable = GradientDrawable().apply {
                         setColor(mare.coral)
@@ -686,6 +823,37 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Passo numerado do primeiro uso: circulo + texto leigo. */
+    private fun linhaPasso(numero: Int, textoPasso: String): LinearLayout {
+        val fileira = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val circulo = texto(14f, { cor("#FFF8EE") }, serifada = true,
+            negrito = true).apply {
+            text = "$numero"
+            gravity = Gravity.CENTER
+        }
+        aoRecolorir {
+            circulo.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(mare.verdeProfundo)
+            }
+        }
+        circulo.layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
+        fileira.addView(circulo)
+        val rotuloPasso = texto(14.5f, { it.tinta }).apply {
+            text = textoPasso
+            setLineSpacing(0f, 1.25f)
+        }
+        val paramsPasso = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        paramsPasso.leftMargin = dp(13)
+        rotuloPasso.layoutParams = paramsPasso
+        fileira.addView(rotuloPasso)
+        return fileira
+    }
+
     // ---------- tela de conexão / busca de PCs ----------
 
     private fun montarTelaConexao(): ScrollView {
@@ -697,18 +865,32 @@ class MainActivity : Activity() {
         (placa.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18)
         coluna.addView(placa)
 
-        coluna.addView(rotulo("PAINEL DE ATALHOS · REDE LOCAL")
-            .also { margem(it, 28) })
-        coluna.addView(texto(37f, { it.tinta }, serifada = true,
+        val hero = cartaoColuna()
+        hero.addView(rotulo("PAINEL DE ATALHOS · REDE LOCAL"))
+        hero.addView(texto(34f, { it.tinta }, serifada = true,
             negrito = true).apply {
             text = "Seu PC,\nna palma da mão."
             setLineSpacing(0f, 1.04f)
         }.also { margem(it, 8) })
-        coluna.addView(texto(15.5f, { it.suave }).apply {
-            text = "Toque num computador encontrado e aprove o pedido " +
-                "na tela dele. Sem digitar nada, sem sair do sofá."
+        hero.addView(texto(15.5f, { it.suave }).apply {
+            text = "Conectar é rapidinho, em três passos — sem " +
+                "digitar nada:"
             setLineSpacing(0f, 1.25f)
         }.also { margem(it, 12) })
+        val passosConexao = listOf(
+            "Instale no PC: abra o Omn9 no computador (se ele já " +
+                "está aberto, este passo já está feito ✓).",
+            "Abra o Omn9 no celular: você já está aqui. Toque no " +
+                "seu PC na lista abaixo, no mesmo Wi-Fi dele.",
+            "Aprove a conexão no PC: confira se o número é o " +
+                "mesmo nos dois e toque em Aprovar lá."
+        )
+        for ((i, passo) in passosConexao.withIndex()) {
+            hero.addView(linhaPasso(i + 1, passo)
+                .also { margem(it, if (i == 0) 18 else 14) })
+        }
+        margem(hero, 28)
+        coluna.addView(hero)
 
         // Cartão de estado com ponto pulsante, como boia na água.
         val cartaoEstado = LinearLayout(this).apply {
@@ -751,19 +933,21 @@ class MainActivity : Activity() {
         margem(cartaoEstado, 26)
         coluna.addView(cartaoEstado)
 
-        coluna.addView(rotulo("COMPUTADORES NA REDE")
-            .also { margem(it, 30) })
+        val folhaPcs = cartaoColuna(suave = true)
+        folhaPcs.addView(rotulo("COMPUTADORES NA REDE"))
         listaPcs = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
         margem(listaPcs, 6)
-        coluna.addView(listaPcs)
+        folhaPcs.addView(listaPcs)
 
         val btnBuscar = botao("↻   Buscar de novo", "secundario") {
             buscarNaRede()
         }
         margem(btnBuscar, 16)
-        coluna.addView(btnBuscar)
+        folhaPcs.addView(btnBuscar)
+        margem(folhaPcs, 30)
+        coluna.addView(folhaPcs)
 
         val linha = linhaDaMare()
         (linha.layoutParams as LinearLayout.LayoutParams).topMargin = dp(34)
@@ -773,8 +957,10 @@ class MainActivity : Activity() {
         secaoOutrasFormas = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
+            setPadding(dp(18), dp(18), dp(18), dp(18))
         }
-        val chevron = texto(22f, { it.coral }, negrito = true).apply {
+        pintarSeixo(secaoOutrasFormas, { it.cartaoSuave }, raio = 30)
+        val chevron = texto(22f, { it.coralTexto }, negrito = true).apply {
             text = "⌄"
             gravity = Gravity.CENTER
         }
@@ -827,34 +1013,39 @@ class MainActivity : Activity() {
         margem(cabecaOutras, 22)
         coluna.addView(cabecaOutras)
 
-        secaoOutrasFormas.addView(rotulo("PELA CÂMERA")
-            .also { margem(it, 24) })
+        secaoOutrasFormas.addView(rotulo("PELA CÂMERA"))
         val btnQr = botao("Escanear o QR code do PC", "coral") {
             escanearQr()
         }
         margem(btnQr, 10)
         secaoOutrasFormas.addView(btnQr)
         secaoOutrasFormas.addView(texto(13f, { it.suave }).apply {
-            text = "Aponte para o QR que aparece na janela do Omn9 " +
-                "no computador."
+            text = "Aponte a câmera para o QR code (o " +
+                "quadradinho) que aparece na janela do Omn9 no PC."
             setLineSpacing(0f, 1.25f)
         }.also { margem(it, 10) })
 
         secaoOutrasFormas.addView(rotulo("PELO CÓDIGO")
             .also { margem(it, 26) })
         secaoOutrasFormas.addView(texto(13f, { it.suave }).apply {
-            text = "O código aparece no PC, no botão Aparelhos do " +
-                "painel ou em bandeja → Parear aparelho."
+            text = "O código de 6 dígitos aparece no PC: no botão " +
+                "Aparelhos do painel, ou clicando no ícone do Omn9 " +
+                "perto do relógio (a bandeja do Windows) → " +
+                "Conectar aparelho."
             setLineSpacing(0f, 1.25f)
         }.also { margem(it, 8) })
         secaoOutrasFormas.addView(texto(12.5f, { it.suave },
-            negrito = true).apply { text = "Endereço do PC" }
+            negrito = true).apply {
+                text = "Endereço do PC na rede (o IP dele)"
+            }
             .also { margem(it, 16) })
         campoEndereco = campo("ex.: 192.168.0.10:8199", false)
         margem(campoEndereco, 7)
         secaoOutrasFormas.addView(campoEndereco)
         secaoOutrasFormas.addView(texto(12.5f, { it.suave },
-            negrito = true).apply { text = "Código de 6 dígitos" }
+            negrito = true).apply {
+                text = "Código de 6 dígitos que apareceu no PC"
+            }
             .also { margem(it, 16) })
         campoCodigo = campo("• • • • • •", true, codigoGrande = true)
         campoCodigo.setOnEditorActionListener { _, acao, _ ->
@@ -870,14 +1061,16 @@ class MainActivity : Activity() {
         }
         margem(btnCodigo, 14)
         secaoOutrasFormas.addView(btnCodigo)
-        margem(secaoOutrasFormas, 0)
+        margem(secaoOutrasFormas, 14)
         coluna.addView(secaoOutrasFormas)
 
         // Rodapé discreto: versão + atualizações.
         val rodape = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(8), dp(8))
         }
+        pintarSeixo(rodape, { it.cartaoSuave }, raio = 26)
         val versaoAtual = try {
             packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         } catch (e: Exception) { "" }
@@ -890,6 +1083,8 @@ class MainActivity : Activity() {
         val btnAtualizacoes = botao("Verificar atualizações", "fantasma") {
             verificarAtualizacao(manual = true)
         }
+        btnAtualizacoes.textSize = 12.5f
+        btnAtualizacoes.setPadding(dp(14), dp(10), dp(14), dp(10))
         btnAtualizacoes.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT)
@@ -920,10 +1115,13 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         aoRecolorir {
-            inicial.background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(mare.verde, mare.coral)).apply {
+            // Sólido profundo com anel coral: a inicial clara lê em
+            // qualquer fase (o degradê até o coral derrubava o
+            // contraste para ~2:1 à noite e de madrugada).
+            inicial.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
+                setColor(mare.verdeProfundo)
+                setStroke(dp(2), mare.coral)
             }
         }
         inicial.layoutParams = LinearLayout.LayoutParams(dp(54), dp(54))
@@ -939,7 +1137,7 @@ class MainActivity : Activity() {
             text = pc.endereco.removePrefix("http://")
             typeface = Typeface.create("monospace", Typeface.NORMAL)
         }.also { margem(it, 2) })
-        textos.addView(texto(12.5f, { it.coral }, negrito = true).apply {
+        textos.addView(texto(12.5f, { it.coralTexto }, negrito = true).apply {
             text = "Toque para pedir conexão"
         }.also { margem(it, 5) })
         val paramsTextos = LinearLayout.LayoutParams(
@@ -948,7 +1146,7 @@ class MainActivity : Activity() {
         textos.layoutParams = paramsTextos
         cartao.addView(textos)
 
-        val seta = texto(30f, { it.coral }, negrito = true).apply {
+        val seta = texto(30f, { it.coralTexto }, negrito = true).apply {
             text = "›"
             gravity = Gravity.CENTER
         }
@@ -970,7 +1168,7 @@ class MainActivity : Activity() {
     /** Seixo fantasma enquanto a busca varre a rede. */
     private fun esqueletoPc(): View {
         val v = View(this)
-        pintarSeixo(v, { comAlfa(it.cartaoSuave, 170) }, raio = 28)
+        pintarSeixo(v, { it.cartao }, raio = 28)
         v.alpha = 0.45f
         v.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(86))
@@ -997,19 +1195,21 @@ class MainActivity : Activity() {
         (placa.layoutParams as LinearLayout.LayoutParams).topMargin = dp(18)
         coluna.addView(placa)
 
-        coluna.addView(rotulo("PEDIDO ENVIADO PELA REDE")
-            .also { margem(it, 30) })
+        val heroAguardando = cartaoColuna()
+        heroAguardando.addView(rotulo("PEDIDO ENVIADO PELA REDE"))
         aguardandoTitulo = texto(30f, { it.tinta }, serifada = true,
             negrito = true).apply {
             setLineSpacing(0f, 1.12f)
         }
         margem(aguardandoTitulo, 10)
-        coluna.addView(aguardandoTitulo)
-        coluna.addView(texto(15f, { it.suave }).apply {
-            text = "Confira se este código aparece no computador " +
-                "e toque em Aprovar lá."
+        heroAguardando.addView(aguardandoTitulo)
+        heroAguardando.addView(texto(15f, { it.suave }).apply {
+            text = "Agora olhe para o PC: confira se o número é " +
+                "o mesmo nos dois e toque em Aprovar lá."
             setLineSpacing(0f, 1.3f)
         }.also { margem(it, 12) })
+        margem(heroAguardando, 30)
+        coluna.addView(heroAguardando)
 
         // O código de conferência mora num seixo de borda coral.
         val cartaoCodigo = LinearLayout(this).apply {
@@ -1063,52 +1263,34 @@ class MainActivity : Activity() {
 
         // Passo a passo curto, sem parede de texto.
         val passos = listOf(
-            "Confira se o código é igual nos dois lados",
-            "Aprove o pedido na janela do computador",
-            "O painel abre sozinho — e fica guardado para a próxima"
+            "Confira se o número é o mesmo nos dois (celular e PC)",
+            "Se for igual, toque em Aprovar na janela do PC; se " +
+                "for diferente, recuse lá e cancele aqui",
+            "O painel abre sozinho — e a conexão fica guardada " +
+                "para a próxima vez"
         )
+        val cartaoPassos = cartaoColuna()
         for ((i, passo) in passos.withIndex()) {
-            val fileira = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val numero = texto(14f, { cor("#FFF8EE") }, serifada = true,
-                negrito = true).apply {
-                text = "${i + 1}"
-                gravity = Gravity.CENTER
-            }
-            aoRecolorir {
-                numero.background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(mare.verdeProfundo)
-                }
-            }
-            numero.layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
-            fileira.addView(numero)
-            val textoPasso = texto(14.5f, { it.tinta }).apply {
-                text = passo
-                setLineSpacing(0f, 1.25f)
-            }
-            val paramsPasso = LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            paramsPasso.leftMargin = dp(13)
-            textoPasso.layoutParams = paramsPasso
-            fileira.addView(textoPasso)
-            margem(fileira, if (i == 0) 28 else 16)
-            coluna.addView(fileira)
+            cartaoPassos.addView(linhaPasso(i + 1, passo)
+                .also { margem(it, if (i == 0) 0 else 16) })
         }
+        margem(cartaoPassos, 28)
+        coluna.addView(cartaoPassos)
 
         val btnCancelar = botao("Cancelar pedido", "secundario") {
             cancelarSolicitacao()
         }
         margem(btnCancelar, 34)
         coluna.addView(btnCancelar)
-        coluna.addView(texto(12.5f, { it.suave }).apply {
+        val cartaoNota = cartaoColuna(suave = true)
+        cartaoNota.addView(texto(12.5f, { it.suave }).apply {
             text = "Se não foi você que pediu, cancele aqui e recuse " +
                 "no computador."
             gravity = Gravity.CENTER
             setLineSpacing(0f, 1.3f)
-        }.also { margem(it, 16) })
+        })
+        margem(cartaoNota, 16)
+        coluna.addView(cartaoNota)
 
         return rolagem(coluna)
     }
@@ -1187,12 +1369,14 @@ class MainActivity : Activity() {
                     setStroke(dp(1), mare.borda)
                 })
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+                minHeight = dp(48)
                 setTextColor(mare.verde)
                 typeface = Typeface.create("sans-serif-medium",
                     Typeface.BOLD)
                 isAllCaps = false
             }
             dialogo.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+                minHeight = dp(48)
                 setTextColor(mare.suave)
                 isAllCaps = false
             }
@@ -1278,9 +1462,10 @@ class MainActivity : Activity() {
         dialogoMare(
             rotuloDialogo = "ATUALIZAÇÃO POR CIMA",
             titulo = "Nova versão do Omn9",
-            mensagem = "A versão $versao está disponível. Ela instala " +
-                "por cima da atual, preservando seu PC pareado e tudo " +
-                "que já está configurado.",
+            mensagem = "A versão $versao está disponível. Ela " +
+                "atualiza por cima, sem desinstalar — atalhos e " +
+                "pareamento ficam, e tudo que já está configurado " +
+                "continua.",
             positivo = "Atualizar agora",
             negativo = "Depois",
             aoPositivo = { baixarEInstalarAtualizacao(urlApk) },
@@ -1330,10 +1515,11 @@ class MainActivity : Activity() {
             dialogoMare(
                 rotuloDialogo = "PERMISSÃO DO ANDROID",
                 titulo = "Permitir a instalação",
-                mensagem = "Para atualizar por cima, o Android pede " +
-                    "uma permissão: permita ao Omn9 instalar " +
-                    "atualizações e toque em Verificar atualizações " +
-                    "de novo.",
+                mensagem = "Para atualizar por cima, sem " +
+                    "desinstalar, o Android pede uma permissão: " +
+                    "permita ao Omn9 instalar atualizações e toque " +
+                    "em Verificar atualizações de novo. Atalhos e " +
+                    "pareamento ficam.",
                 positivo = "Abrir permissão",
                 negativo = "Agora não",
                 aoPositivo = {
@@ -1364,7 +1550,8 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Toast.makeText(this,
                 "Não consegui abrir o instalador. Baixe pelo site " +
-                    "do Omn9 e instale por cima.",
+                    "do Omn9 e instale por cima, sem desinstalar — " +
+                    "atalhos e pareamento ficam.",
                 Toast.LENGTH_LONG).show()
         }
     }
@@ -1527,13 +1714,16 @@ class MainActivity : Activity() {
                 listaPcs.removeAllViews()
                 if (lista.isEmpty()) {
                     status.text = if (reconectar)
-                        "Não achei seu PC ainda. Seu pareamento está " +
-                            "guardado: confira se o Omn9 está aberto " +
-                            "nele e no mesmo Wi-Fi, depois toque em " +
-                            "Buscar de novo."
-                    else "Nenhum PC encontrado. Confira se o " +
-                        "Omn9 está aberto no computador e no mesmo " +
-                        "Wi-Fi, depois toque em Buscar de novo."
+                        "Não achei seu PC ainda. Sua conexão está " +
+                            "guardada: confira se o Omn9 está aberto " +
+                            "nele (ícone perto do relógio) e se este " +
+                            "aparelho está no mesmo Wi-Fi, depois " +
+                            "toque em Buscar de novo."
+                    else "Nenhum PC encontrado. Confira, nesta " +
+                        "ordem: 1) o Omn9 está aberto no PC (ícone " +
+                        "perto do relógio); 2) este aparelho está " +
+                        "no mesmo Wi-Fi do PC. Depois toque em " +
+                        "Buscar de novo."
                 } else {
                     status.text = if (lista.size == 1)
                         "Um computador na rede — toque para conectar:"
@@ -1759,8 +1949,9 @@ class MainActivity : Activity() {
             .trimEnd('/')
         val codigo = campoCodigo.text.toString().trim()
         if (endereco.isBlank()) {
-            status.text = "Digite o endereço do PC (aparece no botão " +
-                "Aparelhos do painel) ou busque na rede."
+            status.text = "Digite o endereço do PC na rede (o IP " +
+                "dele — aparece no botão Aparelhos do painel, no " +
+                "PC) ou toque em Buscar de novo."
             return
         }
         if (!endereco.contains(":")) endereco += ":8199"

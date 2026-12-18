@@ -9,8 +9,8 @@ android {
         applicationId 'br.omn9.app'
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName '1.6'
+        versionCode 9
+        versionName '1.7'
     }
     signingConfigs {
         // Atualizacao POR CIMA exige a MESMA assinatura em todas as

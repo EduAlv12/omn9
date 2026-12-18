@@ -4,8 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perguntas frequentes — Omn9</title>
-<meta name="description" content="Precisa de internet? É grátis? Funciona sem o celular? Respostas sobre o Omn9.">
+<meta name="description" content="Precisa de conta? E se o IP mudar? Está na Play Store? Como atualiza e desinstala? Respostas simples sobre o Omn9.">
 <meta name="theme-color" content="#f3e7d3">
+<script>
+/* Maré antes da primeira pintura: sem flash claro ao navegar à noite. */
+(function(){var a=new Date(),h=a.getHours()+a.getMinutes()/60,
+f=h<5?["madrugada","#16242f"]:h<12?["manha","#f6e3c2"]:h<17?["tarde","#f3e7d3"]:h<20?["entardecer","#f2c49b"]:["noite","#1b2b33"],
+r=document.documentElement,p=(h>=5&&h<20)?(h-5)/15:((h+4)%24)/9;
+r.setAttribute("data-mare",f[0]);
+r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
+r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
+r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",f[1]);})();
+</script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -29,24 +41,26 @@
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
   </a>
-  <nav class="menu" aria-label="Páginas do site">
+  <nav class="menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
-  <p class="mare-atual" data-mare-atual>maré da tarde</p>
+  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
     <div class="pagina-folha">
-    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
+    <p class="estacao"><span>Estação 05</span> Farol · dúvidas frequentes</p>
+    <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
+    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
     <p class="kicker">FAQ</p>
     <h1>Perguntas frequentes</h1>
-    <p class="pagina-frase">As dúvidas mais comuns, respondidas sem rodeio.</p>
+    <p class="pagina-frase">As dúvidas mais comuns de quem está chegando agora, respondidas sem rodeio e sem jargão.</p>
     </div>
   </section>
   <section class="secao" aria-label="Perguntas e respostas">
@@ -59,43 +73,63 @@
         <summary>É grátis mesmo?</summary>
         <p>Sim. O Omn9 é gratuito para usar, sem conta e sem mensalidade.</p>
       </details>
+      <details id="conta">
+        <summary>Preciso criar uma conta?</summary>
+        <p>Não. O Omn9 não pede cadastro, e-mail nem senha: você instala no PC e no celular, aprova a conexão na tela do computador e pronto. Nada dos seus atalhos vai para a internet — tudo fica entre os seus aparelhos, na sua rede Wi-Fi.</p>
+      </details>
+      <details id="ip-mudou">
+        <summary>E se o IP mudar (o endereço do PC na rede)?</summary>
+        <p>Não precisa fazer nada. O roteador às vezes troca esse endereço, e o aplicativo encontra o computador de novo sozinho na rede, pelo nome — sem parear outra vez e sem digitar número nenhum. Se um dia ele não achar, confira se os dois estão na mesma rede Wi-Fi e se o Omn9 está aberto no PC.</p>
+      </details>
+      <details id="play-store">
+        <summary>O Omn9 está na Play Store ou na loja da Microsoft?</summary>
+        <p>Ainda não. Por enquanto, o download é só aqui neste site: o arquivo .exe (o instalador do Windows, cerca de 12 MB) para o PC e o arquivo APK (o instalador do Android, cerca de 2 MB) para o celular ou tablet. É por isso que o Windows e o Android mostram um aviso ao abrir — veja <a href="como-funciona.html#aviso-windows">a ilustração de cada aviso e onde clicar</a>.</p>
+      </details>
       <details>
         <summary>Funciona sem o celular?</summary>
         <p>Sim. O painel também abre no próprio PC, pelo navegador, e você pode montar e usar sua grade por lá. O celular ou tablet entra como um controle a mais, sempre à mão.</p>
       </details>
       <details>
         <summary>Quais aparelhos funcionam?</summary>
-        <p>Um PC com Windows 10 ou 11 e um celular ou tablet Android na mesma rede Wi-Fi. Você pode parear mais de um aparelho, cada um com suas permissões.</p>
+        <p>Um PC com Windows 10 ou 11 e um celular ou tablet com Android 8 ou mais novo, na mesma rede Wi-Fi. Você pode conectar mais de um aparelho, cada um com suas permissões.</p>
       </details>
       <details>
-        <summary>O pareamento é seguro?</summary>
+        <summary>Conectar o aparelho ao PC (o pareamento) é seguro?</summary>
         <p>Sim. Você toca no PC no aplicativo e aprova o pedido na tela do computador, conferindo um código de 4 dígitos igual nos dois lados. QR code e código de 6 dígitos também funcionam, de uso único. Depois, cada aparelho guarda sua própria credencial, e você pode revogar o acesso de qualquer um deles quando quiser.</p>
       </details>
       <details>
-        <summary>O que mudou na versão 1.6?</summary>
-        <p>A interface foi repaginada na identidade Maré baixa (que chegou na 1.5: areia quente, tinta marrom, verde-água, coral, âmbar e vidro do mar, teclas como pedras lisas e o 9 como uma onda) e o site ganhou as marés do dia: ele acompanha a hora do seu aparelho como uma paisagem viva — céu, sol e lua em arco, mar subindo e descendo e luz mudando da madrugada à noite. O funcionamento é o mesmo de sempre: seus atalhos, aparelhos pareados e configurações continuam onde estavam.</p>
+        <summary>O que mudou na versão 1.7?</summary>
+        <p>A 1.7 arruma o caminho de quem está chegando: os botões de baixar aparecem logo na primeira tela, com tamanho e requisitos ao lado; a ordem ficou explícita (1º PC, 2º celular, 3º aprovar a conexão); o tutorial ganhou ilustrações dos avisos do Windows e do Android, mostrando onde clicar; o site inteiro ganhou uma cara nova — um caminho pela praia, com as páginas como estações numeradas e contraste reforçado em todas as marés do dia; e ele não pisca mais claro ao navegar à noite — a maré da sua hora já nasce aplicada. O funcionamento do painel é o mesmo de sempre: seus atalhos, aparelhos conectados e configurações continuam onde estavam.</p>
       </details>
-      <details>
-        <summary>Como funcionam as atualizações?</summary>
+      <details id="atualizacao">
+        <summary>Como o Omn9 se atualiza?</summary>
         <p>O Omn9 do Windows e o do Android verificam sozinhos se saiu versão nova e avisam. Com o seu toque em Atualizar agora, a nova versão instala por cima da atual, como nos outros programas — atalhos, aparelhos pareados e configurações ficam intactos, sem desinstalar nada. Nada é atualizado sem você confirmar, e dá para desligar a verificação automática no menu da bandeja do Windows.</p>
       </details>
+      <details id="desinstalar">
+        <summary>E para desinstalar?</summary>
+        <p>No celular ou tablet, desinstale como qualquer aplicativo (segure o ícone e toque em Desinstalar). No PC, feche o Omn9 pelo ícone 9 na bandeja (perto do relógio, botão direito → Sair) e apague o arquivo Omn9.exe — ele não se instala no Windows, então não sobra nada para remover. Se um dia voltar, é só baixar de novo aqui.</p>
+      </details>
+      <details id="suporte">
+        <summary>Travei em algum passo. Onde peço ajuda?</summary>
+        <p>Primeiro, releia o <a href="como-funciona.html">passo a passo</a> — os avisos do Windows e do Android estão ilustrados lá, com o botão exato para clicar. Se continuar travado, abra uma conversa no <a href="https://github.com/EduAlv12/omn9/issues">GitHub do projeto (Issues)</a> contando em qual passo parou, o que apareceu na tela e as versões do seu Windows e do seu Android. É o canal de suporte do Omn9.</p>
+      </details>
     </div>
-    <p class="nota">Ainda com dúvida? Releia o <a href="como-funciona.html">passo a passo</a> ou baixe e teste: é grátis.</p>
+    <p class="nota">Ainda com dúvida? Releia o <a href="como-funciona.html">passo a passo</a> ou <a href="index.html#baixar">baixe e teste</a>: é grátis e sem conta.</p>
   </section>
 </main>
 
 <footer class="rodape">
   <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
-  <nav class="rodape-menu" aria-label="Páginas do site">
+  <nav class="rodape-menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html" class="ativo" aria-current="page">FAQ</a>
   </nav>
-  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
-  <p>Feito por Eduardo · versão 1.6, marés do dia.</p>
-  <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
+  <p>Omn9 1.7 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Feito por Eduardo · versão 1.7.</p>
+  <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script src="script.js" defer></script>

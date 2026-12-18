@@ -6,6 +6,18 @@
 <title>Versões — Omn9</title>
 <meta name="description" content="Baixe a versão mais recente do Omn9 ou volte para uma anterior: arquivos para Windows e Android de cada versão.">
 <meta name="theme-color" content="#f3e7d3">
+<script>
+/* Maré antes da primeira pintura: sem flash claro ao navegar à noite. */
+(function(){var a=new Date(),h=a.getHours()+a.getMinutes()/60,
+f=h<5?["madrugada","#16242f"]:h<12?["manha","#f6e3c2"]:h<17?["tarde","#f3e7d3"]:h<20?["entardecer","#f2c49b"]:["noite","#1b2b33"],
+r=document.documentElement,p=(h>=5&&h<20)?(h-5)/15:((h+4)%24)/9;
+r.setAttribute("data-mare",f[0]);
+r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
+r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
+r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",f[1]);})();
+</script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -29,24 +41,26 @@
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
   </a>
-  <nav class="menu" aria-label="Páginas do site">
+  <nav class="menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html" class="ativo" aria-current="page">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p class="mare-atual" data-mare-atual>maré da tarde</p>
+  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
     <div class="pagina-folha">
-    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
+    <p class="estacao"><span>Estação 04</span> Marés anteriores · versões</p>
+    <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
+    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
     <p class="kicker">Versões</p>
     <h1>Baixe a versão que quiser</h1>
-    <p class="pagina-frase">A versão atual é a 1.6, com a interface repaginada e as marés do dia. As anteriores continuam aqui, para baixar a que você preferir.</p>
+    <p class="pagina-frase">A versão atual é a <strong>1.7 — use esta</strong>. As anteriores ficam recolhidas no fim da página, só para quem precisar voltar. Cada versão tem o arquivo .exe (o instalador do Windows) e o arquivo APK (o instalador do Android).</p>
     </div>
   </section>
   <section class="secao" aria-label="Lista de versões">
@@ -54,24 +68,24 @@
       <p class="versoes-erro">Carregando as versões…</p>
     </div>
     <noscript>
-      <p class="versoes-erro">Versão atual: 1.6 (17/12/2026). Downloads na <a href="index.html#baixar">página inicial</a>.</p>
+      <p class="versoes-erro">Versão atual: <strong>1.7 — use esta</strong> (17/12/2026). <a href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe" download>Baixar para Windows</a> (.exe, cerca de 12 MB, Windows 10/11) · <a href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk" download>Baixar para Android</a> (APK, cerca de 2 MB, Android 8 ou mais novo). PC e aparelho na mesma rede Wi-Fi, grátis e sem conta.</p>
     </noscript>
-    <p class="nota">Não sabe como instalar? O <a href="como-funciona.html">tutorial completo</a> mostra o passo a passo.</p>
+    <p class="nota">Não sabe como instalar? O <a href="como-funciona.html">tutorial completo</a> mostra o passo a passo, com ilustração dos avisos de segurança. Já tem o Omn9? Ele se atualiza sozinho, por cima da versão atual — não precisa baixar daqui.</p>
   </section>
 </main>
 
 <footer class="rodape">
   <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
-  <nav class="rodape-menu" aria-label="Páginas do site">
+  <nav class="rodape-menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html">Recursos</a>
     <a href="versoes.html" class="ativo" aria-current="page">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
-  <p>Feito por Eduardo · versão 1.6, marés do dia.</p>
-  <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
+  <p>Omn9 1.7 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Feito por Eduardo · versão 1.7.</p>
+  <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script src="script.js" defer></script>

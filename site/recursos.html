@@ -6,6 +6,18 @@
 <title>Recursos — Omn9</title>
 <meta name="description" content="Grade livre, ícones reais, perfis prontos, 60 funções, permissões por aparelho, identidade Maré baixa com marés do dia, atualização automática, desfazer e backup.">
 <meta name="theme-color" content="#f3e7d3">
+<script>
+/* Maré antes da primeira pintura: sem flash claro ao navegar à noite. */
+(function(){var a=new Date(),h=a.getHours()+a.getMinutes()/60,
+f=h<5?["madrugada","#16242f"]:h<12?["manha","#f6e3c2"]:h<17?["tarde","#f3e7d3"]:h<20?["entardecer","#f2c49b"]:["noite","#1b2b33"],
+r=document.documentElement,p=(h>=5&&h<20)?(h-5)/15:((h+4)%24)/9;
+r.setAttribute("data-mare",f[0]);
+r.style.setProperty("--astro-x",(7+p*86).toFixed(2)+"%");
+r.style.setProperty("--astro-y",(58-Math.sin(Math.PI*p)*44).toFixed(2)+"%");
+r.style.setProperty("--nivel-mare",(.5+.5*Math.sin(((h-3)/12.42)*Math.PI*2)).toFixed(3));
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",f[1]);})();
+</script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -29,71 +41,102 @@
   <a class="marca" href="index.html" aria-label="Omn9 — página inicial">
     <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
   </a>
-  <nav class="menu" aria-label="Páginas do site">
+  <nav class="menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html" class="ativo" aria-current="page">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p class="mare-atual" data-mare-atual>maré da tarde</p>
+  <p class="mare-atual" title="O visual muda com a hora do dia"><span data-mare-atual>maré do dia</span></p>
   <a class="botao botao-pequeno" href="index.html#baixar">Baixar</a>
 </header>
 
 <main id="conteudo">
   <section class="pagina-topo">
     <div class="pagina-folha">
-    <p class="saudacao" data-saudacao>Boa tarde — sol alto sobre a areia quente, tudo à mão no seu painel.</p>
+    <p class="estacao"><span>Estação 03</span> Poças da maré · recursos</p>
+    <p class="saudacao" data-saudacao>O visual deste site muda com a hora do dia, como uma maré.</p>
+    <p class="mare-explicacao">O visual muda com a hora do dia — volte de manhã, no entardecer e à noite para ver a maré virar.</p>
     <p class="kicker">Recursos</p>
     <h1>Tudo o que o Omn9 faz</h1>
-    <p class="pagina-frase">Um painel completo, sem complicação: monte do seu jeito e toque para usar.</p>
+    <p class="pagina-frase">Um painel completo, sem complicação: monte do seu jeito e toque para usar. Use o índice abaixo para pular direto ao que interessa.</p>
     </div>
   </section>
   <section class="secao" aria-label="Lista de recursos">
+    <nav class="indice-recursos" aria-label="Índice de recursos">
+      <a href="#grade-livre">Grade livre</a>
+      <a href="#icones-reais">Ícones reais</a>
+      <a href="#perfis-prontos">Perfis prontos</a>
+      <a href="#funcoes-prontas">60 funções prontas</a>
+      <a href="#permissoes">Permissões por aparelho</a>
+      <a href="#mare-baixa">Maré baixa</a>
+      <a href="#atualizacao-automatica">Atualização automática</a>
+      <a href="#desfazer-e-backup">Desfazer e backup</a>
+      <a href="#sem-nuvem">Sem nuvem, sem conta</a>
+    </nav>
+    <figure class="previa previa-recursos">
+      <div class="previa-topo" aria-hidden="true">
+        <img src="assets/logo-omn9.png" alt="" width="1094" height="440">
+        <span class="previa-status"><span class="ponto"></span>Conectado</span>
+      </div>
+      <div class="previa-grade" role="img" aria-label="Ilustração do painel do Omn9: teclas como pedras lisas e conchas sobre areia, com atalhos de exemplo para editor de código, navegador, volume, documentos, captura de tela, terminal, mídia e bloquear o PC.">
+        <div class="atalho largo" style="--c:#2e6b5a"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.2 4.5l-2.4 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Editor de código</span></div>
+        <div class="atalho" style="--c:#9a6a24"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Navegador</span></div>
+        <div class="atalho" style="--c:#b3502f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Volume +</span></div>
+        <div class="atalho" style="--c:#7a5c2e"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.6 1.6 0 0 1 5 6h4l2 2.5h8A1.6 1.6 0 0 1 20.5 10v7A1.6 1.6 0 0 1 19 18.5H5A1.6 1.6 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Documentos</span></div>
+        <div class="atalho" style="--c:#a34d33"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Captura</span></div>
+        <div class="atalho" style="--c:#35705f"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atalho-nome">Terminal</span></div>
+        <div class="atalho largo" style="--c:#8a5f1d"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Mídia</span></div>
+        <div class="atalho" style="--c:#4a5d54"><span class="atalho-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="atalho-nome">Bloquear PC</span></div>
+      </div>
+      <p class="previa-mare"><span data-mare-atual>maré do dia</span> · o visual muda com a hora do dia</p>
+      <figcaption class="legenda-ilustracao"><strong>Ilustração do painel</strong> — teclas como pedras lisas e conchas sobre areia molhada, com atalhos de exemplo. No seu aparelho, os ícones são os de verdade, dos seus programas.</figcaption>
+    </figure>
     <div class="cards cards-grandes">
-      <article class="card">
+      <article class="card" id="grade-livre">
         <h3>Grade livre</h3>
         <p>Arraste, redimensione e deixe espaços vazios onde quiser. Páginas separadas para trabalho, jogos e o que mais você inventar.</p>
       </article>
-      <article class="card">
+      <article class="card" id="icones-reais">
         <h3>Ícones reais</h3>
         <p>O Omn9 detecta os programas instalados no PC e usa o ícone de verdade de cada um. Nada de desenho genérico.</p>
       </article>
-      <article class="card">
+      <article class="card" id="perfis-prontos">
         <h3>Perfis prontos</h3>
         <p>Programador, entretenimento, estudos, trabalho, jogos… Comece de um perfil pronto e ajuste aos poucos.</p>
       </article>
-      <article class="card">
+      <article class="card" id="funcoes-prontas">
         <h3>60 funções prontas</h3>
         <p>Volume, mídia, captura de tela, janelas, pastas, energia e muito mais, sem precisar decorar comandos.</p>
       </article>
-      <article class="card">
+      <article class="card" id="permissoes">
         <h3>Permissões por aparelho</h3>
-        <p>Cada aparelho pareado tem seu nível: quem é da família só executa atalhos, sem editar a grade nem desligar o PC.</p>
+        <p>Cada aparelho conectado ao PC tem seu nível: quem é da família só executa atalhos, sem editar a grade nem desligar o PC.</p>
       </article>
-      <article class="card">
+      <article class="card" id="mare-baixa">
         <h3>Maré baixa, como o horário do dia</h3>
-        <p>Interface repaginada na 1.6: areia quente, vidro do mar, âmbar e coral suave, teclas como pedras lisas e o 9 como uma onda que se enrola. E o site vive as marés do dia: céu, sol e lua, mar e luz acompanham a sua hora local, da madrugada à noite.</p>
+        <p>Areia quente, vidro do mar, âmbar e coral suave, teclas como pedras lisas e o 9 como uma onda que se enrola. E o visual deste site muda com a hora do dia: céu, sol e lua, mar e luz acompanham a sua hora, da madrugada à noite.</p>
       </article>
-      <article class="card">
+      <article class="card" id="atualizacao-automatica">
         <h3>Atualização automática por cima</h3>
         <p>Windows e Android avisam quando sai versão nova e, com o seu toque, atualizam por cima da atual — atalhos, aparelhos pareados e configurações ficam intactos, sem desinstalar nada.</p>
       </article>
-      <article class="card">
+      <article class="card" id="desfazer-e-backup">
         <h3>Desfazer e backup</h3>
-        <p>Errou? Desfaça. Quer guardar ou levar sua grade para outro PC? Exporte e importe com os ícones junto.</p>
+        <p>Errou? Desfaça. Quer guardar uma cópia de segurança da sua grade (o backup) ou levá-la para outro PC? Exporte e importe com os ícones junto.</p>
       </article>
-      <article class="card">
+      <article class="card" id="sem-nuvem">
         <h3>Sem nuvem, sem conta</h3>
         <p>Tudo acontece na sua rede local, entre o seu PC e o seu aparelho. Sem cadastro e sem depender de internet.</p>
       </article>
     </div>
     <div class="chamada chamada-menor">
       <h2>Quer ver funcionando?</h2>
-      <p class="secao-frase">Baixe a versão 1.6 nos dois arquivos e monte seu primeiro painel em minutos.</p>
+      <p class="secao-frase">Baixe a versão 1.7 nos dois arquivos — o .exe (o instalador do Windows) e o APK (o instalador do Android) — e monte seu primeiro painel em minutos.</p>
       <div class="hero-botoes">
-        <a class="botao" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.exe" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>Windows (.exe)</a>
-        <a class="botao botao-secundario" href="https://github.com/EduAlv12/omn9/releases/download/v1.6/Omn9.apk" download><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>Android (.apk)</a>
+        <a class="botao botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.exe" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 13h7.5v7.1L3 19zM12 13h9v8.5l-9-1.2z"/></svg>1 · Windows</span><span class="botao-meta">.exe · cerca de 12 MB · Windows 10/11</span></a>
+        <a class="botao botao-secundario botao-download" href="https://github.com/EduAlv12/omn9/releases/download/v1.7/Omn9.apk" download><span class="botao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.6 8.6 6M16.8 3.6 15.4 6M6 9.5h12v7.2a1.8 1.8 0 0 1-1.8 1.8h-.7v2.7a1.6 1.6 0 0 1-3 0v-2.7h-1v2.7a1.6 1.6 0 0 1-3 0v-2.7h-.7A1.8 1.8 0 0 1 6 16.7zM3.6 10.4a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zm16.8 0a1.6 1.6 0 0 1 1.6 1.6v4.4a1.6 1.6 0 0 1-3 0v-4.4a1.6 1.6 0 0 1 1.6-1.6zM9.3 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm5.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6.4 8.2h11.2a1.6 1.6 0 0 0-1.6-1.4H8a1.6 1.6 0 0 0-1.6 1.4z"/></svg>2 · Android</span><span class="botao-meta">APK · cerca de 2 MB · Android 8 ou mais novo</span></a>
       </div>
     </div>
   </section>
@@ -101,16 +144,16 @@
 
 <footer class="rodape">
   <img src="assets/logo-omn9.png" alt="Omn9" width="1094" height="440">
-  <nav class="rodape-menu" aria-label="Páginas do site">
+  <nav class="rodape-menu" aria-label="Estações do site">
     <a href="index.html">Início</a>
     <a href="como-funciona.html">Como funciona</a>
     <a href="recursos.html" class="ativo" aria-current="page">Recursos</a>
     <a href="versoes.html">Versões</a>
     <a href="faq.html">FAQ</a>
   </nav>
-  <p>Omn9 1.6 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
+  <p>Omn9 1.7 — painel de atalhos para Windows e Android, na identidade Maré baixa e com as marés do dia.</p>
   <p>Feito por Eduardo.</p>
-  <p class="cafezinho">Gostou do Omn9? Um cafezinho para apoiar o projeto: em breve.</p>
+  <p class="cafezinho">Gostou do Omn9? O cafezinho para apoiar o projeto vem em breve — enquanto isso, você já ajuda muito indicando o Omn9 para alguém: é só enviar o link desta página.</p>
 </footer>
 
 <script src="script.js" defer></script>
